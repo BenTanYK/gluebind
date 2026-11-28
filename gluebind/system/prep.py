@@ -85,7 +85,7 @@ class PreparedReplicate(pydantic.BaseModel):
     replicate has its own; otherwise all replicates share one.
 
     The component layout is carried here rather than on the manifest so that a
-    replicate is self-contained — it is what gets hashed into
+    replicate is self-contained - it is what gets hashed into
     ``restraint_context.json``, so replicate 1's context must not be invalidated
     by replicate 3 being added later.
     """
@@ -97,6 +97,13 @@ class PreparedReplicate(pydantic.BaseModel):
     target_bulk_rst7: str
     receptor_bulk_prm7: str
     receptor_bulk_rst7: str
+    # Atoms before solvation, one per topology above: the leading atoms of that
+    # topology are everything solvation did not add (see
+    # ``SolvatedSystem.solute_atoms``). A stripped trajectory keeps exactly
+    # these, so no atom index ever has to be renumbered.
+    complex_solute_atoms: int
+    target_bulk_solute_atoms: int
+    receptor_bulk_solute_atoms: int
     glue_assign_to: str | None = None
     target_molecules: list[int]
     receptor_molecules: list[int]
@@ -159,6 +166,12 @@ class SolvatedSystem(pydantic.BaseModel):
 
     solvated_prm7: str
     solvated_rst7: str
+    solute_atoms: int
+    """Atoms of the assembled system before solvation.
+
+    Solvation only appends, so these are the leading ``solute_atoms`` of the
+    solvated topology — everything except the water and ions solvation added,
+    with any crystal waters kept."""
     glue_assign_to: str | None = None
     target_molecules: list[int]
     receptor_molecules: list[int]
@@ -219,7 +232,10 @@ def assemble_and_solvate(target, receptor, glue, waters, prep_config: PrepConfig
     user-supplied crystal ``waters`` — so the glue is molecule 0, each protein
     occupies a contiguous atom block at the *front* (which the input->complex atom
     map relies on, see :mod:`gluebind.system.atom_map`), and the crystal waters go
-    last as solvent, never perturbing those blocks. ``waters`` may be ``None``."""
+    last as solvent, never perturbing those blocks. ``waters`` may be ``None``.
+
+    Returns ``(solvated, solute_atoms)``, where ``solute_atoms`` is the atom count
+    of the assembled system *before* solvation, i.e. xtal waters are retained."""
     import BioSimSpace as BSS
 
     # Convert all components to Molecule objects to preserve ordering
@@ -239,7 +255,7 @@ def assemble_and_solvate(target, receptor, glue, waters, prep_config: PrepConfig
     padding = prep_config.box_padding_angstrom * BSS.Units.Length.angstrom
     length = box_length(box_min, box_max, padding)
     box, angles = BSS.Box.generateBoxParameters(prep_config.box_type, length)
-    return BSS.Solvent.solvate(
+    solvated = BSS.Solvent.solvate(
         prep_config.water_model,
         molecule=system,
         box=box,
@@ -247,6 +263,7 @@ def assemble_and_solvate(target, receptor, glue, waters, prep_config: PrepConfig
         is_neutral=prep_config.neutralise,
         ion_conc=prep_config.ion_concentration_M,
     )
+    return solvated, system.nAtoms()
 
 
 def equilibration_stage_plan(prep_config: PrepConfig) -> list[dict]:
@@ -576,11 +593,14 @@ def build_solvated_system(
     layout = compute_layout(
         count_molecules(target), count_molecules(receptor), glue is not None
     )
-    solvated = assemble_and_solvate(target, receptor, glue, waters, config.prep)
+    solvated, solute_atoms = assemble_and_solvate(
+        target, receptor, glue, waters, config.prep
+    )
     solvated_prm7, solvated_rst7 = _save(solvated, output_dir / "solvated")
     return SolvatedSystem(
         solvated_prm7=solvated_prm7,
         solvated_rst7=solvated_rst7,
+        solute_atoms=solute_atoms,
         glue_assign_to=assign_to,
         target_molecules=layout.target,
         receptor_molecules=layout.receptor,
@@ -611,8 +631,12 @@ def _build_and_equilibrate_bulk(
     handle_recorder: Callable[[str, str], None] | None = None,
     label_prefix: str = "",
     submission_guard=None,
-) -> tuple[str, str]:
+) -> tuple[str, str, int]:
     """Build one bulk reference through the backend, then equilibrate it.
+
+    Returns ``(prm7, rst7, solute_atoms)`` — the equilibrated bulk topology and
+    coordinates, and the atom count of the extracted component before it was
+    solvated.
 
     ``label_prefix`` distinguishes the recorded job handles when equilibration is
     fanned out, so each replicate's bulk jobs are separately cancellable.
@@ -686,7 +710,7 @@ def _build_and_equilibrate_bulk(
             ) from None
 
     bulk_plan = equilibration_stage_plan(prep_config)[:3]
-    final_prm7, final_rst7, _ = run_equilibration_stages(
+    final_prm7, final_rst7, _traj = run_equilibration_stages(
         built.solvated_prm7,
         built.solvated_rst7,
         bulk_plan,
@@ -699,7 +723,7 @@ def _build_and_equilibrate_bulk(
         handle_label_prefix=f"{label_prefix}{component}_bulk_",
         submission_guard=submission_guard,
     )
-    return final_prm7, final_rst7
+    return final_prm7, final_rst7, built.solute_atoms
 
 
 def prepare(
@@ -849,6 +873,9 @@ def prepare(
             target_bulk_rst7=target_bulk[1],
             receptor_bulk_prm7=receptor_bulk[0],
             receptor_bulk_rst7=receptor_bulk[1],
+            complex_solute_atoms=built.solute_atoms,
+            target_bulk_solute_atoms=target_bulk[2],
+            receptor_bulk_solute_atoms=receptor_bulk[2],
             glue_assign_to=assign_to,
             target_molecules=layout.target,
             receptor_molecules=layout.receptor,

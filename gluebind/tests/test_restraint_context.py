@@ -38,6 +38,9 @@ def _prepared(tmp_path: Path) -> PreparedSystem:
                 target_bulk_rst7="target.rst7",
                 receptor_bulk_prm7="receptor.prm7",
                 receptor_bulk_rst7="receptor.rst7",
+                complex_solute_atoms=100,
+                target_bulk_solute_atoms=40,
+                receptor_bulk_solute_atoms=60,
                 target_molecules=[0],
                 receptor_molecules=[1],
             )
@@ -59,6 +62,9 @@ def _prepared_replicates(tmp_path: Path, replicates=(1, 2)) -> PreparedSystem:
                 target_bulk_rst7=f"run_{replicate:02d}/target.rst7",
                 receptor_bulk_prm7="receptor.prm7",
                 receptor_bulk_rst7=f"run_{replicate:02d}/receptor.rst7",
+                complex_solute_atoms=100,
+                target_bulk_solute_atoms=40,
+                receptor_bulk_solute_atoms=60,
                 target_molecules=[0],
                 receptor_molecules=[1],
             )

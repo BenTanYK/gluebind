@@ -184,6 +184,9 @@ def test_prepared_system_roundtrip(tmp_path):
                 target_bulk_rst7=f"run_{n}/target_bulk.rst7",
                 receptor_bulk_prm7=f"run_{n}/receptor_bulk.prm7",
                 receptor_bulk_rst7=f"run_{n}/receptor_bulk.rst7",
+                complex_solute_atoms=100,
+                target_bulk_solute_atoms=40,
+                receptor_bulk_solute_atoms=60,
                 glue_assign_to="receptor",
                 target_molecules=[0],
                 receptor_molecules=[1],
@@ -211,6 +214,9 @@ def test_prepared_system_requires_explicit_current_schema(tmp_path, schema_versi
                 target_bulk_rst7="target_bulk.rst7",
                 receptor_bulk_prm7="receptor_bulk.prm7",
                 receptor_bulk_rst7="receptor_bulk.rst7",
+                complex_solute_atoms=100,
+                target_bulk_solute_atoms=40,
+                receptor_bulk_solute_atoms=60,
                 target_molecules=[0],
                 receptor_molecules=[1],
             )
@@ -253,6 +259,9 @@ def test_run_bulk_build_extracts_and_solvates_component(tmp_path, monkeypatch):
         def __add__(self, other):
             return Molecule(self.indices + other.indices)
 
+        def nAtoms(self):
+            return 10 * len(self.indices)
+
         def getAxisAlignedBoundingBox(self):
             return ([0, 0, 0], [2, 3, 1])
 
@@ -294,9 +303,10 @@ def test_run_bulk_build_extracts_and_solvates_component(tmp_path, monkeypatch):
     assert solvent[0][1]["molecule"].indices == [1, 2]
     assert solvent[0][1]["box"] == [7]
     assert saved[0][0] == str(tmp_path / "bulk" / "solvated")
-    assert BulkBuildResult.load(tmp_path / "result.json").solvated_prm7.endswith(
-        "bulk/solvated.prm7"
-    )
+    result = BulkBuildResult.load(tmp_path / "result.json")
+    assert result.solvated_prm7.endswith("bulk/solvated.prm7")
+    # recorded before solvation, so it counts the extracted component alone
+    assert result.solute_atoms == 20
 
 
 def test_run_bulk_build_rejects_empty_component_list(tmp_path, monkeypatch):
@@ -420,9 +430,9 @@ def test_bulk_build_resume_reuses_manifest_without_backend_submission(
     prm7.parent.mkdir(parents=True)
     prm7.touch()
     rst7.touch()
-    BulkBuildResult(solvated_prm7=str(prm7), solvated_rst7=str(rst7)).dump(
-        build_dir / "result.json"
-    )
+    BulkBuildResult(
+        solvated_prm7=str(prm7), solvated_rst7=str(rst7), solute_atoms=1663
+    ).dump(build_dir / "result.json")
     calls = []
 
     def fake_equil(prm, rst, plan, work, backend, **kwargs):
@@ -453,11 +463,29 @@ def test_bulk_build_resume_reuses_manifest_without_backend_submission(
         poll_interval=1.0,
     )
 
-    assert result == ("final.prm7", "final.rst7")
+    # the pre-solvation atom count comes back with the equilibrated topology,
+    # so the manifest can record what a stripped trajectory would keep
+    assert result == ("final.prm7", "final.rst7", 1663)
     assert calls == [(str(prm7), str(rst7), "target_bulk_")]
 
 
 # ---- the production trajectory --------------------------------------------
+
+
+def test_prepare_records_the_pre_solvation_atom_counts(tmp_path, monkeypatch):
+    # Solvation only appends, so these counts define the leading atoms of each
+    # topology that a stripped trajectory keeps. Recorded where they are known
+    # rather than re-derived later from residue names, which would guess wrong
+    # about crystal waters and about how the ions happen to be named.
+    config = _prep_config()
+    prepared, _calls, _work_dir = _prepare_with_mocked_jobs(
+        tmp_path, monkeypatch, config
+    )
+
+    one = prepared.for_replicate(1)
+    assert one.complex_solute_atoms == 3390  # from the system build
+    assert one.target_bulk_solute_atoms == 40  # from each bulk build
+    assert one.receptor_bulk_solute_atoms == 60
 
 
 def test_production_frame_count_divides_the_run_by_the_write_interval():
@@ -566,6 +594,7 @@ def _prepare_with_mocked_jobs(tmp_path, monkeypatch, config):
     SolvatedSystem(
         solvated_prm7="solvated.prm7",
         solvated_rst7="solvated.rst7",
+        solute_atoms=3390,
         glue_assign_to="receptor",
         target_molecules=[0],
         receptor_molecules=[1],
@@ -590,7 +619,11 @@ def _prepare_with_mocked_jobs(tmp_path, monkeypatch, config):
     def fake_bulk(*, component, out_dir, label_prefix, **kwargs):
         out_dir = pathlib.Path(out_dir)
         calls["bulk"].append((component, out_dir, label_prefix))
-        return str(out_dir / "solvated.prm7"), str(out_dir / "solvated.rst7")
+        return (
+            str(out_dir / "solvated.prm7"),
+            str(out_dir / "solvated.rst7"),
+            40 if component == "target" else 60,
+        )
 
     monkeypatch.setattr(prep, "run_equilibration_stages", fake_equil)
     monkeypatch.setattr(prep, "_run_production_stage", fake_production)

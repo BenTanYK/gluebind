@@ -37,6 +37,7 @@ def test_run_system_build_writes_result(tmp_path, monkeypatch):
     expected = SolvatedSystem(
         solvated_prm7="/run/prep/solvated.prm7",
         solvated_rst7="/run/prep/solvated.rst7",
+        solute_atoms=3390,
         glue_assign_to="receptor",
         target_molecules=[2],
         receptor_molecules=[1],
