@@ -2410,6 +2410,8 @@
       
         
       
+        
+      
     
     
     
@@ -2563,6 +2565,34 @@
     
   
     production
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../simulation/reporters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    reporters
   
 
     
@@ -2829,6 +2859,8 @@
       
         
       
+        
+      
     
     
     
@@ -2982,6 +3014,34 @@
     
   
     prep
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../system/topology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    topology
   
 
     
@@ -3581,8 +3641,8 @@ change what a run <em>writes</em>, never what it samples:</p>
   separation-PMF-only run to the full cycle) by flipping a flag and
   re-running, which resumes and adds the missing stages rather than
   aborting as config drift;</li>
-<li>the trajectory-output settings <code>sampling.save_trajectories</code>,
-  <code>sampling.trajectory_interval_steps</code> and
+<li>the trajectory-output settings <code>sampling.trajectory_replicates</code>,
+  <code>sampling.strip_solvent</code>, <code>sampling.trajectory_interval_steps</code> and
   <code>sampling.production_trajectory_interval_steps</code>. Hashing these would
   mean that noticing a disk is filling up, and turning trajectories off,
   abandons the run — which is precisely when the setting is wanted.</li>

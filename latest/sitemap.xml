@@ -233,6 +233,10 @@
          <lastmod>2026-11-28</lastmod>
     </url>
     <url>
+         <loc>https://github.com/BenTanYK/gluebind/latest/reference/simulation/reporters/</loc>
+         <lastmod>2026-11-28</lastmod>
+    </url>
+    <url>
          <loc>https://github.com/BenTanYK/gluebind/latest/reference/simulation/restraint_resolution/</loc>
          <lastmod>2026-11-28</lastmod>
     </url>
@@ -266,6 +270,10 @@
     </url>
     <url>
          <loc>https://github.com/BenTanYK/gluebind/latest/reference/system/prep/</loc>
+         <lastmod>2026-11-28</lastmod>
+    </url>
+    <url>
+         <loc>https://github.com/BenTanYK/gluebind/latest/reference/system/topology/</loc>
          <lastmod>2026-11-28</lastmod>
     </url>
 </urlset>

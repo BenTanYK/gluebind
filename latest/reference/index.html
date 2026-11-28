@@ -2256,6 +2256,8 @@
       
         
       
+        
+      
     
     
     
@@ -2409,6 +2411,34 @@
     
   
     production
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="simulation/reporters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    reporters
   
 
     
@@ -2675,6 +2705,8 @@
       
         
       
+        
+      
     
     
     
@@ -2828,6 +2860,34 @@
     
   
     prep
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="system/topology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    topology
   
 
     
@@ -3599,6 +3659,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#gluebind.RestraintContext.complex_solute_atoms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;complex_solute_atoms
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4045,8 +4116,8 @@ change what a run <em>writes</em>, never what it samples:</p>
   separation-PMF-only run to the full cycle) by flipping a flag and
   re-running, which resumes and adds the missing stages rather than
   aborting as config drift;</li>
-<li>the trajectory-output settings <code>sampling.save_trajectories</code>,
-  <code>sampling.trajectory_interval_steps</code> and
+<li>the trajectory-output settings <code>sampling.trajectory_replicates</code>,
+  <code>sampling.strip_solvent</code>, <code>sampling.trajectory_interval_steps</code> and
   <code>sampling.production_trajectory_interval_steps</code>. Hashing these would
   mean that noticing a disk is filling up, and turning trajectories off,
   abandons the run — which is precisely when the setting is wanted.</li>
@@ -7398,7 +7469,8 @@ Computation 2012, 8, 3314-3321.</p>
   &lt;span class=&quot;doc doc-labels&quot;&gt;
       &lt;small class=&quot;doc doc-label doc-label-dataclass&quot;&gt;&lt;code&gt;dataclass&lt;/code&gt;&lt;/small&gt;
   &lt;/span&gt; (&lt;code&gt;gluebind.spec_builder.AlwaysOn&lt;/code&gt;)" href="spec_builder/#gluebind.spec_builder.AlwaysOn">AlwaysOn</a></span><span class="p">]</span> <span class="o">=</span> <span class="n"><span title="list">list</span></span><span class="p">(),</span>
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="p">)</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">complex_solute_atoms</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="p">)</span>
 </span></code></pre></div>
 
     <div class="doc doc-contents ">
@@ -7522,6 +7594,20 @@ Computation 2012, 8, 3314-3321.</p>
           –
           <div class="doc-md-description">
             <p>Always-on restraints resolved against the <em>complex</em> topology (present in</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-attribute&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;complex_solute_atoms&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-class-attribute&quot;&gt;&lt;code&gt;class-attribute&lt;/code&gt;&lt;/small&gt;
+      &lt;small class=&quot;doc doc-label doc-label-instance-attribute&quot;&gt;&lt;code&gt;instance-attribute&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;gluebind.RestraintContext.complex_solute_atoms&lt;/code&gt;)" href="#gluebind.RestraintContext.complex_solute_atoms">complex_solute_atoms</a></code></b>
+              (<code><span title="int">int</span> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Leading atoms of the complex topology that solvation did not add, for</p>
           </div>
         </li>
     </ul>
@@ -7719,6 +7805,32 @@ every complex stage — RMSD-bound, Boresch, separation).</p>
 
 </div>
 
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="gluebind.RestraintContext.complex_solute_atoms" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">complex_solute_atoms</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#gluebind.RestraintContext.complex_solute_atoms" class="headerlink" title="Permanent link">#</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">complex_solute_atoms</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Leading atoms of the complex topology that solvation did not add, for
+windows that strip their trajectory (see :mod:<code>gluebind.system.topology</code>).</p>
+
+    </div>
+
+</div>
+
 
 
 
@@ -7772,25 +7884,25 @@ every complex stage — RMSD-bound, Boresch, separation).</p>
 
                   <details class="mkdocstrings-source">
                     <summary>Source code in <code>gluebind/spec_builder.py</code></summary>
-                    <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.SpecBuilder--source--__codelineno-0-114">114</a></span>
-<span class="normal"><a href="#gluebind.SpecBuilder--source--__codelineno-0-115">115</a></span>
-<span class="normal"><a href="#gluebind.SpecBuilder--source--__codelineno-0-116">116</a></span>
-<span class="normal"><a href="#gluebind.SpecBuilder--source--__codelineno-0-117">117</a></span>
-<span class="normal"><a href="#gluebind.SpecBuilder--source--__codelineno-0-118">118</a></span>
-<span class="normal"><a href="#gluebind.SpecBuilder--source--__codelineno-0-119">119</a></span>
-<span class="normal"><a href="#gluebind.SpecBuilder--source--__codelineno-0-120">120</a></span>
-<span class="normal"><a href="#gluebind.SpecBuilder--source--__codelineno-0-121">121</a></span>
+                    <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.SpecBuilder--source--__codelineno-0-121">121</a></span>
 <span class="normal"><a href="#gluebind.SpecBuilder--source--__codelineno-0-122">122</a></span>
-<span class="normal"><a href="#gluebind.SpecBuilder--source--__codelineno-0-123">123</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.SpecBuilder--source--__span-0-114"><a id="gluebind.SpecBuilder--source--__codelineno-0-114" name="gluebind.SpecBuilder--source--__codelineno-0-114"></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-</span><span id="gluebind.SpecBuilder--source--__span-0-115"><a id="gluebind.SpecBuilder--source--__codelineno-0-115" name="gluebind.SpecBuilder--source--__codelineno-0-115"></a>    <span class="bp">self</span><span class="p">,</span>
-</span><span id="gluebind.SpecBuilder--source--__span-0-116"><a id="gluebind.SpecBuilder--source--__codelineno-0-116" name="gluebind.SpecBuilder--source--__codelineno-0-116"></a>    <span class="n">context</span><span class="p">:</span> <span class="n">RestraintContext</span><span class="p">,</span>
-</span><span id="gluebind.SpecBuilder--source--__span-0-117"><a id="gluebind.SpecBuilder--source--__codelineno-0-117" name="gluebind.SpecBuilder--source--__codelineno-0-117"></a>    <span class="n">config</span><span class="p">:</span> <span class="n">CalculationConfig</span><span class="p">,</span>
-</span><span id="gluebind.SpecBuilder--source--__span-0-118"><a id="gluebind.SpecBuilder--source--__codelineno-0-118" name="gluebind.SpecBuilder--source--__codelineno-0-118"></a>    <span class="o">*</span><span class="p">,</span>
-</span><span id="gluebind.SpecBuilder--source--__span-0-119"><a id="gluebind.SpecBuilder--source--__codelineno-0-119" name="gluebind.SpecBuilder--source--__codelineno-0-119"></a>    <span class="n">smd_frames_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="gluebind.SpecBuilder--source--__span-0-120"><a id="gluebind.SpecBuilder--source--__codelineno-0-120" name="gluebind.SpecBuilder--source--__codelineno-0-120"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="gluebind.SpecBuilder--source--__span-0-121"><a id="gluebind.SpecBuilder--source--__codelineno-0-121" name="gluebind.SpecBuilder--source--__codelineno-0-121"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">ctx</span> <span class="o">=</span> <span class="n">context</span>
-</span><span id="gluebind.SpecBuilder--source--__span-0-122"><a id="gluebind.SpecBuilder--source--__codelineno-0-122" name="gluebind.SpecBuilder--source--__codelineno-0-122"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">config</span> <span class="o">=</span> <span class="n">config</span>
-</span><span id="gluebind.SpecBuilder--source--__span-0-123"><a id="gluebind.SpecBuilder--source--__codelineno-0-123" name="gluebind.SpecBuilder--source--__codelineno-0-123"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">smd_frames_dir</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">smd_frames_dir</span><span class="p">)</span> <span class="k">if</span> <span class="n">smd_frames_dir</span> <span class="k">else</span> <span class="kc">None</span>
+<span class="normal"><a href="#gluebind.SpecBuilder--source--__codelineno-0-123">123</a></span>
+<span class="normal"><a href="#gluebind.SpecBuilder--source--__codelineno-0-124">124</a></span>
+<span class="normal"><a href="#gluebind.SpecBuilder--source--__codelineno-0-125">125</a></span>
+<span class="normal"><a href="#gluebind.SpecBuilder--source--__codelineno-0-126">126</a></span>
+<span class="normal"><a href="#gluebind.SpecBuilder--source--__codelineno-0-127">127</a></span>
+<span class="normal"><a href="#gluebind.SpecBuilder--source--__codelineno-0-128">128</a></span>
+<span class="normal"><a href="#gluebind.SpecBuilder--source--__codelineno-0-129">129</a></span>
+<span class="normal"><a href="#gluebind.SpecBuilder--source--__codelineno-0-130">130</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.SpecBuilder--source--__span-0-121"><a id="gluebind.SpecBuilder--source--__codelineno-0-121" name="gluebind.SpecBuilder--source--__codelineno-0-121"></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span id="gluebind.SpecBuilder--source--__span-0-122"><a id="gluebind.SpecBuilder--source--__codelineno-0-122" name="gluebind.SpecBuilder--source--__codelineno-0-122"></a>    <span class="bp">self</span><span class="p">,</span>
+</span><span id="gluebind.SpecBuilder--source--__span-0-123"><a id="gluebind.SpecBuilder--source--__codelineno-0-123" name="gluebind.SpecBuilder--source--__codelineno-0-123"></a>    <span class="n">context</span><span class="p">:</span> <span class="n">RestraintContext</span><span class="p">,</span>
+</span><span id="gluebind.SpecBuilder--source--__span-0-124"><a id="gluebind.SpecBuilder--source--__codelineno-0-124" name="gluebind.SpecBuilder--source--__codelineno-0-124"></a>    <span class="n">config</span><span class="p">:</span> <span class="n">CalculationConfig</span><span class="p">,</span>
+</span><span id="gluebind.SpecBuilder--source--__span-0-125"><a id="gluebind.SpecBuilder--source--__codelineno-0-125" name="gluebind.SpecBuilder--source--__codelineno-0-125"></a>    <span class="o">*</span><span class="p">,</span>
+</span><span id="gluebind.SpecBuilder--source--__span-0-126"><a id="gluebind.SpecBuilder--source--__codelineno-0-126" name="gluebind.SpecBuilder--source--__codelineno-0-126"></a>    <span class="n">smd_frames_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="gluebind.SpecBuilder--source--__span-0-127"><a id="gluebind.SpecBuilder--source--__codelineno-0-127" name="gluebind.SpecBuilder--source--__codelineno-0-127"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="gluebind.SpecBuilder--source--__span-0-128"><a id="gluebind.SpecBuilder--source--__codelineno-0-128" name="gluebind.SpecBuilder--source--__codelineno-0-128"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">ctx</span> <span class="o">=</span> <span class="n">context</span>
+</span><span id="gluebind.SpecBuilder--source--__span-0-129"><a id="gluebind.SpecBuilder--source--__codelineno-0-129" name="gluebind.SpecBuilder--source--__codelineno-0-129"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">config</span> <span class="o">=</span> <span class="n">config</span>
+</span><span id="gluebind.SpecBuilder--source--__span-0-130"><a id="gluebind.SpecBuilder--source--__codelineno-0-130" name="gluebind.SpecBuilder--source--__codelineno-0-130"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">smd_frames_dir</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">smd_frames_dir</span><span class="p">)</span> <span class="k">if</span> <span class="n">smd_frames_dir</span> <span class="k">else</span> <span class="kc">None</span>
 </span></code></pre></div></td></tr></table></div>
                   </details>
 

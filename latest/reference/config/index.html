@@ -2258,6 +2258,8 @@
       
         
       
+        
+      
     
     
     
@@ -2411,6 +2413,34 @@
     
   
     production
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simulation/reporters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    reporters
   
 
     
@@ -2677,6 +2707,8 @@
       
         
       
+        
+      
     
     
     
@@ -2830,6 +2862,34 @@
     
   
     prep
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/topology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    topology
   
 
     
@@ -3475,10 +3535,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#gluebind.config.SamplingConfig.save_trajectories" class="md-nav__link">
+  <a href="#gluebind.config.SamplingConfig.strip_solvent" class="md-nav__link">
     <span class="md-ellipsis">
       
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;save_trajectories
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;strip_solvent
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gluebind.config.SamplingConfig.trajectory_replicates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;trajectory_replicates
       
     </span>
   </a>
@@ -4161,8 +4232,8 @@ change what a run <em>writes</em>, never what it samples:</p>
   separation-PMF-only run to the full cycle) by flipping a flag and
   re-running, which resumes and adds the missing stages rather than
   aborting as config drift;</li>
-<li>the trajectory-output settings <code>sampling.save_trajectories</code>,
-  <code>sampling.trajectory_interval_steps</code> and
+<li>the trajectory-output settings <code>sampling.trajectory_replicates</code>,
+  <code>sampling.strip_solvent</code>, <code>sampling.trajectory_interval_steps</code> and
   <code>sampling.production_trajectory_interval_steps</code>. Hashing these would
   mean that noticing a disk is filling up, and turning trajectories off,
   abandons the run — which is precisely when the setting is wanted.</li>
@@ -6075,17 +6146,31 @@ explicit for provenance in the echoed config.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-          <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-attribute&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;save_trajectories&lt;/span&gt;
+          <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-attribute&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;strip_solvent&lt;/span&gt;
 
 
   &lt;span class=&quot;doc doc-labels&quot;&gt;
       &lt;small class=&quot;doc doc-label doc-label-class-attribute&quot;&gt;&lt;code&gt;class-attribute&lt;/code&gt;&lt;/small&gt;
       &lt;small class=&quot;doc doc-label doc-label-instance-attribute&quot;&gt;&lt;code&gt;instance-attribute&lt;/code&gt;&lt;/small&gt;
-  &lt;/span&gt; (&lt;code&gt;gluebind.config.SamplingConfig.save_trajectories&lt;/code&gt;)" href="#gluebind.config.SamplingConfig.save_trajectories">save_trajectories</a></code></b>
-              (<code><span title="bool">bool</span></code>)
+  &lt;/span&gt; (&lt;code&gt;gluebind.config.SamplingConfig.strip_solvent&lt;/code&gt;)" href="#gluebind.config.SamplingConfig.strip_solvent">strip_solvent</a></code></b>
+              (<code><span title="typing.Literal">Literal</span>[&#39;none&#39;, &#39;windows&#39;, &#39;all&#39;]</code>)
           –
           <div class="doc-md-description">
-            <p>Write a DCD trajectory for each US window.</p>
+            <p>Which saved trajectories keep only the solute.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-attribute&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;trajectory_replicates&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-class-attribute&quot;&gt;&lt;code&gt;class-attribute&lt;/code&gt;&lt;/small&gt;
+      &lt;small class=&quot;doc doc-label doc-label-instance-attribute&quot;&gt;&lt;code&gt;instance-attribute&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;gluebind.config.SamplingConfig.trajectory_replicates&lt;/code&gt;)" href="#gluebind.config.SamplingConfig.trajectory_replicates">trajectory_replicates</a></code></b>
+              (<code><span title="int">int</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>How many replicates write a DCD trajectory for each of their US windows:</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -6327,8 +6412,8 @@ free-energy integrals — kept consistent throughout (the paper protocol).</p>
 
 
 
-<h3 id="gluebind.config.SamplingConfig.save_trajectories" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">save_trajectories</span>
+<h3 id="gluebind.config.SamplingConfig.strip_solvent" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">strip_solvent</span>
 
 
   <span class="doc doc-labels">
@@ -6336,13 +6421,47 @@ free-energy integrals — kept consistent throughout (the paper protocol).</p>
       <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
   </span>
 
-<a href="#gluebind.config.SamplingConfig.save_trajectories" class="headerlink" title="Permanent link">#</a></h3>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">save_trajectories</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span>
+<a href="#gluebind.config.SamplingConfig.strip_solvent" class="headerlink" title="Permanent link">#</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">strip_solvent</span><span class="p">:</span> <span class="n"><span title="typing.Literal">Literal</span></span><span class="p">[</span><span class="s1">'none'</span><span class="p">,</span> <span class="s1">'windows'</span><span class="p">,</span> <span class="s1">'all'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'none'</span>
 </span></code></pre></div>
 
     <div class="doc doc-contents ">
 
-        <p>Write a DCD trajectory for each US window.</p>
+        <p>Which saved trajectories keep only the solute.</p>
+<p><code>none</code> writes every trajectory in full; <code>windows</code> strips the US window
+trajectories; <code>all</code> strips the production equilibration trajectory too.
+What is kept is everything solvation did not add — crystal waters included —
+so the atom indices are unchanged and a stripped trajectory is read with the
+<code>*_solute.prm7</code> written beside its source topology.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="gluebind.config.SamplingConfig.trajectory_replicates" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">trajectory_replicates</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#gluebind.config.SamplingConfig.trajectory_replicates" class="headerlink" title="Permanent link">#</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">trajectory_replicates</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">0</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>How many replicates write a DCD trajectory for each of their US windows:
+0 for none, 1 for <code>run_01</code> only, <code>ensemble_size</code> for all of them.</p>
+<p>The first N replicates are taken rather than a sample, so a saved trajectory
+always belongs with that replicate's own equilibration, anchors and SMD
+frames.</p>
 
     </div>
 
@@ -6574,23 +6693,23 @@ equilibrated structure must pull from that structure.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>gluebind/config/sampling.py</code></summary>
-              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-331">331</a></span>
-<span class="normal"><a href="#gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-332">332</a></span>
-<span class="normal"><a href="#gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-333">333</a></span>
-<span class="normal"><a href="#gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-334">334</a></span>
-<span class="normal"><a href="#gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-335">335</a></span>
-<span class="normal"><a href="#gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-336">336</a></span>
-<span class="normal"><a href="#gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-337">337</a></span>
-<span class="normal"><a href="#gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-338">338</a></span>
-<span class="normal"><a href="#gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-339">339</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.config.SamplingConfig.for_cv--source--__span-0-331"><a id="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-331" name="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-331"></a><span class="k">def</span><span class="w"> </span><span class="nf">for_cv</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cv_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">stage_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">WindowSampling</span><span class="p">:</span>
-</span><span id="gluebind.config.SamplingConfig.for_cv--source--__span-0-332"><a id="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-332" name="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-332"></a><span class="w">    </span><span class="sd">"""Resolve the sampling schedule for a stage of a given CV type.</span>
-</span><span id="gluebind.config.SamplingConfig.for_cv--source--__span-0-333"><a id="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-333" name="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-333"></a>
-</span><span id="gluebind.config.SamplingConfig.for_cv--source--__span-0-334"><a id="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-334" name="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-334"></a><span class="sd">    ``cv_type`` is one of ``"boresch"``, ``"rmsd"``, ``"separation"``.</span>
-</span><span id="gluebind.config.SamplingConfig.for_cv--source--__span-0-335"><a id="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-335" name="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-335"></a><span class="sd">    """</span>
-</span><span id="gluebind.config.SamplingConfig.for_cv--source--__span-0-336"><a id="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-336" name="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-336"></a>    <span class="k">if</span> <span class="n">cv_type</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"boresch"</span><span class="p">,</span> <span class="s2">"rmsd"</span><span class="p">,</span> <span class="s2">"separation"</span><span class="p">):</span>
-</span><span id="gluebind.config.SamplingConfig.for_cv--source--__span-0-337"><a id="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-337" name="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-337"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown cv_type </span><span class="si">{</span><span class="n">cv_type</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="gluebind.config.SamplingConfig.for_cv--source--__span-0-338"><a id="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-338" name="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-338"></a>    <span class="n">base</span><span class="p">:</span> <span class="n">WindowSampling</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cv_type</span><span class="p">)</span>
-</span><span id="gluebind.config.SamplingConfig.for_cv--source--__span-0-339"><a id="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-339" name="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-339"></a>    <span class="k">return</span> <span class="n">base</span><span class="o">.</span><span class="n">resolved</span><span class="p">(</span><span class="n">stage_name</span><span class="p">)</span>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-354">354</a></span>
+<span class="normal"><a href="#gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-355">355</a></span>
+<span class="normal"><a href="#gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-356">356</a></span>
+<span class="normal"><a href="#gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-357">357</a></span>
+<span class="normal"><a href="#gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-358">358</a></span>
+<span class="normal"><a href="#gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-359">359</a></span>
+<span class="normal"><a href="#gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-360">360</a></span>
+<span class="normal"><a href="#gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-361">361</a></span>
+<span class="normal"><a href="#gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-362">362</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.config.SamplingConfig.for_cv--source--__span-0-354"><a id="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-354" name="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-354"></a><span class="k">def</span><span class="w"> </span><span class="nf">for_cv</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cv_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">stage_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">WindowSampling</span><span class="p">:</span>
+</span><span id="gluebind.config.SamplingConfig.for_cv--source--__span-0-355"><a id="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-355" name="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-355"></a><span class="w">    </span><span class="sd">"""Resolve the sampling schedule for a stage of a given CV type.</span>
+</span><span id="gluebind.config.SamplingConfig.for_cv--source--__span-0-356"><a id="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-356" name="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-356"></a>
+</span><span id="gluebind.config.SamplingConfig.for_cv--source--__span-0-357"><a id="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-357" name="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-357"></a><span class="sd">    ``cv_type`` is one of ``"boresch"``, ``"rmsd"``, ``"separation"``.</span>
+</span><span id="gluebind.config.SamplingConfig.for_cv--source--__span-0-358"><a id="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-358" name="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-358"></a><span class="sd">    """</span>
+</span><span id="gluebind.config.SamplingConfig.for_cv--source--__span-0-359"><a id="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-359" name="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-359"></a>    <span class="k">if</span> <span class="n">cv_type</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"boresch"</span><span class="p">,</span> <span class="s2">"rmsd"</span><span class="p">,</span> <span class="s2">"separation"</span><span class="p">):</span>
+</span><span id="gluebind.config.SamplingConfig.for_cv--source--__span-0-360"><a id="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-360" name="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-360"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown cv_type </span><span class="si">{</span><span class="n">cv_type</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="gluebind.config.SamplingConfig.for_cv--source--__span-0-361"><a id="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-361" name="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-361"></a>    <span class="n">base</span><span class="p">:</span> <span class="n">WindowSampling</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cv_type</span><span class="p">)</span>
+</span><span id="gluebind.config.SamplingConfig.for_cv--source--__span-0-362"><a id="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-362" name="gluebind.config.SamplingConfig.for_cv--source--__codelineno-0-362"></a>    <span class="k">return</span> <span class="n">base</span><span class="o">.</span><span class="n">resolved</span><span class="p">(</span><span class="n">stage_name</span><span class="p">)</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
