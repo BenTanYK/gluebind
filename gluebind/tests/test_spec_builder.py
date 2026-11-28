@@ -1,6 +1,7 @@
 """Tests for the SpecBuilder assembly (context -> WindowSpec) and its wiring into
 the runner. The MDAnalysis resolver (build_restraint_context) is integration-only."""
 
+import dataclasses
 import sys
 
 import numpy as np
@@ -52,6 +53,45 @@ def _config():
 
 def _builder(smd_frames_dir=None):
     return SpecBuilder(_context(), _config(), smd_frames_dir=smd_frames_dir)
+
+
+def _strip_builder(strip_solvent="windows"):
+    config = _config()
+    config.sampling.strip_solvent = strip_solvent
+    context = dataclasses.replace(_context(), complex_solute_atoms=3390)
+    context.rmsd_bulk["receptor"] = dataclasses.replace(
+        context.rmsd_bulk["receptor"], solute_atoms=1663
+    )
+    return SpecBuilder(context, config)
+
+
+def test_a_window_strips_against_the_topology_it_runs_in():
+    # A bulk window runs in its own isolated topology, not the complex, so it
+    # must count its own solute — using the complex's count would truncate the
+    # trajectory in the middle of the protein.
+    builder = _strip_builder()
+    common = {"cv_centre": 1.0, "replicate": 1, "boresch_eq_values": {}}
+
+    bound = builder(cv_type="rmsd", stage_name="receptor_bound", dof=None, **common)
+    bulk = builder(cv_type="rmsd", stage_name="receptor_bulk", dof=None, **common)
+    boresch = builder(cv_type="boresch", stage_name="thetaA", dof="thetaA", **common)
+
+    assert bound.trajectory_solute_atoms == 3390  # the complex
+    assert bulk.trajectory_solute_atoms == 1663  # its own bulk topology
+    assert boresch.trajectory_solute_atoms == 3390
+
+
+def test_no_window_strips_when_stripping_is_off():
+    builder = _strip_builder(strip_solvent="none")
+    spec = builder(
+        cv_type="rmsd",
+        stage_name="receptor_bulk",
+        dof=None,
+        cv_centre=1.0,
+        replicate=1,
+        boresch_eq_values={},
+    )
+    assert spec.trajectory_solute_atoms is None
 
 
 def test_only_the_first_n_replicates_save_a_trajectory():

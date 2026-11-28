@@ -37,6 +37,75 @@ def test_launch_command_shape():
     assert "run_window('.')" in cmd[2]
 
 
+def _tiny_topology(n_atoms: int):
+    """A topology of ``n_atoms`` single-atom residues in one chain."""
+    from openmm import app
+
+    topology = app.Topology()
+    chain = topology.addChain()
+    for i in range(n_atoms):
+        residue = topology.addResidue("X", chain)
+        topology.addAtom(f"C{i}", app.Element.getBySymbol("C"), residue)
+    return topology
+
+
+def test_solute_topology_keeps_the_leading_atoms():
+    pytest.importorskip("openmm")
+    from gluebind.simulation.reporters import solute_topology
+
+    subset = solute_topology(_tiny_topology(5), 3)
+
+    assert subset.getNumAtoms() == 3
+    assert [a.name for a in subset.atoms()] == ["C0", "C1", "C2"]
+
+
+def test_solute_topology_rejects_a_count_that_does_not_fit():
+    pytest.importorskip("openmm")
+    from gluebind.simulation.reporters import solute_topology
+
+    with pytest.raises(ValueError, match="cannot keep the first"):
+        solute_topology(_tiny_topology(5), 6)
+
+
+def test_solute_reporter_writes_only_the_solute_frames(tmp_path):
+    # The whole point is that the solvent never reaches the disk, so this
+    # asserts the written file's atom count, not just that it was subsetted.
+    pytest.importorskip("openmm")
+    mda = pytest.importorskip("MDAnalysis")
+    import openmm
+    from openmm import unit
+
+    from gluebind.simulation.reporters import SoluteDCDReporter
+
+    nanometer = unit.nanometer  # ty: ignore[unresolved-attribute]
+    n_atoms, n_solute, n_frames = 5, 3, 4
+    path = tmp_path / "trajectory.dcd"
+    reporter = SoluteDCDReporter(
+        path,
+        1,
+        _tiny_topology(n_atoms),
+        n_solute,
+        2.0 * unit.femtosecond,  # ty: ignore[unresolved-attribute]
+    )
+    box = [openmm.Vec3(3, 0, 0), openmm.Vec3(0, 3, 0), openmm.Vec3(0, 0, 3)]
+
+    class _State:
+        def getPositions(self, asNumpy=False):  # noqa: N802, N803 - OpenMM's API
+            grid = np.arange(n_atoms * 3, dtype=float).reshape(n_atoms, 3)
+            return grid * nanometer
+
+        def getPeriodicBoxVectors(self):  # noqa: N802 - OpenMM's API
+            return box * nanometer
+
+    for _ in range(n_frames):
+        reporter.report(simulation=None, state=_State())
+    del reporter  # close the file
+
+    universe = mda.Universe(str(path), topology_format=None, format="DCD")
+    assert universe.atoms.n_atoms == n_solute
+    assert len(universe.trajectory) == n_frames
+
+
 def test_run_window_missing_spec_raises(tmp_path):
     with pytest.raises(FileNotFoundError):
         run_window(tmp_path)

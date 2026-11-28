@@ -85,6 +85,9 @@ class WindowSpec(pydantic.BaseModel):
     save_trajectory: bool = False
     """Whether this window writes a DCD; decided per replicate by the spec
     builder from ``sampling.trajectory_replicates``."""
+    trajectory_solute_atoms: int | None = None
+    """When set, the DCD holds only these leading atoms — the solute of whichever
+    topology this window runs in, read with that topology's ``*_solute.prm7``."""
 
     restraints: dict = pydantic.Field(default_factory=dict)
     """Resolved restraint context (atom indices already resolved against the
@@ -257,15 +260,24 @@ def run_window(work_dir: str | pathlib.Path) -> None:
         )
     )
     if spec.save_trajectory:
-        simulation.reporters.append(
-            app.DCDReporter(
-                str(work_dir / "trajectory.dcd"),
-                spec.trajectory_interval_steps,
-                # Continuous coordinates so the complex is never split across
-                # periodic images (see production.py).
-                enforcePeriodicBox=False,
+        # Continuous coordinates so the complex is never split across periodic
+        # images (see production.py).
+        path = str(work_dir / "trajectory.dcd")
+        if spec.trajectory_solute_atoms is None:
+            reporter = app.DCDReporter(
+                path, spec.trajectory_interval_steps, enforcePeriodicBox=False
             )
-        )
+        else:
+            from gluebind.simulation.reporters import SoluteDCDReporter
+
+            reporter = SoluteDCDReporter(
+                path,
+                spec.trajectory_interval_steps,
+                simulation.topology,
+                spec.trajectory_solute_atoms,
+                simulation.integrator.getStepSize(),
+            )
+        simulation.reporters.append(reporter)
 
     samples = sb.collect_cv_samples(
         simulation,

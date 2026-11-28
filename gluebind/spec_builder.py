@@ -73,6 +73,10 @@ class BulkTarget:
     reference positions from the bound complex (verified by name and mass)."""
     held: list[tuple[str, list[int]]] = dataclasses.field(default_factory=list)
     always_on: list[AlwaysOn] = dataclasses.field(default_factory=list)
+    solute_atoms: int | None = None
+    """Leading atoms of *this* bulk topology that solvation did not add. Bulk
+    windows run in their own topology, so they strip against this and not the
+    complex's count."""
 
     def reference_atoms(self, atoms: list[int]) -> list[int]:
         """Map bulk-topology ``atoms`` to their complex-topology indices."""
@@ -106,6 +110,9 @@ class RestraintContext:
     always_on: list[AlwaysOn] = dataclasses.field(default_factory=list)
     """Always-on restraints resolved against the *complex* topology (present in
     every complex stage — RMSD-bound, Boresch, separation)."""
+    complex_solute_atoms: int | None = None
+    """Leading atoms of the complex topology that solvation did not add, for
+    windows that strip their trajectory (see :mod:`gluebind.system.topology`)."""
 
 
 class SpecBuilder:
@@ -144,7 +151,28 @@ class SpecBuilder:
 
     # -- shared bits ---------------------------------------------------------
 
-    def _common(self, cv_type: str, stage_name: str, replicate: int) -> dict:
+    def _trajectory_solute_atoms(self, solute_atoms: int | None) -> int | None:
+        """Leading atoms this window's trajectory keeps, or None to keep all.
+
+        A window runs in the full solvated topology either way — the solvent is
+        the simulation. Only what is *written* is subsetted, against the count
+        for the topology this window runs in: its own for a bulk window, the
+        complex's otherwise.
+        """
+        if self.config.sampling.strip_solvent == "none":
+            return None
+        if solute_atoms is None:
+            return self.ctx.complex_solute_atoms
+        return solute_atoms
+
+    def _common(
+        self,
+        cv_type: str,
+        stage_name: str,
+        replicate: int,
+        *,
+        solute_atoms: int | None = None,
+    ) -> dict:
         s = self.config.sampling
         schedule = s.for_cv(cv_type, stage_name)
         return {
@@ -163,6 +191,7 @@ class SpecBuilder:
             # The first N replicates keep their trajectories; the rest discard
             # them, which is the whole saving.
             "save_trajectory": replicate <= s.trajectory_replicates,
+            "trajectory_solute_atoms": self._trajectory_solute_atoms(solute_atoms),
         }
 
     @staticmethod
@@ -234,6 +263,7 @@ class SpecBuilder:
         region, state = stage_name.rsplit("_", 1)
         k = self.config.sampling.rmsd.force_constant
 
+        solute_atoms = None  # a bound window runs in the complex topology
         if state == "bound":
             topology = self.ctx.complex_topology
             coordinates = self.ctx.complex_coordinates
@@ -255,6 +285,7 @@ class SpecBuilder:
             bulk = self.ctx.rmsd_bulk[region]
             topology = bulk.topology
             coordinates = bulk.coordinates
+            solute_atoms = bulk.solute_atoms
             rmsd = [
                 self._rmsd_entry(name, atoms, k, None, bulk.reference_atoms(atoms))
                 for name, atoms in bulk.held  # earlier same-protein regions held fixed
@@ -275,7 +306,7 @@ class SpecBuilder:
             coordinates=coordinates,
             reference_coordinates=self.ctx.complex_coordinates,
             restraints={"rmsd": rmsd},
-            **self._common("rmsd", stage_name, replicate),
+            **self._common("rmsd", stage_name, replicate, solute_atoms=solute_atoms),
         )
 
     def _separation(self, cv_centre, replicate, boresch_eq_values) -> WindowSpec:
@@ -462,6 +493,7 @@ def build_restraint_context(
         rmsd_atoms_bound=rmsd_atoms_bound,
         rmsd_bulk=rmsd_bulk,
         always_on=always_on,
+        complex_solute_atoms=prepared.complex_solute_atoms,
     )
 
 
@@ -762,6 +794,10 @@ def _resolve_custom_bulk(
         "target": (prepared.target_bulk_prm7, prepared.target_bulk_rst7),
         "receptor": (prepared.receptor_bulk_prm7, prepared.receptor_bulk_rst7),
     }
+    bulk_solute_atoms = {
+        "target": prepared.target_bulk_solute_atoms,
+        "receptor": prepared.receptor_bulk_solute_atoms,
+    }
     verified: set[str] = set()
 
     def _map_into_bulk(protein: str, selection: str) -> list[int]:
@@ -823,6 +859,7 @@ def _resolve_custom_bulk(
             to_complex=to_complex[protein],
             held=held,
             always_on=always_on_by_protein[protein],
+            solute_atoms=bulk_solute_atoms[protein],
         )
     return bulk
 
