@@ -91,6 +91,123 @@ def test_prepare_produces_manifest_and_context(
     assert set(ctx.rmsd_order) == {"receptor", "target"}  # all-Cα default regions
     assert set(ctx.rmsd_bulk) == {"receptor", "target"}  # bulk targets for both
 
+    # The complex keeps the crystal waters, if any, and nothing solvation added.
+    _assert_solute_is_the_leading_block(
+        prepared.complex_prm7,
+        prepared.complex_solute_atoms,
+        expected_kept_waters=CRYSTAL_WATERS if with_waters else 0,
+    )
+    # Bulk extraction takes whole protein (and glue) molecules only, so neither
+    # bulk keeps a water.
+    for topology, count in (
+        (prepared.target_bulk_prm7, prepared.target_bulk_solute_atoms),
+        (prepared.receptor_bulk_prm7, prepared.receptor_bulk_solute_atoms),
+    ):
+        _assert_solute_is_the_leading_block(topology, count, expected_kept_waters=0)
+
+
+SOLVENT_RESNAMES = {"WAT", "HOH", "NA", "CL", "Na+", "Cl-"}
+CRYSTAL_WATERS = 23  # the vendored 1FAP waters input
+
+
+def _assert_solute_is_the_leading_block(
+    topology: str, solute_atoms: int, *, expected_kept_waters: int
+) -> None:
+    """Everything solvation added comes after everything it did not.
+
+    Stripping keeps the leading ``solute_atoms``, which is the solute only if
+    assembly really does put every solute atom first. That holds by construction
+    — glue, receptor, target, then crystal waters, with solvation appending —
+    but it is an assumption about BioSimSpace's output, so it is checked against
+    the real thing rather than trusted.
+
+    Counting waters rather than naming them is the point. Crystal waters are
+    assembled *before* solvation yet are still ``WAT``, so "no water in the kept
+    block" is false whenever ``inputs.waters`` is given, and a resname rule
+    would delete the waters a user deliberately supplied. The boundary is right
+    when exactly the crystal waters fall inside it and every added one falls
+    outside.
+    """
+    from gluebind.system.mdanalysis import load_amber_universe
+
+    universe = load_amber_universe(topology)
+    kept = universe.atoms[:solute_atoms]
+    stripped = universe.atoms[solute_atoms:]
+
+    # nothing but solvent after the boundary: no protein or glue is cut off
+    leftover = set(stripped.residues.resnames) - SOLVENT_RESNAMES
+    assert not leftover, f"{topology}: {leftover} after the first {solute_atoms} atoms"
+
+    # and before it, only the crystal waters — not a single added one
+    kept_waters = sum(1 for name in kept.residues.resnames if name in SOLVENT_RESNAMES)
+    assert kept_waters == expected_kept_waters, (
+        f"{topology}: {kept_waters} solvent residues inside the first "
+        f"{solute_atoms} atoms, expected {expected_kept_waters}"
+    )
+
+    # the boundary falls between residues, never through one
+    assert (
+        kept.residues.n_residues + stripped.residues.n_residues
+        == universe.residues.n_residues
+    )
+
+
+def test_restraints_resolve_identically_from_a_stripped_trajectory(
+    bss, fap_inputs, slurm_config
+):
+    # Stripping is only safe because the kept atoms are a prefix, so every
+    # resolved index means the same thing in both forms. This resolves the same
+    # trajectory twice — full, then stripped with the helpers the workers use —
+    # and demands the same answer. Comparing two separately prepared runs would
+    # compare two different trajectories, whose anchors may legitimately differ.
+    import MDAnalysis as mda
+
+    from gluebind.backend import SlurmBackend
+    from gluebind.spec_builder import build_restraint_context
+    from gluebind.system.prep import prepare
+    from gluebind.system.topology import write_solute_topology
+
+    cfg = _tiny_config(fap_inputs, with_waters=True)
+    prepared = prepare(
+        cfg,
+        _run_dir("stripped"),
+        SlurmBackend(slurm_config),
+        platform="CUDA",
+        poll_interval=slurm_config.queue_check_interval,
+    ).for_replicate(1)
+    assert prepared.complex_trajectory is not None
+
+    full = build_restraint_context(prepared, cfg)
+
+    # strip the trajectory this prep produced, the way the reporter would
+    solute = prepared.complex_solute_atoms
+    universe = mda.Universe(
+        prepared.complex_prm7, prepared.complex_trajectory, topology_format="PARM7"
+    )
+    stripped_trajectory = pathlib.Path(prepared.complex_trajectory).with_name(
+        "output_solute.dcd"
+    )
+    with mda.Writer(str(stripped_trajectory), n_atoms=solute) as writer:
+        for _ in universe.trajectory:
+            writer.write(universe.atoms[:solute])
+    stripped_topology = write_solute_topology(prepared.complex_prm7, solute)
+
+    stripped = build_restraint_context(
+        prepared.model_copy(
+            update={
+                "complex_trajectory": str(stripped_trajectory),
+                "complex_trajectory_topology": str(stripped_topology),
+            }
+        ),
+        cfg,
+    )
+
+    # the indices that go on to restrain the windows must be unchanged
+    assert stripped.anchors == full.anchors
+    assert stripped.rec_group == full.rec_group
+    assert stripped.lig_group == full.lig_group
+    assert stripped.rmsd_atoms_bound == full.rmsd_atoms_bound
+
 
 def test_ensemble_equilibration_prepares_each_replicate_independently(
     bss, fap_inputs, slurm_config
