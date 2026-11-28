@@ -215,8 +215,13 @@ class SamplingConfig(pydantic.BaseModel):
     """Integration steps between live StateDataReporter records."""
     trajectory_interval_steps: int = 2500
     """Integration steps between DCD trajectory frames."""
-    save_trajectories: bool = False
-    """Write a DCD trajectory for each US window."""
+    trajectory_replicates: int = 0
+    """How many replicates write a DCD trajectory for each of their US windows:
+    0 for none, 1 for ``run_01`` only, ``ensemble_size`` for all of them.
+
+    The first N replicates are taken rather than a sample, so a saved trajectory
+    always belongs with that replicate's own equilibration, anchors and SMD
+    frames."""
     production_trajectory_interval_steps: int = 25000
     """Integration steps between frames of the production equilibration
     trajectory, which is always written (25000 steps is 100 ps at the default
@@ -310,6 +315,16 @@ class SamplingConfig(pydantic.BaseModel):
             raise ValueError(
                 f"ensemble_from={self.ensemble_from!r} requires ensemble_size > 1; "
                 "with a single replicate there is nothing to fan out"
+            )
+        return self
+
+    @pydantic.model_validator(mode="after")
+    def _trajectory_replicates_within_the_ensemble(self):
+        if not 0 <= self.trajectory_replicates <= self.ensemble_size:
+            raise ValueError(
+                f"trajectory_replicates={self.trajectory_replicates} must be "
+                f"between 0 and ensemble_size={self.ensemble_size}; it is a count "
+                "of replicates that save trajectories, not a flag"
             )
         return self
 

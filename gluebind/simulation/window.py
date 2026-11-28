@@ -82,7 +82,9 @@ class WindowSpec(pydantic.BaseModel):
     sample_interval_steps: int = 125
     state_data_interval_steps: int = 10000
     trajectory_interval_steps: int = 2500
-    save_trajectories: bool = False
+    save_trajectory: bool = False
+    """Whether this window writes a DCD; decided per replicate by the spec
+    builder from ``sampling.trajectory_replicates``."""
 
     restraints: dict = pydantic.Field(default_factory=dict)
     """Resolved restraint context (atom indices already resolved against the
@@ -254,7 +256,7 @@ def run_window(work_dir: str | pathlib.Path) -> None:
             **state_reporter_kwargs,
         )
     )
-    if spec.save_trajectories:
+    if spec.save_trajectory:
         simulation.reporters.append(
             app.DCDReporter(
                 str(work_dir / "trajectory.dcd"),

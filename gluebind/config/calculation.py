@@ -214,7 +214,7 @@ class CalculationConfig(pydantic.BaseModel):
           separation-PMF-only run to the full cycle) by flipping a flag and
           re-running, which resumes and adds the missing stages rather than
           aborting as config drift;
-        * the trajectory-output settings ``sampling.save_trajectories``,
+        * the trajectory-output settings ``sampling.trajectory_replicates``,
           ``sampling.trajectory_interval_steps`` and
           ``sampling.production_trajectory_interval_steps``. Hashing these would
           mean that noticing a disk is filling up, and turning trajectories off,
@@ -228,7 +228,7 @@ class CalculationConfig(pydantic.BaseModel):
                 "sampling": {
                     "run_rmsd_us",
                     "run_separation_us",
-                    "save_trajectories",
+                    "trajectory_replicates",
                     "trajectory_interval_steps",
                     "production_trajectory_interval_steps",
                 }

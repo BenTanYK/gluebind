@@ -160,7 +160,9 @@ class SpecBuilder:
             "sample_interval_steps": s.sample_interval_steps,
             "state_data_interval_steps": s.state_data_interval_steps,
             "trajectory_interval_steps": s.trajectory_interval_steps,
-            "save_trajectories": s.save_trajectories,
+            # The first N replicates keep their trajectories; the rest discard
+            # them, which is the whole saving.
+            "save_trajectory": replicate <= s.trajectory_replicates,
         }
 
     @staticmethod

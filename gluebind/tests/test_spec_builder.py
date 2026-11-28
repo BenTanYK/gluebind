@@ -54,6 +54,28 @@ def _builder(smd_frames_dir=None):
     return SpecBuilder(_context(), _config(), smd_frames_dir=smd_frames_dir)
 
 
+def test_only_the_first_n_replicates_save_a_trajectory():
+    # trajectory_replicates is a count: the first N replicates keep their
+    # window trajectories and the rest discard them, which is the saving.
+    config = _config()
+    config.sampling.ensemble_size = 4
+    config.sampling.trajectory_replicates = 2
+    builder = SpecBuilder(_context(), config)
+
+    saved = [
+        builder(
+            cv_type="boresch",
+            stage_name="thetaA",
+            dof="thetaA",
+            cv_centre=1.0,
+            replicate=replicate,
+            boresch_eq_values={},
+        ).save_trajectory
+        for replicate in (1, 2, 3, 4)
+    ]
+    assert saved == [True, True, False, False]
+
+
 # ---- Boresch ---------------------------------------------------------------
 
 

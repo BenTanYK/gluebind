@@ -371,13 +371,24 @@ def test_config_hash_ignores_the_trajectory_output_settings():
     # mean that turning trajectories off to save a filling disk abandons the run.
     base = CalculationConfig.model_validate({"inputs": MIN_INPUTS})
     before = base.config_hash
-    base.sampling.save_trajectories = not base.sampling.save_trajectories
+    base.sampling.trajectory_replicates = base.sampling.ensemble_size
     base.sampling.trajectory_interval_steps *= 2
     base.sampling.production_trajectory_interval_steps *= 2
     assert base.config_hash == before
     # the CV sampling interval is not an output setting, and still counts
     base.sampling.sample_interval_steps *= 2
     assert base.config_hash != before
+
+
+def test_trajectory_replicates_counts_replicates_not_a_flag():
+    from gluebind.config import SamplingConfig
+
+    assert SamplingConfig().trajectory_replicates == 0  # keep nothing by default
+    assert SamplingConfig(ensemble_size=3, trajectory_replicates=3)
+    with pytest.raises(ValueError, match="between 0 and ensemble_size"):
+        SamplingConfig(ensemble_size=3, trajectory_replicates=4)
+    with pytest.raises(ValueError, match="between 0 and ensemble_size"):
+        SamplingConfig(ensemble_size=3, trajectory_replicates=-1)
 
 
 def test_ensemble_from_defaults_to_windows_and_derives_the_stage_flags():

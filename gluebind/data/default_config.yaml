@@ -39,7 +39,10 @@ sampling:
   sample_interval_steps: 125    # integration steps between saved CV samples
   state_data_interval_steps: 10000  # integration steps between state reports
   trajectory_interval_steps: 2500  # integration steps between DCD frames
-  save_trajectories: false       # write per-window DCD trajectories
+  # How many replicates write per-window DCD trajectories: 0 for none, 1 for
+  # run_01 only, ensemble_size for all. The first N are taken, so a saved
+  # trajectory belongs with that replicate's own anchors and SMD frames.
+  trajectory_replicates: 0
   # The production equilibration trajectory is always written; this is how
   # finely. 25000 steps is 100 ps at a 4 fs timestep. Raise it to save disk, but
   # not far: the Boresch anchors, the RMSF reports, the DoF distributions and
