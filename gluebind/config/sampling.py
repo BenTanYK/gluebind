@@ -215,6 +215,14 @@ class SamplingConfig(pydantic.BaseModel):
     """Integration steps between live StateDataReporter records."""
     trajectory_interval_steps: int = 2500
     """Integration steps between DCD trajectory frames."""
+    strip_solvent: Literal["none", "windows", "all"] = "none"
+    """Which saved trajectories keep only the solute.
+
+    ``none`` writes every trajectory in full; ``windows`` strips the US window
+    trajectories; ``all`` strips the production equilibration trajectory too.
+    What is kept is everything solvation did not add — crystal waters included —
+    so the atom indices are unchanged and a stripped trajectory is read with the
+    ``*_solute.prm7`` written beside its source topology."""
     trajectory_replicates: int = 0
     """How many replicates write a DCD trajectory for each of their US windows:
     0 for none, 1 for ``run_01`` only, ``ensemble_size`` for all of them.

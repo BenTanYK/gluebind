@@ -45,6 +45,10 @@ class ProductionSpec(pydantic.BaseModel):
     temperature_K: float = 300.0
     trajectory_interval_steps: int = 2500
     """Trajectory (DCD) write interval, in MD steps."""
+    solute_atoms: int | None = None
+    """When set, also write the stripped counterpart of the output topology
+    (``output_solute.prm7``), holding these leading atoms — the topology that
+    reads any stripped trajectory of this system."""
     state_data_interval_steps: int = 10000
     """Live progress-report interval, in MD steps."""
     platform: str = "CUDA"
@@ -160,6 +164,10 @@ def run_production(work_dir: str | pathlib.Path) -> None:
         f"{prefix}.rst7",
     )
     shutil.copyfile(spec.topology, f"{prefix}.prm7")  # topology is unchanged by MD
+    if spec.solute_atoms is not None:
+        from gluebind.system.topology import write_solute_topology
+
+        write_solute_topology(f"{prefix}.prm7", spec.solute_atoms)
     (work_dir / PRODUCTION_RESULT_FILENAME).write_text(
         json.dumps({"prm7": f"{prefix}.prm7", "rst7": f"{prefix}.rst7"})
     )

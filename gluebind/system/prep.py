@@ -332,6 +332,7 @@ def run_equilibration_stages(
     platform: str = "CUDA",
     poll_interval: float = 30.0,
     save_trajectory: bool = True,
+    solute_atoms: int | None = None,
     handle_recorder: Callable[[str, str], None] | None = None,
     handle_label_prefix: str = "",
     submission_guard=None,
@@ -382,6 +383,9 @@ def run_equilibration_stages(
                 input_rst7=input_rst7,
                 platform=platform,
                 save_trajectory=save_trajectory,
+                # Only the last stage's topology is used downstream, so only it
+                # needs a stripped counterpart.
+                solute_atoms=solute_atoms if i == len(plan) else None,
                 **entry,
             )
             spec.dump(stage_dir / PREP_STAGE_SPEC_FILENAME)
@@ -491,10 +495,13 @@ def _run_production_stage(
     handle_recorder: Callable[[str, str], None] | None = None,
     handle_label: str = "production",
     submission_guard=None,
+    solute_atoms: int | None = None,
 ) -> tuple[str, str, str | None]:
     """Run the OpenMM production stage (with constant restraints) as a backend job.
 
-    Resumable: if the output structures already exist the stage is skipped.
+    ``solute_atoms`` asks the job to write the stripped counterpart of its output
+    topology as well. Resumable: if the output structures already exist the stage
+    is skipped.
     """
     from gluebind.backend.base import JobSpec, JobState
     from gluebind.backend.scheduler import Scheduler
@@ -523,6 +530,7 @@ def _run_production_stage(
             trajectory_interval_steps=(
                 config.sampling.production_trajectory_interval_steps
             ),
+            solute_atoms=solute_atoms,
             state_data_interval_steps=config.sampling.state_data_interval_steps,
             temperature_K=stage["temperature_end_K"],
             platform=platform,
@@ -631,6 +639,7 @@ def _build_and_equilibrate_bulk(
     handle_recorder: Callable[[str, str], None] | None = None,
     label_prefix: str = "",
     submission_guard=None,
+    strip_solvent: bool = False,
 ) -> tuple[str, str, int]:
     """Build one bulk reference through the backend, then equilibrate it.
 
@@ -719,6 +728,9 @@ def _build_and_equilibrate_bulk(
         platform=platform,
         poll_interval=poll_interval,
         save_trajectory=False,
+        # the bulk RMSD windows run in this topology, so their stripped
+        # trajectories are read with its stripped counterpart
+        solute_atoms=built.solute_atoms if strip_solvent else None,
         handle_recorder=handle_recorder,
         handle_label_prefix=f"{label_prefix}{component}_bulk_",
         submission_guard=submission_guard,
@@ -832,6 +844,12 @@ def prepare(
             handle_recorder=handle_recorder,
             handle_label=f"{label}complex_production",
             submission_guard=submission_guard,
+            # Written whenever anything will be stripped: the window
+            # trajectories of this system need it even under "windows", where
+            # the production trajectory itself is kept whole.
+            solute_atoms=(
+                built.solute_atoms if config.sampling.strip_solvent != "none" else None
+            ),
         )
 
         # Each bulk extraction/solvation is an isolated backend worker. This keeps
@@ -849,6 +867,7 @@ def prepare(
             handle_recorder=handle_recorder,
             label_prefix=label,
             submission_guard=submission_guard,
+            strip_solvent=config.sampling.strip_solvent != "none",
         )
         receptor_bulk = _build_and_equilibrate_bulk(
             component="receptor",
@@ -863,6 +882,7 @@ def prepare(
             handle_recorder=handle_recorder,
             label_prefix=label,
             submission_guard=submission_guard,
+            strip_solvent=config.sampling.strip_solvent != "none",
         )
 
         replicates[replicate] = PreparedReplicate(

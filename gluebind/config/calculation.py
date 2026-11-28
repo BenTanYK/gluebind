@@ -215,7 +215,7 @@ class CalculationConfig(pydantic.BaseModel):
           re-running, which resumes and adds the missing stages rather than
           aborting as config drift;
         * the trajectory-output settings ``sampling.trajectory_replicates``,
-          ``sampling.trajectory_interval_steps`` and
+          ``sampling.strip_solvent``, ``sampling.trajectory_interval_steps`` and
           ``sampling.production_trajectory_interval_steps``. Hashing these would
           mean that noticing a disk is filling up, and turning trajectories off,
           abandons the run — which is precisely when the setting is wanted.
@@ -229,6 +229,7 @@ class CalculationConfig(pydantic.BaseModel):
                     "run_rmsd_us",
                     "run_separation_us",
                     "trajectory_replicates",
+                    "strip_solvent",
                     "trajectory_interval_steps",
                     "production_trajectory_interval_steps",
                 }

@@ -54,6 +54,9 @@ class PrepStageSpec(pydantic.BaseModel):
     (and ``.dcd`` for MD stages)."""
     platform: str = "CPU"
     save_trajectory: bool = True
+    solute_atoms: int | None = None
+    """When set, also write the stripped counterpart of this stage's output
+    topology (``output_solute.prm7``), holding these leading atoms."""
 
     # Minimisation
     minimisation_steps: int | None = None
@@ -161,6 +164,10 @@ def run_prep_stage(work_dir: str | pathlib.Path) -> None:
     prefix = work_dir / spec.output_prefix
     prefix.parent.mkdir(parents=True, exist_ok=True)
     BSS.IO.saveMolecules(str(prefix), final, ["prm7", "rst7"])
+    if spec.solute_atoms is not None:
+        from gluebind.system.topology import write_solute_topology
+
+        write_solute_topology(prefix.with_suffix(".prm7"), spec.solute_atoms)
 
     trajectory = None
     if spec.save_trajectory and spec.kind == "equilibration":

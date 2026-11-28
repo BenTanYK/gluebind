@@ -7,6 +7,7 @@ and the PreparedSystem manifest — none of which need BSS.
 
 import json
 import pathlib
+import shutil
 import sys
 import types
 
@@ -472,6 +473,64 @@ def test_bulk_build_resume_reuses_manifest_without_backend_submission(
 # ---- the production trajectory --------------------------------------------
 
 
+def test_solute_topology_path_sits_beside_its_source():
+    from gluebind.system.topology import solute_topology_path
+
+    assert solute_topology_path("/run/04_production/output.prm7") == pathlib.Path(
+        "/run/04_production/output_solute.prm7"
+    )
+
+
+def test_write_solute_topology_keeps_the_leading_atoms_in_order(tmp_path, data_dir):
+    # The stripped topology must hold the same atoms, in the same order, as the
+    # prefix a stripped trajectory writes — otherwise the pair loads happily and
+    # shows nonsense.
+    parmed = pytest.importorskip("parmed")
+    from gluebind.system.topology import write_solute_topology
+
+    source = tmp_path / "output.prm7"
+    shutil.copyfile(data_dir / "1fap" / "receptor.prm7", source)
+    full = parmed.load_file(str(source))
+
+    output = write_solute_topology(source, 100)
+
+    assert output == tmp_path / "output_solute.prm7"
+    stripped = parmed.load_file(str(output))
+    assert len(stripped.atoms) == 100
+    assert [a.name for a in stripped.atoms] == [a.name for a in full.atoms[:100]]
+    assert [a.residue.name for a in stripped.atoms] == [
+        a.residue.name for a in full.atoms[:100]
+    ]
+
+
+def test_write_solute_topology_rejects_a_count_that_does_not_fit(tmp_path, data_dir):
+    parmed = pytest.importorskip("parmed")
+    from gluebind.system.topology import write_solute_topology
+
+    source = tmp_path / "output.prm7"
+    shutil.copyfile(data_dir / "1fap" / "receptor.prm7", source)
+    n_atoms = len(parmed.load_file(str(source)).atoms)
+    with pytest.raises(ValueError, match="cannot keep the first"):
+        write_solute_topology(source, n_atoms + 1)
+
+
+def test_prepare_asks_for_stripped_topologies_only_when_stripping(
+    tmp_path, monkeypatch
+):
+    # The stripped topology is what makes a stripped trajectory readable, so it
+    # is requested from whichever job writes the topology it mirrors: the
+    # production stage for the complex, the last bulk equilibration stage for
+    # each bulk. Under "windows" the production trajectory stays whole, but its
+    # stripped topology is still needed — by the window trajectories.
+    for strip, expected in (("none", None), ("windows", 3390), ("all", 3390)):
+        config = _prep_config(strip_solvent=strip)
+        _prepared, calls, _work_dir = _prepare_with_mocked_jobs(
+            tmp_path / strip, monkeypatch, config
+        )
+        assert calls["production_solute_atoms"] == [expected]
+        assert calls["bulk_strip"] == [strip != "none", strip != "none"]
+
+
 def test_prepare_records_the_pre_solvation_atom_counts(tmp_path, monkeypatch):
     # Solvation only appends, so these counts define the leading atoms of each
     # topology that a stripped trajectory keeps. Recorded where they are known
@@ -601,7 +660,13 @@ def _prepare_with_mocked_jobs(tmp_path, monkeypatch, config):
         glue_molecule=2,
     ).dump(work_dir / "build" / SYSTEM_BUILD_RESULT_FILENAME)
 
-    calls: dict[str, list] = {"shared": [], "production": [], "bulk": []}
+    calls: dict[str, list] = {
+        "shared": [],
+        "production": [],
+        "production_solute_atoms": [],
+        "bulk": [],
+        "bulk_strip": [],
+    }
 
     def fake_equil(prm, rst, plan, work, backend, **kwargs):
         calls["shared"].append((pathlib.Path(work), [s["stage"] for s in plan]))
@@ -610,6 +675,7 @@ def _prepare_with_mocked_jobs(tmp_path, monkeypatch, config):
     def fake_production(config, prm, rst, stage, out_dir, backend, **kwargs):
         out_dir = pathlib.Path(out_dir)
         calls["production"].append((out_dir, kwargs["handle_label"]))
+        calls["production_solute_atoms"].append(kwargs.get("solute_atoms"))
         return (
             str(out_dir / "output.prm7"),
             str(out_dir / "output.rst7"),
@@ -619,6 +685,7 @@ def _prepare_with_mocked_jobs(tmp_path, monkeypatch, config):
     def fake_bulk(*, component, out_dir, label_prefix, **kwargs):
         out_dir = pathlib.Path(out_dir)
         calls["bulk"].append((component, out_dir, label_prefix))
+        calls["bulk_strip"].append(kwargs.get("strip_solvent", False))
         return (
             str(out_dir / "solvated.prm7"),
             str(out_dir / "solvated.rst7"),
