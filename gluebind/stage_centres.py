@@ -121,7 +121,9 @@ def _load_boresch_series(prepared, context):
             "Boresch distributions need an equilibration trajectory "
             "(prepared.complex_trajectory is None)"
         )
-    traj = load_amber_universe(prepared.complex_prm7, prepared.complex_trajectory)
+    traj = load_amber_universe(
+        prepared.trajectory_topology, prepared.complex_trajectory
+    )
     anchor_atoms = [context.anchors[k] for k in ("b", "c", "B", "C")]
     series = _collect_series(
         traj, context.rec_group, context.lig_group, anchor_atoms, np

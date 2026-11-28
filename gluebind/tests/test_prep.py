@@ -503,6 +503,23 @@ def test_write_solute_topology_keeps_the_leading_atoms_in_order(tmp_path, data_d
     ]
 
 
+def test_write_solute_topology_keeps_the_periodic_box(tmp_path, data_dir):
+    # The separation CV and the equilibrium-separation estimate are periodic, so
+    # a stripped topology that lost its box would quietly give wrong distances.
+    parmed = pytest.importorskip("parmed")
+    from gluebind.system.topology import write_solute_topology
+
+    box = [40.0, 41.0, 42.0, 109.471219, 109.471219, 109.471219]  # truncated oct.
+    source = tmp_path / "output.prm7"
+    boxed = parmed.load_file(str(data_dir / "1fap" / "receptor.prm7"))
+    boxed.box = box
+    boxed.save(str(source), overwrite=True, format="amber")
+
+    output = write_solute_topology(source, 100)
+
+    assert parmed.load_file(str(output)).box == pytest.approx(box, abs=1e-4)
+
+
 def test_write_solute_topology_rejects_a_count_that_does_not_fit(tmp_path, data_dir):
     parmed = pytest.importorskip("parmed")
     from gluebind.system.topology import write_solute_topology
@@ -529,6 +546,25 @@ def test_prepare_asks_for_stripped_topologies_only_when_stripping(
         )
         assert calls["production_solute_atoms"] == [expected]
         assert calls["bulk_strip"] == [strip != "none", strip != "none"]
+
+
+def test_only_strip_all_strips_the_production_trajectory(tmp_path, monkeypatch):
+    # "windows" keeps the production trajectory whole — restraint resolution and
+    # MM/GBSA read it — while still asking for the stripped topology, which the
+    # window trajectories need. Only "all" strips this one too, and then the
+    # manifest points every reader at the matching topology.
+    for strip, stripped in (("none", False), ("windows", False), ("all", True)):
+        config = _prep_config(strip_solvent=strip)
+        prepared, calls, _work_dir = _prepare_with_mocked_jobs(
+            tmp_path / strip, monkeypatch, config
+        )
+        assert calls["production_strip_trajectory"] == [stripped]
+
+        one = prepared.for_replicate(1)
+        if stripped:
+            assert one.trajectory_topology.endswith("output_solute.prm7")
+        else:
+            assert one.trajectory_topology == one.complex_prm7
 
 
 def test_prepare_records_the_pre_solvation_atom_counts(tmp_path, monkeypatch):
@@ -664,6 +700,7 @@ def _prepare_with_mocked_jobs(tmp_path, monkeypatch, config):
         "shared": [],
         "production": [],
         "production_solute_atoms": [],
+        "production_strip_trajectory": [],
         "bulk": [],
         "bulk_strip": [],
     }
@@ -676,6 +713,9 @@ def _prepare_with_mocked_jobs(tmp_path, monkeypatch, config):
         out_dir = pathlib.Path(out_dir)
         calls["production"].append((out_dir, kwargs["handle_label"]))
         calls["production_solute_atoms"].append(kwargs.get("solute_atoms"))
+        calls["production_strip_trajectory"].append(
+            kwargs.get("strip_trajectory", False)
+        )
         return (
             str(out_dir / "output.prm7"),
             str(out_dir / "output.rst7"),

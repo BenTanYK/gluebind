@@ -49,6 +49,10 @@ class ProductionSpec(pydantic.BaseModel):
     """When set, also write the stripped counterpart of the output topology
     (``output_solute.prm7``), holding these leading atoms — the topology that
     reads any stripped trajectory of this system."""
+    strip_trajectory: bool = False
+    """Whether this run's own trajectory keeps only ``solute_atoms``. Separate
+    from the field above, because the stripped topology is needed for the US
+    window trajectories even when this trajectory is kept whole."""
     state_data_interval_steps: int = 10000
     """Live progress-report interval, in MD steps."""
     platform: str = "CUDA"
@@ -126,11 +130,21 @@ def run_production(work_dir: str | pathlib.Path) -> None:
     )
     n_steps = int(round(spec.runtime_ns / (spec.timestep_fs * 1e-6)))
     # Write continuous (unwrapped) coordinates to avoid splitting the complex
-    simulation.reporters.append(
-        app.DCDReporter(
+    if spec.strip_trajectory and spec.solute_atoms is not None:
+        from gluebind.simulation.reporters import SoluteDCDReporter
+
+        trajectory_reporter = SoluteDCDReporter(
+            f"{prefix}.dcd",
+            spec.trajectory_interval_steps,
+            simulation.topology,
+            spec.solute_atoms,
+            integrator.getStepSize(),
+        )
+    else:
+        trajectory_reporter = app.DCDReporter(
             f"{prefix}.dcd", spec.trajectory_interval_steps, enforcePeriodicBox=False
         )
-    )
+    simulation.reporters.append(trajectory_reporter)
     simulation.reporters.append(
         app.StateDataReporter(
             sys.stdout,

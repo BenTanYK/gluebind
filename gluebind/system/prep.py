@@ -32,6 +32,7 @@ import pydantic
 from gluebind.config.calculation import CalculationConfig
 from gluebind.config.prep import PrepConfig
 from gluebind.replicate import equilibration_replicates, replicate_dirname
+from gluebind.system.topology import solute_topology_path
 from gluebind.system.inputs import (
     ComponentLayout,
     compute_layout,
@@ -93,6 +94,10 @@ class PreparedReplicate(pydantic.BaseModel):
     complex_prm7: str
     complex_rst7: str
     complex_trajectory: str | None = None
+    complex_trajectory_topology: str | None = None
+    """The topology matching ``complex_trajectory`` when it is not
+    ``complex_prm7`` — i.e. the stripped one, under ``strip_solvent: all``. Read
+    it through :attr:`trajectory_topology` so no caller has to know which."""
     target_bulk_prm7: str
     target_bulk_rst7: str
     receptor_bulk_prm7: str
@@ -108,6 +113,16 @@ class PreparedReplicate(pydantic.BaseModel):
     target_molecules: list[int]
     receptor_molecules: list[int]
     glue_molecule: int | None = None
+
+    @property
+    def trajectory_topology(self) -> str:
+        """The topology that reads ``complex_trajectory``.
+
+        The stripped topology when the trajectory was stripped, the full one
+        otherwise — so every reader opens a matching pair without consulting
+        ``strip_solvent`` itself.
+        """
+        return self.complex_trajectory_topology or self.complex_prm7
 
 
 class PreparedSystem(pydantic.BaseModel):
@@ -496,12 +511,14 @@ def _run_production_stage(
     handle_label: str = "production",
     submission_guard=None,
     solute_atoms: int | None = None,
+    strip_trajectory: bool = False,
 ) -> tuple[str, str, str | None]:
     """Run the OpenMM production stage (with constant restraints) as a backend job.
 
     ``solute_atoms`` asks the job to write the stripped counterpart of its output
-    topology as well. Resumable: if the output structures already exist the stage
-    is skipped.
+    topology as well, and ``strip_trajectory`` to strip its own trajectory to
+    those atoms. Resumable: if the output structures already exist the stage is
+    skipped.
     """
     from gluebind.backend.base import JobSpec, JobState
     from gluebind.backend.scheduler import Scheduler
@@ -531,6 +548,7 @@ def _run_production_stage(
                 config.sampling.production_trajectory_interval_steps
             ),
             solute_atoms=solute_atoms,
+            strip_trajectory=strip_trajectory,
             state_data_interval_steps=config.sampling.state_data_interval_steps,
             temperature_K=stage["temperature_end_K"],
             platform=platform,
@@ -850,6 +868,7 @@ def prepare(
             solute_atoms=(
                 built.solute_atoms if config.sampling.strip_solvent != "none" else None
             ),
+            strip_trajectory=config.sampling.strip_solvent == "all",
         )
 
         # Each bulk extraction/solvation is an isolated backend worker. This keeps
@@ -893,6 +912,11 @@ def prepare(
             target_bulk_rst7=target_bulk[1],
             receptor_bulk_prm7=receptor_bulk[0],
             receptor_bulk_rst7=receptor_bulk[1],
+            complex_trajectory_topology=(
+                str(solute_topology_path(complex_prm7))
+                if config.sampling.strip_solvent == "all"
+                else None
+            ),
             complex_solute_atoms=built.solute_atoms,
             target_bulk_solute_atoms=target_bulk[2],
             receptor_bulk_solute_atoms=receptor_bulk[2],

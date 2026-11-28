@@ -178,7 +178,9 @@ def write_rmsf_report(
             "cannot write an RMSF report: the equilibration produced no trajectory "
             "(prepared.complex_trajectory is None)"
         )
-    universe = load_amber_universe(prepared.complex_prm7, prepared.complex_trajectory)
+    universe = load_amber_universe(
+        prepared.trajectory_topology, prepared.complex_trajectory
+    )
     cmap = _ComplexMap(
         universe,
         load_amber_universe(config.inputs.target.prm7),

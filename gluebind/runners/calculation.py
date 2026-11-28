@@ -1670,6 +1670,7 @@ class Calculation(SimulationRunner):
             ProductionSpec,
         )
         from gluebind.system.prep import COMPLEX_PRODUCTION_DIR
+        from gluebind.system.topology import solute_topology_path
 
         self._stop.raise_if_requested()
         add_file_handler(self.base_dir, logger_name=self._log.name)
@@ -1689,7 +1690,14 @@ class Calculation(SimulationRunner):
                     / replicate_dirname(replicate)
                     / COMPLEX_PRODUCTION_DIR
                 ).resolve()
+                # Pair the trajectory with the topology that matches it: a
+                # stripped trajectory needs the stripped topology, and the
+                # solute molecules keep their indices in both. Derived from this
+                # directory rather than read from the manifest, so a run copied
+                # from the machine that produced it still analyses.
                 topology = directory / f"{PRODUCTION_OUTPUT_PREFIX}.prm7"
+                if self.config.sampling.strip_solvent == "all":
+                    topology = solute_topology_path(topology)
                 trajectory = directory / f"{PRODUCTION_OUTPUT_PREFIX}.dcd"
                 if topology.is_file() and trajectory.is_file():
                     runs.append((replicate, directory, topology, trajectory))

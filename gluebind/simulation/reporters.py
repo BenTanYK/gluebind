@@ -31,7 +31,12 @@ def solute_topology(topology, solute_atoms: int):
     placeholder = [openmm.Vec3(0, 0, 0)] * topology.getNumAtoms() * nanometer
     modeller = app.Modeller(topology, placeholder)
     modeller.delete([a for a in topology.atoms() if a.index >= solute_atoms])
-    return modeller.topology
+    subset = modeller.topology
+    # Carried over explicitly: a DCD's header records whether there is a unit
+    # cell, so a subset topology without one yields a trajectory MDAnalysis
+    # reads as aperiodic — and the separation CV is periodic.
+    subset.setPeriodicBoxVectors(topology.getPeriodicBoxVectors())
+    return subset
 
 
 class SoluteDCDReporter:

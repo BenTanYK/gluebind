@@ -37,15 +37,26 @@ def test_launch_command_shape():
     assert "run_window('.')" in cmd[2]
 
 
-def _tiny_topology(n_atoms: int):
+def _tiny_topology(n_atoms: int, box_nm: float | None = None):
     """A topology of ``n_atoms`` single-atom residues in one chain."""
-    from openmm import app
+    import openmm
+    from openmm import app, unit
 
     topology = app.Topology()
     chain = topology.addChain()
     for i in range(n_atoms):
         residue = topology.addResidue("X", chain)
         topology.addAtom(f"C{i}", app.Element.getBySymbol("C"), residue)
+    if box_nm is not None:
+        nanometer = unit.nanometer  # ty: ignore[unresolved-attribute]
+        topology.setPeriodicBoxVectors(
+            [
+                openmm.Vec3(box_nm, 0, 0),
+                openmm.Vec3(0, box_nm, 0),
+                openmm.Vec3(0, 0, box_nm),
+            ]
+            * nanometer
+        )
     return topology
 
 
@@ -83,7 +94,7 @@ def test_solute_reporter_writes_only_the_solute_frames(tmp_path):
     reporter = SoluteDCDReporter(
         path,
         1,
-        _tiny_topology(n_atoms),
+        _tiny_topology(n_atoms, box_nm=3.0),
         n_solute,
         2.0 * unit.femtosecond,  # ty: ignore[unresolved-attribute]
     )
@@ -104,6 +115,8 @@ def test_solute_reporter_writes_only_the_solute_frames(tmp_path):
     universe = mda.Universe(str(path), topology_format=None, format="DCD")
     assert universe.atoms.n_atoms == n_solute
     assert len(universe.trajectory) == n_frames
+    # the box has to survive: the separation CV is periodic (3 nm -> 30 A)
+    assert universe.trajectory.ts.dimensions[:3] == pytest.approx([30.0] * 3)
 
 
 def test_run_window_missing_spec_raises(tmp_path):

@@ -539,7 +539,9 @@ def _resolve_anchors(
 
     from gluebind.system.mdanalysis import load_amber_universe
 
-    traj = load_amber_universe(prepared.complex_prm7, prepared.complex_trajectory)
+    traj = load_amber_universe(
+        prepared.trajectory_topology, prepared.complex_trajectory
+    )
     structured = set(structured_residues(traj))
 
     def _candidates(ca_atoms):
