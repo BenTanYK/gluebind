@@ -475,17 +475,9 @@ class Calculation(SimulationRunner):
         ``SlurmConfig`` (including ``gres=gpu:1``), avoiding assumptions about
         whether a site's GPU partition permits CPU-only jobs.
         """
-        from gluebind.backend.scheduler import Scheduler
-        from gluebind.simulation.restraint_resolution import (
-            RESTRAINT_RESOLUTION_RESULT_FILENAME,
-            RESTRAINT_RESOLUTION_SPEC_FILENAME,
-            RestraintResolutionSpec,
-            restraint_resolution_launch_command,
-        )
-
         state = self._load_or_init_state()
         replicates = equilibration_replicates(self.config.sampling)
-        pending: list[tuple[int, pathlib.Path]] = []
+        outstanding: list[int] = []
         for replicate in replicates:
             replicate_dir = self._replicate_prep_dir(replicate)
             if self._load_resolved_restraint_context(prepared, replicate) is not None:
@@ -501,19 +493,70 @@ class Calculation(SimulationRunner):
                 )
                 self._warn_boresch_diagnostics(replicate)
                 continue
-            work_dir = replicate_dir / "restraint_resolution"
+            outstanding.append(replicate)
+
+        if self.config.restraints.boresch.anchors != "auto_shared":
+            self._resolve_restraint_batch(prepared, state, outstanding)
+            return
+
+        # "auto_shared": replicate 1 chooses the anchors and the others reuse
+        # them, so it has to resolve first and alone. Everything else - the
+        # interface groups, the window centres, the equilibrium values - still
+        # comes from each replicate's own trajectory.
+        first, rest = replicates[0], [r for r in outstanding if r != replicates[0]]
+        if first in outstanding:
+            self._resolve_restraint_batch(prepared, state, [first])
+        if not rest:
+            return
+        anchors = self._resolved_anchors(prepared, first)
+        self._resolve_restraint_batch(prepared, state, rest, shared_anchors=anchors)
+
+    def _resolved_anchors(self, prepared, replicate: int) -> dict[str, int]:
+        """The anchors a replicate resolved, as complex atom indices."""
+        from gluebind.restraint_context import context_from_data
+
+        resolved = self._load_resolved_restraint_context(prepared, replicate)
+        if resolved is None:
+            raise RuntimeError(
+                f"cannot share anchors: {replicate_dirname(replicate)} has no "
+                "resolved restraint context"
+            )
+        return dict(context_from_data(resolved.context).anchors)
+
+    def _resolve_restraint_batch(
+        self,
+        prepared,
+        state: RunState,
+        replicates: Sequence[int],
+        *,
+        shared_anchors: dict[str, int] | None = None,
+    ) -> None:
+        """Resolve these replicates' restraint geometry as one batch of jobs."""
+        from gluebind.backend.scheduler import Scheduler
+        from gluebind.simulation.restraint_resolution import (
+            RESTRAINT_RESOLUTION_RESULT_FILENAME,
+            RESTRAINT_RESOLUTION_SPEC_FILENAME,
+            RestraintResolutionSpec,
+            restraint_resolution_launch_command,
+        )
+
+        if not replicates:
+            return
+        pending: list[tuple[int, pathlib.Path]] = []
+        for replicate in replicates:
+            work_dir = self._replicate_prep_dir(replicate) / "restraint_resolution"
             work_dir.mkdir(parents=True, exist_ok=True)
             RestraintResolutionSpec(
                 config=self.config,
                 prep_dir=str(self.base_dir / "prep"),
-                replicate_dir=str(replicate_dir),
+                replicate_dir=str(self._replicate_prep_dir(replicate)),
                 replicate=replicate,
                 config_hash=self.config.config_hash,
-                anchors_override=state.anchors.get(replicate),
+                # anchors recorded by an earlier wiring win, so a resumed run
+                # keeps the geometry it already sampled against
+                anchors_override=state.anchors.get(replicate) or shared_anchors,
             ).dump(work_dir / RESTRAINT_RESOLUTION_SPEC_FILENAME)
             pending.append((replicate, work_dir))
-        if not pending:
-            return
 
         self._log.info(
             "prepare %s: resolving restraint geometry on the backend for %s",

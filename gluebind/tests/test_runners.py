@@ -1065,18 +1065,92 @@ def _restraint_context():
     )
 
 
+def _write_resolution_result(calc, prepared, work_dir):
+    """Stand in for the resolution worker: a context the driver can validate."""
+    from gluebind.restraint_context import (
+        RESTRAINT_CONTEXT_FILENAME,
+        ResolvedRestraintContext,
+        context_to_data,
+        prepared_hash,
+    )
+    from gluebind.simulation.restraint_resolution import (
+        RESTRAINT_RESOLUTION_RESULT_FILENAME,
+        RESTRAINT_RESOLUTION_SPEC_FILENAME,
+        RestraintResolutionSpec,
+    )
+
+    spec = RestraintResolutionSpec.load(work_dir / RESTRAINT_RESOLUTION_SPEC_FILENAME)
+    ResolvedRestraintContext(
+        config_hash=spec.config_hash,
+        prepared_hash=prepared_hash(prepared.for_replicate(spec.replicate)),
+        context=context_to_data(_restraint_context()),
+        stage_centres={"thetaA": [1.0], "separation": [1.5]},
+    ).dump(pathlib.Path(spec.replicate_dir) / RESTRAINT_CONTEXT_FILENAME)
+    (work_dir / RESTRAINT_RESOLUTION_RESULT_FILENAME).write_text("{}")
+
+
+def test_auto_shared_anchors_resolve_once_and_are_reused(tmp_path, monkeypatch):
+    # Replicate 1 picks the anchors and the rest are told to use them, so it has
+    # to resolve on its own first. Everything else still comes from each
+    # replicate's own trajectory - only the four anchor atoms are held fixed.
+    from gluebind.backend import scheduler as scheduler_mod
+    from gluebind.simulation.restraint_resolution import (
+        RESTRAINT_RESOLUTION_SPEC_FILENAME,
+        RestraintResolutionSpec,
+    )
+
+    config = _config()
+    config.sampling.ensemble_size = 3
+    config.sampling.ensemble_from = "equilibration"
+    config.restraints.boresch.anchors = "auto_shared"
+    _dump_prepared(tmp_path, replicates=(1, 2, 3))
+    calc = Calculation.from_config(config, LocalBackend(), base_dir=tmp_path)
+    prepared = calc._load_prepared()
+
+    batches = []
+
+    class _FakeScheduler:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def run(self, specs, on_submit=None):
+            batches.append([s.name for s in specs])
+            for spec in specs:
+                _write_resolution_result(calc, prepared, pathlib.Path(spec.work_dir))
+            return [JobState.FINISHED] * len(specs)
+
+    monkeypatch.setattr(scheduler_mod, "Scheduler", _FakeScheduler)
+
+    calc._resolve_restraint_context(prepared)
+
+    # replicate 1 alone, then the other two together
+    assert batches == [
+        ["restraint_resolution_run_01"],
+        ["restraint_resolution_run_02", "restraint_resolution_run_03"],
+    ]
+    # and 2 and 3 were handed replicate 1's anchors rather than choosing their own
+    expected = _restraint_context().anchors
+    for replicate in (2, 3):
+        spec = RestraintResolutionSpec.load(
+            calc._replicate_prep_dir(replicate)
+            / "restraint_resolution"
+            / RESTRAINT_RESOLUTION_SPEC_FILENAME
+        )
+        assert spec.anchors_override == expected
+    first = RestraintResolutionSpec.load(
+        calc._replicate_prep_dir(1)
+        / "restraint_resolution"
+        / RESTRAINT_RESOLUTION_SPEC_FILENAME
+    )
+    assert first.anchors_override is None  # replicate 1 chose freely
+
+
 def test_each_equilibration_replicate_resolves_its_own_restraints(
     tmp_path, monkeypatch
 ):
     # Replicates equilibrate independently, so anchors and equilibrium values are
     # resolved per replicate, from that replicate's own trajectory.
     from gluebind.backend import scheduler as scheduler_mod
-    from gluebind.restraint_context import RESTRAINT_CONTEXT_FILENAME
-    from gluebind.simulation.restraint_resolution import (
-        RESTRAINT_RESOLUTION_RESULT_FILENAME,
-        RESTRAINT_RESOLUTION_SPEC_FILENAME,
-        RestraintResolutionSpec,
-    )
 
     config = _config()
     config.sampling.ensemble_size = 3
@@ -1093,29 +1167,9 @@ def test_each_equilibration_replicate_resolves_its_own_restraints(
 
         def run(self, specs, on_submit=None):
             for spec in specs:
-                work_dir = pathlib.Path(spec.work_dir)
                 submitted.append(spec.name)
-                # stand in for the worker: a context the driver can validate
-                _write_context(calc, prepared, work_dir)
-                (work_dir / RESTRAINT_RESOLUTION_RESULT_FILENAME).write_text("{}")
+                _write_resolution_result(calc, prepared, pathlib.Path(spec.work_dir))
             return [JobState.FINISHED] * len(specs)
-
-    def _write_context(calc, prepared, work_dir):
-        from gluebind.restraint_context import (
-            ResolvedRestraintContext,
-            context_to_data,
-            prepared_hash,
-        )
-
-        spec = RestraintResolutionSpec.load(
-            work_dir / RESTRAINT_RESOLUTION_SPEC_FILENAME
-        )
-        ResolvedRestraintContext(
-            config_hash=spec.config_hash,
-            prepared_hash=prepared_hash(prepared.for_replicate(spec.replicate)),
-            context=context_to_data(_restraint_context()),
-            stage_centres={"thetaA": [1.0], "separation": [1.5]},
-        ).dump(pathlib.Path(spec.replicate_dir) / RESTRAINT_CONTEXT_FILENAME)
 
     monkeypatch.setattr(scheduler_mod, "Scheduler", _FakeScheduler)
 

@@ -109,19 +109,32 @@ class BoreschSpec(pydantic.BaseModel):
 
     model_config = _CONFIG
 
-    anchors: dict[str, int] | Literal["auto"] = "auto"
-    """Either ``"auto"`` or an explicit mapping with keys ``b``, ``c``, ``B``,
-    ``C`` to 1-based residue IDs from the corresponding input topology.
+    anchors: dict[str, int] | Literal["auto", "auto_shared"] = "auto"
+    """Where the four non-bonded anchors come from.
 
-    ``b`` and ``c`` refer to receptor residues; ``B`` and ``C`` refer to target
-    residues. Each residue must contain exactly one CA atom. The resolved
-    complex atom indices are stored internally in the run state.
+    ``"auto"`` selects them from RMSF minima, per equilibration replicate - so
+    under ``ensemble_from: equilibration`` the replicates may pick different
+    anchors, and the spread of their binding free energies then includes the
+    anchor choice.
+
+    ``"auto_shared"`` selects them once, from replicate 1, and reuses them for
+    every replicate. Each replicate still resolves its own interface groups,
+    window centres and Boresch equilibrium values from its own trajectory; only
+    the four anchor atoms are held fixed, so the replicates differ in sampling
+    rather than in protocol. Outside ensemble equilibration there is a single
+    resolution and this behaves exactly like ``"auto"``.
+
+    An explicit mapping names ``b``, ``c``, ``B``, ``C`` as 1-based residue IDs
+    from the corresponding input topology, and applies to every replicate as
+    ``"auto_shared"`` does. ``b`` and ``c`` refer to receptor residues; ``B`` and
+    ``C`` to target residues. Each residue must contain exactly one CA atom. The
+    resolved complex atom indices are stored internally in the run state.
     """
 
     @pydantic.field_validator("anchors")
     @classmethod
     def _valid_anchor_keys(cls, v: object) -> object:
-        if v == "auto":
+        if v in ("auto", "auto_shared"):
             return v
         expected = {"b", "c", "B", "C"}
         if not isinstance(v, dict) or set(v) != expected:

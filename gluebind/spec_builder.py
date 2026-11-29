@@ -521,7 +521,10 @@ def _resolve_anchors(
         )
 
     spec = config.restraints.boresch.anchors
-    if spec != "auto":
+    # Only an explicit mapping is resolved here; "auto" and "auto_shared" both
+    # select from RMSF minima, and sharing is arranged by the driver passing
+    # replicate 1's choice back as anchors_override.
+    if isinstance(spec, dict):
         anchors = _resolve_manual_anchors(spec, cmap)
         mean = {
             "a": universe.atoms[rec_group].positions.mean(axis=0),
