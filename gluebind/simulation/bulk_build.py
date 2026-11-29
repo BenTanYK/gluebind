@@ -83,6 +83,11 @@ def run_bulk_build(work_dir: str | pathlib.Path) -> None:
     isolated = complex_system[spec.molecule_indices[0]]
     for index in spec.molecule_indices[1:]:
         isolated = isolated + complex_system[index]
+    # Count per molecule: summing two molecules yields a BSS ``Molecules``
+    # collection, which has no nAtoms() of its own, so ask each molecule.
+    solute_atoms = sum(
+        complex_system[index].nAtoms() for index in spec.molecule_indices
+    )
 
     box_min, box_max = isolated.getAxisAlignedBoundingBox()
     dimensions = [hi - lo for lo, hi in zip(box_min, box_max, strict=False)]
@@ -102,5 +107,5 @@ def run_bulk_build(work_dir: str | pathlib.Path) -> None:
     BulkBuildResult(
         solvated_prm7=str(prefix.with_suffix(".prm7")),
         solvated_rst7=str(prefix.with_suffix(".rst7")),
-        solute_atoms=isolated.nAtoms(),
+        solute_atoms=solute_atoms,
     ).dump(work_dir / BULK_BUILD_RESULT_FILENAME)

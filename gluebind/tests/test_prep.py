@@ -253,21 +253,24 @@ def test_run_bulk_build_extracts_and_solvates_component(tmp_path, monkeypatch):
     """Exercise the BSS worker contract with a tiny in-memory BSS double."""
     from gluebind.simulation import bulk_build
 
-    class Molecule:
+    class Molecules:
+        """Mirrors BSS: a sum of molecules exposes no nAtoms() of its own."""
+
         def __init__(self, indices):
             self.indices = indices
 
         def __add__(self, other):
-            return Molecule(self.indices + other.indices)
-
-        def nAtoms(self):
-            return 10 * len(self.indices)
+            return Molecules(self.indices + other.indices)
 
         def getAxisAlignedBoundingBox(self):
             return ([0, 0, 0], [2, 3, 1])
 
         def toSystem(self):
             return self
+
+    class Molecule(Molecules):
+        def nAtoms(self):
+            return 10 * len(self.indices)
 
     class System:
         def __getitem__(self, index):
