@@ -281,8 +281,15 @@ def assemble_and_solvate(target, receptor, glue, waters, prep_config: PrepConfig
     return solvated, system.nAtoms()
 
 
-def equilibration_stage_plan(prep_config: PrepConfig) -> list[dict]:
+def equilibration_stage_plan(
+    prep_config: PrepConfig, temperature_K: float = PRODUCTION_TEMPERATURE_K
+) -> list[dict]:
     """The ordered equilibration stages as plain dicts - no BioSimSpace.
+
+    ``temperature_K`` is the production temperature every stage after
+    minimisation runs at, and the one the heating ramp climbs to. Callers pass
+    ``sampling.temperature_K``, so the structure is equilibrated at the
+    temperature it will later be sampled and analysed at.
 
     Four stages, each dispatched as its own backend job by
     :func:`run_equilibration_stages`:
@@ -300,7 +307,7 @@ def equilibration_stage_plan(prep_config: PrepConfig) -> list[dict]:
 
     Pure and unit-testable; the keys match :class:`PrepStageSpec`'s fields.
     """
-    t = PRODUCTION_TEMPERATURE_K
+    t = temperature_K
     return [
         {
             "stage": "minimisation",
@@ -658,8 +665,12 @@ def _build_and_equilibrate_bulk(
     label_prefix: str = "",
     submission_guard=None,
     strip_solvent: bool = False,
+    temperature_K: float = PRODUCTION_TEMPERATURE_K,
 ) -> tuple[str, str, int]:
     """Build one bulk reference through the backend, then equilibrate it.
+
+    ``temperature_K`` is the production temperature, so each bulk reference is
+    equilibrated at the same temperature as the complex and the windows.
 
     Returns ``(prm7, rst7, solute_atoms)`` - the equilibrated bulk topology and
     coordinates, and the atom count of the extracted component before it was
@@ -736,7 +747,7 @@ def _build_and_equilibrate_bulk(
                 f"{component}-bulk build result references missing solvated inputs"
             ) from None
 
-    bulk_plan = equilibration_stage_plan(prep_config)[:3]
+    bulk_plan = equilibration_stage_plan(prep_config, temperature_K)[:3]
     final_prm7, final_rst7, _traj = run_equilibration_stages(
         built.solvated_prm7,
         built.solvated_rst7,
@@ -831,7 +842,7 @@ def prepare(
     solvated_prm7, solvated_rst7 = built.solvated_prm7, built.solvated_rst7
     assign_to = built.glue_assign_to
 
-    plan = equilibration_stage_plan(config.prep)
+    plan = equilibration_stage_plan(config.prep, config.sampling.temperature_K)
     # Keep minimisation, heating, and NPT as BioSimSpace stages, then always run
     # the final long NVT stage through the direct OpenMM production worker.
     npt_prm7, npt_rst7, _ = run_equilibration_stages(
@@ -887,6 +898,7 @@ def prepare(
             label_prefix=label,
             submission_guard=submission_guard,
             strip_solvent=config.sampling.strip_solvent != "none",
+            temperature_K=config.sampling.temperature_K,
         )
         receptor_bulk = _build_and_equilibrate_bulk(
             component="receptor",
@@ -902,6 +914,7 @@ def prepare(
             label_prefix=label,
             submission_guard=submission_guard,
             strip_solvent=config.sampling.strip_solvent != "none",
+            temperature_K=config.sampling.temperature_K,
         )
 
         replicates[replicate] = PreparedReplicate(

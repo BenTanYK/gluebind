@@ -701,17 +701,24 @@ def _prepare_with_mocked_jobs(tmp_path, monkeypatch, config):
         "production": [],
         "production_solute_atoms": [],
         "production_strip_trajectory": [],
+        "shared_temperatures": [],
         "bulk": [],
         "bulk_strip": [],
+        "bulk_temperature": [],
+        "production_temperature": [],
     }
 
     def fake_equil(prm, rst, plan, work, backend, **kwargs):
         calls["shared"].append((pathlib.Path(work), [s["stage"] for s in plan]))
+        calls["shared_temperatures"].append(
+            [s.get("temperature_start_K") for s in plan if "temperature_start_K" in s]
+        )
         return "npt.prm7", "npt.rst7", None
 
     def fake_production(config, prm, rst, stage, out_dir, backend, **kwargs):
         out_dir = pathlib.Path(out_dir)
         calls["production"].append((out_dir, kwargs["handle_label"]))
+        calls["production_temperature"].append(stage["temperature_end_K"])
         calls["production_solute_atoms"].append(kwargs.get("solute_atoms"))
         calls["production_strip_trajectory"].append(
             kwargs.get("strip_trajectory", False)
@@ -726,6 +733,7 @@ def _prepare_with_mocked_jobs(tmp_path, monkeypatch, config):
         out_dir = pathlib.Path(out_dir)
         calls["bulk"].append((component, out_dir, label_prefix))
         calls["bulk_strip"].append(kwargs.get("strip_solvent", False))
+        calls["bulk_temperature"].append(kwargs.get("temperature_K"))
         return (
             str(out_dir / "solvated.prm7"),
             str(out_dir / "solvated.rst7"),
@@ -812,6 +820,36 @@ def test_prepare_shares_one_equilibration_outside_ensemble_mode(tmp_path, monkey
 
 
 # ---- equilibration staging (per-stage jobs) --------------------------------
+
+
+def test_equilibration_runs_at_the_configured_production_temperature():
+    # The heating ramp climbs to it, and NPT and the production run hold it, so
+    # the structure is equilibrated at the temperature its windows are sampled
+    # and its PMFs integrated at. Every stage used to be pinned to 300 K no
+    # matter what sampling.temperature_K said.
+    plan = equilibration_stage_plan(PrepConfig(), 310.0)
+    by = {s["stage"]: s for s in plan}
+
+    assert by["nvt_heat"]["temperature_end_K"] == 310.0
+    for stage in ("npt", "equilibration"):
+        assert by[stage]["temperature_start_K"] == 310.0
+        assert by[stage]["temperature_end_K"] == 310.0
+    assert by["nvt_heat"]["temperature_start_K"] == 10.0  # the ramp still starts cold
+
+
+def test_prepare_equilibrates_at_the_configured_temperature(tmp_path, monkeypatch):
+    # ...and the whole of prep asks for it: the complex production run and both
+    # bulk references, not just the plan in isolation.
+    config = _prep_config(temperature_K=310.0)
+    _prepared, calls, _work_dir = _prepare_with_mocked_jobs(
+        tmp_path, monkeypatch, config
+    )
+
+    # heating starts cold, NPT starts at the production temperature
+    # (minimisation carries no temperature at all)
+    assert calls["shared_temperatures"] == [[10.0, 310.0]]
+    assert calls["production_temperature"] == [310.0]
+    assert calls["bulk_temperature"] == [310.0, 310.0]
 
 
 def test_equilibration_stage_plan_structure():
