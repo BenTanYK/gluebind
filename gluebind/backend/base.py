@@ -4,11 +4,11 @@ A :class:`Backend` places a :class:`JobSpec` on compute and lets the caller poll
 and cancel it. It is the same-process analogue of the openfe client->runner
 boundary: the caller hands over a command (typically a ``python -c`` invocation
 of :func:`gluebind.simulation.window.run_window`) plus a working directory, and
-gets back an *opaque* handle it later polls — never inspecting the handle's
+gets back an *opaque* handle it later polls - never inspecting the handle's
 internals, so scheduler job ids, local tokens and (future) AWS Batch job ids are all
 interchangeable.
 
-Three implementations ship with gluebind — :class:`~gluebind.backend.local.LocalBackend`
+Three implementations ship with gluebind - :class:`~gluebind.backend.local.LocalBackend`
 (testing/CI), :class:`~gluebind.backend.slurm.SlurmBackend`, and
 :class:`~gluebind.backend.grid_engine.GridEngineBackend`. An ``AWSBatchBackend``
 is intended to be written downstream

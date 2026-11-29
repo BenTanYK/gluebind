@@ -1,8 +1,8 @@
 """Integration tier: RED equilibration detection on a synthetic timeseries.
 
-Self-contained — needs only ``red`` (red-molsim), no BSS/GPU. A series that drifts
+Self-contained - needs only ``red`` (red-molsim), no BSS/GPU. A series that drifts
 then plateaus must be truncated inside the drift so the retained portion sits on the
-plateau — the check that gluebind's ``detect_equilibration`` wrapper drives RED and
+plateau - the check that gluebind's ``detect_equilibration`` wrapper drives RED and
 maps its index back correctly.
 """
 

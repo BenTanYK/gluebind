@@ -130,7 +130,7 @@ class CalculationConfig(pydantic.BaseModel):
                     f"include_glue=True, but the glue is assigned to the "
                     f"{glue.assign_to} (inputs.glue.assign_to). Its bound state "
                     f"would restrain the glue while the {cv.protein} bulk topology "
-                    "has none — an inconsistent CV. Assign the glue to this CV's "
+                    "has none - an inconsistent CV. Assign the glue to this CV's "
                     "protein, or drop include_glue."
                 )
         return self
@@ -168,7 +168,7 @@ class CalculationConfig(pydantic.BaseModel):
         """Return a copy with relative input file paths resolved against ``base``.
 
         Lets a ``config.yaml`` live alongside its AMBER inputs in a self-contained
-        directory (paths relative to that directory) — how CalcSet treats each
+        directory (paths relative to that directory) - how CalcSet treats each
         per-system subdirectory, and how a single calc can be run from its own
         input directory. Absolute paths are left unchanged.
         """
@@ -218,7 +218,7 @@ class CalculationConfig(pydantic.BaseModel):
           ``sampling.strip_solvent``, ``sampling.trajectory_interval_steps`` and
           ``sampling.production_trajectory_interval_steps``. Hashing these would
           mean that noticing a disk is filling up, and turning trajectories off,
-          abandons the run — which is precisely when the setting is wanted.
+          abandons the run - which is precisely when the setting is wanted.
 
         Everything a window actually samples stays in the hash.
         """

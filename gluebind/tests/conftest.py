@@ -1,7 +1,7 @@
 """Shared fixtures + tier gating for the test suite.
 
 The fast unit suite needs nothing beyond the core deps. The ``integration`` tier
-(1FAP) needs real MD/cheminformatics deps and often a GPU — neither guaranteed on
+(1FAP) needs real MD/cheminformatics deps and often a GPU - neither guaranteed on
 a given box. Rather than fail, tests request the dependency fixtures below
 (``bss``, ``red_mod``, ``wham_binary``) and *skip* when the dependency is absent,
 and ``gpu``-marked tests are auto-skipped by the collection hook. So
@@ -9,7 +9,7 @@ and ``gpu``-marked tests are auto-skipped by the collection hook. So
 filling in as the env is completed.
 
 Scientific validation on the real CRBN/BRD4 systems is intentionally *not* a test
-tier — it is a user workflow (run the package on those inputs), so there is no
+tier - it is a user workflow (run the package on those inputs), so there is no
 external-input gating here.
 """
 
@@ -126,7 +126,7 @@ def _has_cuda() -> bool:
 
 
 def pytest_collection_modifyitems(config, items):
-    """Auto-skip ``gpu`` tests without a CUDA GPU — the marker alone gates them,
+    """Auto-skip ``gpu`` tests without a CUDA GPU - the marker alone gates them,
     no per-test boilerplate."""
     if _has_cuda():
         return

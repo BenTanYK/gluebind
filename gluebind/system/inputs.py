@@ -15,7 +15,7 @@ import pathlib
 GLUE_RESNAME = "MOL"
 """The glue/ligand residue must carry this name. gluebind resolves the glue by
 residue name throughout (e.g. ``resname MOL``), so a different name would silently
-miss it — hence :func:`validate_glue_resname` rejects anything else."""
+miss it - hence :func:`validate_glue_resname` rejects anything else."""
 
 
 def validate_glue_resname(resnames) -> None:
@@ -40,8 +40,8 @@ rejects anything else so a mis-supplied protein/ion file fails loudly."""
 def validate_waters_resnames(resnames) -> None:
     """Raise unless every residue in the crystal-water input is a recognised water.
 
-    The waters input must contain *only* water — proteins and ions belong in their
-    own inputs — so that appending it as the last complex component cannot perturb
+    The waters input must contain *only* water - proteins and ions belong in their
+    own inputs - so that appending it as the last complex component cannot perturb
     the protein/glue atom blocks the restraint atom map anchors on.
     """
     names = {str(r) for r in resnames}
@@ -60,7 +60,7 @@ def validate_waters_resnames(resnames) -> None:
 class ComponentLayout:
     """Which molecule indices in the assembled system belong to each component.
 
-    Assembly order is **glue (if present), then receptor, then target** — so the
+    Assembly order is **glue (if present), then receptor, then target** - so the
     glue (residue ``MOL``) is always molecule 0. ``target``/``receptor`` are lists
     because a chain-split protein contributes multiple molecules.
     """

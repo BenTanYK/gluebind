@@ -1,7 +1,7 @@
 """Trajectory reporters that write part of the system.
 
-Solvent dominates a solvated box — for a typical complex the solute is under a
-tenth of the atoms — so a trajectory kept for inspection is mostly water. These
+Solvent dominates a solvated box - for a typical complex the solute is under a
+tenth of the atoms - so a trajectory kept for inspection is mostly water. These
 reporters write only the leading ``solute_atoms``, which
 :mod:`gluebind.system.topology` explains are exactly the atoms solvation did not
 add, and which the ``*_solute.prm7`` beside the run's topology reads.
@@ -34,7 +34,7 @@ def solute_topology(topology, solute_atoms: int):
     subset = modeller.topology
     # Carried over explicitly: a DCD's header records whether there is a unit
     # cell, so a subset topology without one yields a trajectory MDAnalysis
-    # reads as aperiodic — and the separation CV is periodic.
+    # reads as aperiodic - and the separation CV is periodic.
     subset.setPeriodicBoxVectors(topology.getPeriodicBoxVectors())
     return subset
 

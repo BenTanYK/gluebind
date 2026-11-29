@@ -1,8 +1,8 @@
-"""The real WHAM PMF provider — ``(cv, pmf)`` for a stage.
+"""The real WHAM PMF provider - ``(cv, pmf)`` for a stage.
 
 Given a stage (its windows, each with per-replicate CV timeseries on disk), this
 writes a WHAM metadata file per replicate, runs the Grossfield ``wham`` binary
-(locally on the driver, or as a submitted SLURM job — resolved question 1), loads
+(locally on the driver, or as a submitted SLURM job - resolved question 1), loads
 the per-replicate PMFs, and averages them. The returned callable is exactly the
 ``pmf_provider`` the runner uses for the Boresch equilibrium-value feedback and
 that :meth:`Calculation.analyse` uses for the final contributions.
@@ -10,7 +10,7 @@ that :meth:`Calculation.analyse` uses for the final contributions.
 Unit handling is centralised in :func:`wham_units`: CV timeseries are recorded in
 nm (RMSD/separation) or rad (Boresch), so window centres (Å for RMSD, nm for
 separation, rad for Boresch) and force constants (kcal/mol/Å² or /rad²) are
-converted to match — the config remains the single source of truth for ``k``.
+converted to match - the config remains the single source of truth for ``k``.
 """
 
 from __future__ import annotations
@@ -36,9 +36,9 @@ def wham_units(
 ) -> tuple[float, float]:
     """Convert a window centre + force constant to WHAM units (nm / rad).
 
-    * Boresch — rad and kcal/mol/rad² (no conversion).
-    * RMSD — centre Å→nm (×0.1), k Å⁻²→nm⁻² (×100).
-    * Separation — centre already nm, k Å⁻²→nm⁻² (×100).
+    * Boresch - rad and kcal/mol/rad² (no conversion).
+    * RMSD - centre Å→nm (×0.1), k Å⁻²→nm⁻² (×100).
+    * Separation - centre already nm, k Å⁻²→nm⁻² (×100).
     """
     if cv_type == "boresch":
         return centre, force_constant
@@ -134,7 +134,7 @@ class WhamPmfProvider:
         return cv, mean, [fe for _, fe in replicate_pmfs]
 
     def _num_bins(self, cv_type: str) -> int:
-        """WHAM histogram bins for a stage's CV type — per-stage by default, or a
+        """WHAM histogram bins for a stage's CV type - per-stage by default, or a
         uniform int / explicit per-type dict if the caller supplied one."""
         if self.num_bins is None:
             return self._DEFAULT_NUM_BINS[cv_type]
@@ -148,8 +148,8 @@ class WhamPmfProvider:
         RMSD and separation timeseries are RED-truncated (equilibration removed)
         into a ``RED/`` subdirectory; Boresch uses the raw file (its fixed 1 ns
         equilibration is already discarded during sampling). If RED finds no
-        equilibration (or is unavailable), a fixed fraction — the first
-        ``red_fallback_ns`` of the window's sampling time — is discarded instead,
+        equilibration (or is unavailable), a fixed fraction - the first
+        ``red_fallback_ns`` of the window's sampling time - is discarded instead,
         matching the reference us_analysis.py. RED runs on the driver (cheap,
         CPU-only text analysis; no MD).
         """

@@ -1,9 +1,9 @@
-"""SLURM backend — the v1 execution path.
+"""SLURM backend - the v1 execution path.
 
 Scaffolds one umbrella-sampling window into one sbatch job and submits it. Many
 such jobs are submitted independently and SLURM spreads them across the nodes of
 the configured partition (targeting specific nodes is done with a ``nodelist``
-entry in :attr:`SlurmConfig.extra_options`). Submitted jobs are *detached* — they
+entry in :attr:`SlurmConfig.extra_options`). Submitted jobs are *detached* - they
 outlive the driver. A resumed driver polls the recorded handles against
 ``squeue`` and refuses to start while any are still queued or running.
 """
@@ -108,7 +108,7 @@ class SlurmBackend(Backend):
         job actually succeeded is decided by the caller from its output files.
 
         Ended jobs drop out of ``squeue`` after a while, so a job no longer listed
-        is FINISHED — except one submitted by this process that has never been
+        is FINISHED - except one submitted by this process that has never been
         seen, which is held RUNNING for ``job_submission_wait`` seconds so a
         not-yet-visible job is not mistaken for finished. Handles not submitted by
         this process (a resumed run) have no grace basis, so absence means FINISHED.

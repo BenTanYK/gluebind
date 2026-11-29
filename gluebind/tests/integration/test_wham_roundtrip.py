@@ -1,12 +1,12 @@
 """Integration tier: a WHAM round-trip on synthetic umbrella samples.
 
-Self-contained — needs only the Grossfield ``wham`` binary (no BSS/GPU). Generates
+Self-contained - needs only the Grossfield ``wham`` binary (no BSS/GPU). Generates
 biased samples for a *flat* underlying free-energy surface, so WHAM must recover a
 ~flat PMF. This is the end-to-end check that gluebind's metafile format, ``wham``
 invocation, and PMF parsing are wired together correctly.
 
 Convention: gluebind passes force constants straight through in WHAM units, and the
-Grossfield bias is ``½·k·(x−x₀)²`` — so the biased ensemble of a flat PMF is Gaussian
+Grossfield bias is ``½·k·(x-x₀)²`` - so the biased ensemble of a flat PMF is Gaussian
 about the window centre with variance ``kT/k``. Samples are drawn to match.
 """
 

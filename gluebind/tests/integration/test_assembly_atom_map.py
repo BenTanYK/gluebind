@@ -1,6 +1,6 @@
 """Integration tier: real BioSimSpace assembly + the input->complex atom map.
 
-1FAP has FKBP12 and FRB on separate chains (a ``TER`` split) — the case the §14
+1FAP has FKBP12 and FRB on separate chains (a ``TER`` split) - the case the §14
 atom map guards against. These tests assemble the real complex with BioSimSpace
 and check that:
 
@@ -8,7 +8,7 @@ and check that:
   intended atoms across the ``TER`` split (its construction *verifies* each block
   atom-for-atom, so a wrong BSS re-ordering would raise here), and
 * appending crystal waters as a separate last component (``inputs.waters``) does
-  **not** shift the protein atom blocks — the crystal-water robustness property.
+  **not** shift the protein atom blocks - the crystal-water robustness property.
 
 Glue parameterisation (AM1-BCC) is slow, so the map is exercised on the two
 proteins (``has_glue=False``); the glue-inclusive path is covered by the full-prep

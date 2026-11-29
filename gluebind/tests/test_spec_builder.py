@@ -67,7 +67,7 @@ def _strip_builder(strip_solvent="windows"):
 
 def test_a_window_strips_against_the_topology_it_runs_in():
     # A bulk window runs in its own isolated topology, not the complex, so it
-    # must count its own solute — using the complex's count would truncate the
+    # must count its own solute - using the complex's count would truncate the
     # trajectory in the middle of the protein.
     builder = _strip_builder()
     common = {"cv_centre": 1.0, "replicate": 1, "boresch_eq_values": {}}
@@ -344,8 +344,8 @@ def _all_window_specs(tmp_path):
 
 def test_every_window_references_the_bound_complex(tmp_path):
     """Regression: RMSD restraints referenced each window's own starting
-    frame — a different SMD snapshot per separation window, the bulk-equilibrated
-    structure in bulk windows — so the restrained state differed between legs."""
+    frame - a different SMD snapshot per separation window, the bulk-equilibrated
+    structure in bulk windows - so the restrained state differed between legs."""
     specs = _all_window_specs(tmp_path)
     # separation starts from its SMD frame but is restrained towards the complex
     assert specs["separation"].coordinates == str(tmp_path / "1.5nm.rst7")
@@ -470,7 +470,7 @@ def test_validate_include_glue():
 
 def test_separation_keeps_fixed_rmsd_when_rmsd_us_disabled():
     # Separation-PMF-only mode skips the RMSD *US stages*, but the separation
-    # window must still apply the fixed RMSD restraints (resolved from context) —
+    # window must still apply the fixed RMSD restraints (resolved from context) -
     # the flag gates stage-building in the runner, not the SpecBuilder assembly.
     cfg = _config()
     cfg.sampling.run_rmsd_us = False
@@ -533,7 +533,7 @@ def test_complex_map_resolves_through_verified_offset():
         names=["N", "CA"], resids=[5, 5], resnames=["SER", "SER"]
     )
     # complex: glue MOL (2 atoms), then receptor (2), then target (3); resids all
-    # renumbered starting from 1 — deliberately different from the inputs.
+    # renumbered starting from 1 - deliberately different from the inputs.
     complex_u = _fake_universe(
         names=["C1", "C2", "N", "CA", "N", "CA", "C"],
         resids=[1, 1, 2, 2, 3, 3, 4],

@@ -2,7 +2,7 @@
 
 The BioSimSpace/MD driver itself is verified in integration (Phase 7); here we
 cover the force-field validation, box sizing, multi-molecule layout bookkeeping,
-and the PreparedSystem manifest — none of which need BSS.
+and the PreparedSystem manifest - none of which need BSS.
 """
 
 import json
@@ -483,7 +483,7 @@ def test_solute_topology_path_sits_beside_its_source():
 
 def test_write_solute_topology_keeps_the_leading_atoms_in_order(tmp_path, data_dir):
     # The stripped topology must hold the same atoms, in the same order, as the
-    # prefix a stripped trajectory writes — otherwise the pair loads happily and
+    # prefix a stripped trajectory writes - otherwise the pair loads happily and
     # shows nonsense.
     parmed = pytest.importorskip("parmed")
     from gluebind.system.topology import write_solute_topology
@@ -538,7 +538,7 @@ def test_prepare_asks_for_stripped_topologies_only_when_stripping(
     # is requested from whichever job writes the topology it mirrors: the
     # production stage for the complex, the last bulk equilibration stage for
     # each bulk. Under "windows" the production trajectory stays whole, but its
-    # stripped topology is still needed — by the window trajectories.
+    # stripped topology is still needed - by the window trajectories.
     for strip, expected in (("none", None), ("windows", 3390), ("all", 3390)):
         config = _prep_config(strip_solvent=strip)
         _prepared, calls, _work_dir = _prepare_with_mocked_jobs(
@@ -549,8 +549,8 @@ def test_prepare_asks_for_stripped_topologies_only_when_stripping(
 
 
 def test_only_strip_all_strips_the_production_trajectory(tmp_path, monkeypatch):
-    # "windows" keeps the production trajectory whole — restraint resolution and
-    # MM/GBSA read it — while still asking for the stripped topology, which the
+    # "windows" keeps the production trajectory whole - restraint resolution and
+    # MM/GBSA read it - while still asking for the stripped topology, which the
     # window trajectories need. Only "all" strips this one too, and then the
     # manifest points every reader at the matching topology.
     for strip, stripped in (("none", False), ("windows", False), ("all", True)):
@@ -760,7 +760,7 @@ def _prep_config(**sampling):
 
 
 def test_prepare_fans_out_production_and_bulk_per_replicate(tmp_path, monkeypatch):
-    # ensemble_from="equilibration": minimisation, heating and NPT stay shared —
+    # ensemble_from="equilibration": minimisation, heating and NPT stay shared -
     # the replicates diverge at production, each with its own bulk pair.
     config = _prep_config(ensemble_size=2, ensemble_from="equilibration")
     prepared, calls, work_dir = _prepare_with_mocked_jobs(tmp_path, monkeypatch, config)
@@ -798,7 +798,7 @@ def test_prepare_fans_out_production_and_bulk_per_replicate(tmp_path, monkeypatc
 
 def test_prepare_shares_one_equilibration_outside_ensemble_mode(tmp_path, monkeypatch):
     # The default mode fans out only the windows, so prep stays single whatever
-    # ensemble_size says — one directory layout serves both modes.
+    # ensemble_size says - one directory layout serves both modes.
     config = _prep_config(ensemble_size=3)
     prepared, calls, work_dir = _prepare_with_mocked_jobs(tmp_path, monkeypatch, config)
 

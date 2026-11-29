@@ -4,7 +4,7 @@ Given candidate receptor/ligand Cα atoms (RMSF minima, secondary-structure
 filtered) and their coordinates over the equilibration trajectory, enumerate the
 non-bonded anchor sets (b, c from the receptor; B, C from the ligand), reject any
 with a near-collinear triple, and pick the set whose five Boresch DoFs have the
-smallest combined circular variance over the trajectory — i.e. the tightest,
+smallest combined circular variance over the trajectory - i.e. the tightest,
 most well-defined restraint geometry.
 
 The bonded anchors ``a``/``A`` (interface centroids) are supplied by the caller;
@@ -71,14 +71,14 @@ def validate_manual_anchors(
     """Warn if user-supplied anchors have a near-collinear triple.
 
     A warning, not an error: the user chose these anchors deliberately (the manual
-    fallback), so flag the risk — the Boresch dihedrals are ill-defined near
-    collinearity — but let them proceed.
+    fallback), so flag the risk - the Boresch dihedrals are ill-defined near
+    collinearity - but let them proceed.
     """
     if not is_valid_anchor_set(mean_coords, tol_deg=tol_deg):
         warnings.warn(
             "manual Boresch anchors have a near-collinear triple along c-b-a-A-B-C "
             f"(within {tol_deg}°); the Boresch dihedrals are ill-defined near "
-            "collinearity — consider different anchor points.",
+            "collinearity - consider different anchor points.",
             stacklevel=2,
         )
 

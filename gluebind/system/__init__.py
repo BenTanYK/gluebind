@@ -5,7 +5,7 @@ optional glue and tracks the multi-molecule bookkeeping (a chain-split protein
 such as BRD4 arrives as several BioSimSpace molecules). :mod:`gluebind.system.prep`
 parameterises the glue, assembles + solvates the complex, runs the
 pre-equilibration/equilibration, extracts the isolated bulk species, and writes a
-:class:`~gluebind.system.prep.PreparedSystem` manifest — the hand-off to Phase 4
+:class:`~gluebind.system.prep.PreparedSystem` manifest - the hand-off to Phase 4
 (selection) and the runner's ``spec_builder``.
 
 BioSimSpace is imported lazily inside the functions that need it, so importing

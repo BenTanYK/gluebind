@@ -167,7 +167,7 @@ def test_valid_anchor_set_collinear_false():
 
 def test_validate_manual_anchors_warns_on_collinear():
     # Manual anchors are the user's deliberate choice, so a near-collinear triple
-    # warns (does not raise) — they may proceed.
+    # warns (does not raise) - they may proceed.
     coords = {
         k: np.array([float(i), 0.0, 0.0])
         for i, k in enumerate(["c", "b", "a", "A", "B", "C"])

@@ -1,6 +1,6 @@
 """Pure numpy geometry for anchor selection.
 
-Angle/dihedral measurement, collinearity testing, and circular variance — the
+Angle/dihedral measurement, collinearity testing, and circular variance - the
 building blocks for scoring candidate Boresch anchor sets. (The OpenMM force
 builders measure the same DoFs at simulation time; these are the analysis-side
 equivalents used to *choose* the anchors from the equilibration trajectory.)

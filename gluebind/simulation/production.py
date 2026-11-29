@@ -1,7 +1,7 @@
 """OpenMM production-run driver for the final equilibration stage.
 
 The long production run that seeds the US windows (and feeds RMSF/anchor
-selection) is always run here in OpenMM — not BioSimSpace — so systems with and
+selection) is always run here in OpenMM - not BioSimSpace - so systems with and
 without constant restraints use the same dynamics and live progress output.
 Constant restraints (e.g. the DDB1-scaffold surrogate for DCAF16) are applied
 when configured, on atom indices resolved exactly as the US windows resolve
@@ -47,7 +47,7 @@ class ProductionSpec(pydantic.BaseModel):
     """Trajectory (DCD) write interval, in MD steps."""
     solute_atoms: int | None = None
     """When set, also write the stripped counterpart of the output topology
-    (``output_solute.prm7``), holding these leading atoms — the topology that
+    (``output_solute.prm7``), holding these leading atoms - the topology that
     reads any stripped trajectory of this system."""
     strip_trajectory: bool = False
     """Whether this run's own trajectory keeps only ``solute_atoms``. Separate
@@ -106,7 +106,7 @@ def run_production(work_dir: str | pathlib.Path) -> None:
     simulation.context.setPositions(positions)
 
     # Constant restraints hold each region to the NPT-equilibrated structure (the
-    # reference is the input coordinates — no re-heating in production).
+    # reference is the input coordinates - no re-heating in production).
     for entry in spec.restraints:
         rmsd.add_rmsd_restraint(
             system,
@@ -120,7 +120,7 @@ def run_production(work_dir: str | pathlib.Path) -> None:
 
     # Production is NVT at the sampling temperature. build_simulation created the
     # integrator cold (INITIAL_TEMPERATURE_K, for the heated window path), so set the
-    # Langevin thermostat bath — not just the initial velocities — to the target here;
+    # Langevin thermostat bath - not just the initial velocities - to the target here;
     # otherwise the thermostat would drive the whole run down to that cold temperature.
     integrator.setTemperature(
         spec.temperature_K * unit.kelvin  # ty: ignore[unsupported-operator]

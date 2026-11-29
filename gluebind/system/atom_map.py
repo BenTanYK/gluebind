@@ -2,13 +2,13 @@
 
 The user writes restraint selection strings against their input ``.prm7``/``.rst7``
 topologies. BioSimSpace, when it assembles and writes the complex, may split a
-``TER``-containing protein into several molecules and/or renumber residues — so the
+``TER``-containing protein into several molecules and/or renumber residues - so the
 complex's atom/residue indexing can differ from the inputs. Resolving a selection
 directly against the complex (and trusting its residue numbers) can therefore apply
 a restraint to the *wrong* atoms.
 
 This module maps input-topology atom indices to complex atom indices by anchoring
-on the one thing BSS preserves — the **per-molecule atom order** — and *verifying*
+on the one thing BSS preserves - the **per-molecule atom order** - and *verifying*
 it atom-by-atom. Residue numbers are never compared (BSS may renumber; that's fine),
 and atom **order** within a molecule is checked, so a selection is either mapped to
 exactly the atoms the user meant or the mapping fails loudly.
@@ -55,7 +55,7 @@ def verify_block(
 
     Checks that ``complex_keys[offset : offset + len(input_keys)]`` equals
     ``input_keys`` identity-for-identity (atom name + element, *not* residue number).
-    Raises :class:`ValueError` naming the first divergent atom otherwise — meaning
+    Raises :class:`ValueError` naming the first divergent atom otherwise - meaning
     BSS reordered atoms within the molecule and selections cannot be mapped safely.
     """
     n = len(input_keys)
@@ -63,7 +63,7 @@ def verify_block(
     if end > len(complex_keys):
         raise ValueError(
             f"atom map: {component!r} block [{offset}, {end}) runs past the complex "
-            f"({len(complex_keys)} atoms) — the assembled complex is smaller than the "
+            f"({len(complex_keys)} atoms) - the assembled complex is smaller than the "
             "inputs; check the assembly order/contents."
         )
     for i in range(n):

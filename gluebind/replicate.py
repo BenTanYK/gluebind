@@ -2,8 +2,8 @@
 
 ``sampling.ensemble_from`` decides where the replicate axis begins: every stage
 from that point onward is run once per replicate, and everything before it once.
-The helpers here are the single source of truth for both halves of that — which
-replicate indices a stage fans out over, and the ``run_NN`` directory name — so
+The helpers here are the single source of truth for both halves of that - which
+replicate indices a stage fans out over, and the ``run_NN`` directory name - so
 prep, steered MD and the umbrella windows cannot drift apart on either.
 """
 
@@ -36,7 +36,7 @@ def equilibration_replicates(sampling) -> tuple[int, ...]:
 
 
 def window_replicates(sampling) -> tuple[int, ...]:
-    """Replicates with their own umbrella windows — always every replicate.
+    """Replicates with their own umbrella windows - always every replicate.
 
     The windows are the one stage that is fanned out in every mode; this is the
     bottom of the pipeline, where the replicate axis has always lived.

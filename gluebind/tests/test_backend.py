@@ -154,7 +154,7 @@ def test_scheduler_reports_mixed_outcomes(tmp_path):
 
 def test_local_max_concurrent_caps_running(tmp_path):
     # With a cap of 1, only one job runs at a time; the rest queue (PENDING) and
-    # start as slots free — but the run still completes every spec.
+    # start as slots free - but the run still completes every spec.
     backend = LocalBackend(max_concurrent=1)
     specs = [_spec(tmp_path / f"w{i}", "pass", name=f"w{i}") for i in range(4)]
     h0 = backend.submit(specs[0])
@@ -258,7 +258,7 @@ def test_scheduler_respects_slot_pool(tmp_path):
 
 def test_two_schedulers_share_one_slot_pool(tmp_path):
     # Two schedulers on separate threads sharing a pool of 2 must never, between
-    # them, have more than 2 jobs in flight — the CalcSet-parallel invariant.
+    # them, have more than 2 jobs in flight - the CalcSet-parallel invariant.
     backend = _CountingBackend()
     pool = SlotPool(2)
 

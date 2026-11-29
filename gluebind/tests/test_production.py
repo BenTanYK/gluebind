@@ -162,7 +162,7 @@ def test_run_production_periodic_output(tmp_path, monkeypatch):
 
 def test_run_production_sets_integrator_bath_to_target(tmp_path, monkeypatch):
     """Regression: production must set the Langevin thermostat bath to the sampling
-    temperature, not leave it at build_simulation's cold INITIAL_TEMPERATURE_K —
+    temperature, not leave it at build_simulation's cold INITIAL_TEMPERATURE_K -
     otherwise the whole trajectory silently cools to ~6 K."""
     unit = pytest.importorskip("openmm.unit")
 

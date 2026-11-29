@@ -9,10 +9,10 @@ energy.
 
 Two seams are injected because they belong to other phases:
 
-* ``spec_builder`` — produces a fully-resolved :class:`WindowSpec` for a window
+* ``spec_builder`` - produces a fully-resolved :class:`WindowSpec` for a window
   (topology, coordinates, resolved restraint atom indices). Phase 3 (BioSimSpace
   prep) + Phase 4 (selection) supply the real one; tests supply a trivial one.
-* ``pmf_provider`` (to :meth:`analyse`) — returns ``(cv, pmf)`` for a stage,
+* ``pmf_provider`` (to :meth:`analyse`) - returns ``(cv, pmf)`` for a stage,
   normally by running WHAM over the stage's windows and averaging replicates.
 
 The Boresch stages are sequential (each DoF's equilibrium value is the previous
@@ -582,7 +582,7 @@ class Calculation(SimulationRunner):
 
         One context per window replicate: with ensemble equilibration each comes
         from that replicate's own trajectory, and otherwise every replicate reads
-        the single shared one — so the rest of the driver never branches on
+        the single shared one - so the rest of the driver never branches on
         ``ensemble_from``. Resolution is always loaded from the compute-node
         artifact, so trajectory analysis never runs in the driver. Shared by
         :meth:`prepare` and the re-wiring :meth:`analyse` does in a fresh
@@ -615,7 +615,7 @@ class Calculation(SimulationRunner):
         }
         state.save(self.base_dir)
         # Each window replicate starts its separation windows from the frames of
-        # the pull it belongs to — its own under ensemble SMD, the shared one
+        # the pull it belongs to - its own under ensemble SMD, the shared one
         # otherwise.
         pulls = smd_replicates(self.config.sampling)
         self.spec_builders = {
@@ -633,7 +633,7 @@ class Calculation(SimulationRunner):
                 smd_snapshot_targets,
             )
 
-            # SMD saves a dense snapshot grid (decoupled from — and finer than —
+            # SMD saves a dense snapshot grid (decoupled from - and finer than -
             # the US window schedule), so windows can be added later without
             # re-running SMD. With window_min "auto" the grid starts at the value
             # restraint resolution resolved it to (the smallest separation window).
@@ -723,7 +723,7 @@ class Calculation(SimulationRunner):
         }
 
     def _separation_window_centres(self) -> list[float]:
-        """Every separation window centre across replicates, sorted — what steered
+        """Every separation window centre across replicates, sorted - what steered
         MD has to cover, since each replicate's windows start from a frame."""
         return sorted(
             {
@@ -767,7 +767,7 @@ class Calculation(SimulationRunner):
     def _rmsd_stage_names(self) -> list[str]:
         # Separation-PMF-only mode: skip the RMSD US *stages* only. The RMSD atom
         # groups are still resolved by build_restraint_context, so the fixed RMSD
-        # restraints remain in the Boresch/SMD/separation windows — we just don't
+        # restraints remain in the Boresch/SMD/separation windows - we just don't
         # sample (or score) ΔG_c^bound/ΔG_c^bulk.
         if not self.config.sampling.run_rmsd_us:
             return []
@@ -977,12 +977,12 @@ class Calculation(SimulationRunner):
 
         For the extensibility workflow: after analysing, if a stage has poor
         overlap (or a separation PMF that has not plateaued), add intermediate or
-        extended ``centres`` here, call :meth:`run` (which resumes — only the new
+        extended ``centres`` here, call :meth:`run` (which resumes - only the new
         windows are submitted), then :meth:`analyse` (which now includes them).
 
         For **separation**, each centre must already have an SMD snapshot frame
         (snapshots are saved on a dense grid up to ``smd_capture_max``); a centre
-        off that grid raises, since it has no starting structure — rerun SMD with
+        off that grid raises, since it has no starting structure - rerun SMD with
         bespoke spacing/range for that.
         """
         if not self.spec_builders:
@@ -1093,7 +1093,7 @@ class Calculation(SimulationRunner):
         optional steered-MD/separation leg. Idempotent and resumable: replicates
         already complete on disk are
         skipped, and Boresch DoFs whose equilibrium value is already recorded in
-        the state are not re-run — so an interrupted run continues mid-sequence.
+        the state are not re-run - so an interrupted run continues mid-sequence.
 
         ``pmf_provider(stage) -> (cv, pmf)`` is required whenever there are Boresch
         stages still to analyse (their equilibrium values are their PMF minima).
@@ -1116,14 +1116,14 @@ class Calculation(SimulationRunner):
         state = self._load_or_init_state()
         scheduler = scheduler or self._default_scheduler(job_slots)
 
-        # 1. RMSD stages — independent of the Boresch equilibrium values.
+        # 1. RMSD stages - independent of the Boresch equilibrium values.
         rmsd_group = self._group("rmsd")
         if rmsd_group:
             for stage in rmsd_group.stages:
                 self._stop.raise_if_requested()
                 self._run_stage(stage, {}, state, scheduler)
 
-        # 2. Boresch stages — sequential, feeding each PMF minimum forward. The
+        # 2. Boresch stages - sequential, feeding each PMF minimum forward. The
         # DoF loop stays outermost and the replicates fan out within it: every
         # replicate's windows for one DoF go in as a single batch, then each
         # replicate's own PMF minimum is fed forward independently.
@@ -1163,7 +1163,7 @@ class Calculation(SimulationRunner):
                     )
                 state.save(self.base_dir)
 
-        # 3. Steered MD then separation — both need every Boresch equilibrium value.
+        # 3. Steered MD then separation - both need every Boresch equilibrium value.
         separation_group = self._group("separation")
         if separation_group:
             self._stop.raise_if_requested()
@@ -1292,7 +1292,7 @@ class Calculation(SimulationRunner):
         # than letting them resurface downstream as a cryptic missing-file crash in
         # WHAM or the PMF provider. A submitted replicate that produced no result is
         # a failure whatever the scheduler reported (a crash, or a job that exited 0
-        # without writing its result) — the scheduler state is carried for context.
+        # without writing its result) - the scheduler state is carried for context.
         failures = [
             f"{replicate_dirname(window.replicate)}/{window.label} "
             f"(job {states[i].value})"
@@ -1330,8 +1330,8 @@ class Calculation(SimulationRunner):
     ) -> dict:
         """Aggregate per-stage PMFs into the standard-state binding free energy.
 
-        Each replicate is analysed as a complete calculation of its own — its own
-        legs, its own ``r*`` and its own analytical correction — because
+        Each replicate is analysed as a complete calculation of its own - its own
+        legs, its own ``r*`` and its own analytical correction - because
         replicates that equilibrated independently have different anchors and a
         different ``window_min``. ``dg_bind`` is the mean over those, and
         ``dg_bind_sem`` their SEM; ``dg_per_replicate`` carries each one.
@@ -1351,7 +1351,7 @@ class Calculation(SimulationRunner):
         stage) are zero.
 
         In separation-PMF-only mode (``sampling.run_rmsd_us=False``) there are no
-        RMSD stages, so ``dg_bind`` is ``ΔG_sep + ΔG_boresch + ΔG_corr`` — a ranking
+        RMSD stages, so ``dg_bind`` is ``ΔG_sep + ΔG_boresch + ΔG_corr`` - a ranking
         estimate that omits ΔG_c^bound/ΔG_c^bulk. This is signalled by
         ``rmsd_included=False`` in the returned dict.
 
@@ -1442,7 +1442,7 @@ class Calculation(SimulationRunner):
         # correction. The point estimate is then the mean over the replicates'
         # complete ΔG°, and the SEM is exactly the spread of those.
         legs: dict[int, dict[str, float]] = {}
-        # stage name -> (cv_type, [contribution per replicate]) — convergence only
+        # stage name -> (cv_type, [contribution per replicate]) - convergence only
         per_repeat: dict[str, tuple[str, list[float]]] = {}
 
         for group, stage in self._iter_stages():
@@ -1488,7 +1488,7 @@ class Calculation(SimulationRunner):
                         f"separation PMF for stage {stage.name!r} has not plateaued "
                         f"(gradient {gradient:.2f} kcal/mol/nm over the final 0.4 nm); "
                         "run windows to larger separation (the SMD snapshots extend to "
-                        "the capture range) — or extend the SMD capture beyond it.",
+                        "the capture range) - or extend the SMD capture beyond it.",
                         stacklevel=2,
                     )
                 _warn_unconverged(
@@ -1580,7 +1580,7 @@ class Calculation(SimulationRunner):
             # ensemble equilibration they differ in r* and dg_corr too, not only
             # in sampling noise.
             "dg_per_replicate": per_replicate,
-            "stage_sems": stage_sems,  # {stage: SEM} — flags the least-converged CV
+            "stage_sems": stage_sems,  # {stage: SEM} - flags the least-converged CV
             # False in separation-PMF-only mode: dg_bind then omits ΔG_c^bound/bulk
             # and is a ranking estimate, not a rigorous standard-state ΔG_bind°.
             "rmsd_included": self._group("rmsd") is not None,

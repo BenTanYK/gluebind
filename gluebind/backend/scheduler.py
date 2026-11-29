@@ -2,8 +2,8 @@
 
 This is the "scaffold multiple jobs" piece: given a list of per-window
 :class:`JobSpec` objects, submit them (throttled to ``queue_len_lim`` live jobs
-at a time) and block until all reach a terminal state. It is backend-agnostic —
-the same loop drives the local and SLURM backends — so it is the exact analogue
+at a time) and block until all reach a terminal state. It is backend-agnostic -
+the same loop drives the local and SLURM backends - so it is the exact analogue
 of the multi-job scaffolding an AWS Batch *client* would perform.
 
 The throttle exists because schedulers may cap how many jobs a user may queue;
@@ -25,7 +25,7 @@ class SlotPool:
 
     Passed to several :class:`Scheduler` instances driven concurrently (e.g. a
     ``CalcSet`` running systems in parallel) so that, however many systems submit
-    at once, no more than ``size`` jobs are ever in flight together — keeping the
+    at once, no more than ``size`` jobs are ever in flight together - keeping the
     driver within the cluster's per-user submission limit while letting any system
     grab a slot the moment one frees.
     """
@@ -116,7 +116,7 @@ class Scheduler:
                                 if on_submit is not None:
                                     on_submit(index, handle)
                     except BaseException:
-                        self._release_slot()  # submit failed — hand the slot back
+                        self._release_slot()  # submit failed - hand the slot back
                         raise
                 if not live:
                     if not pending:

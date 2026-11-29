@@ -1,4 +1,4 @@
-"""The Boresch degree-of-freedom geometry — the single source of truth.
+"""The Boresch degree-of-freedom geometry - the single source of truth.
 
 The five Boresch DoFs as ordered anchor-point sequences, where ``a``/``A`` are the
 receptor/ligand interface centroids and ``b``,``c``/``B``,``C`` are the

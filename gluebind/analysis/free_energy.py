@@ -1,6 +1,6 @@
 """Geometric-route free-energy contributions from umbrella-sampling PMFs.
 
-Ported from the ``US_protocol_template`` analysis — *not* a3fe's alchemical
+Ported from the ``US_protocol_template`` analysis - *not* a3fe's alchemical
 MBAR/TI. gluebind is a geometric-route + umbrella-sampling method, so each stage
 yields a PMF (via WHAM) which is turned into a free-energy contribution by the
 integrals below. The standard-state binding free energy is their sum:
@@ -20,7 +20,7 @@ with the sign convention baked into the functions so that a plain sum is correct
 Unit convention (matching the template): spatial CVs (RMSD, separation) and
 their force constants are in **nm** / kcal·mol⁻¹·nm⁻²; angular CVs (Boresch) in
 **rad** / kcal·mol⁻¹·rad⁻². The force constant passed here must equal the one
-written to the WHAM metafile — the calculation config is the single source of
+written to the WHAM metafile - the calculation config is the single source of
 truth for it, which structurally prevents the sim/analysis mismatch present in
 the original template scripts.
 """
@@ -32,7 +32,7 @@ import math
 import numpy as np
 
 BOLTZMANN = 0.0019872041  # kcal/mol/K
-TEMPERATURE = 300.0  # K — uniform production temperature (matches config.sampling)
+TEMPERATURE = 300.0  # K - uniform production temperature (matches config.sampling)
 STANDARD_VOLUME_NM3 = 1660.0 * 0.001  # 1660 Angstrom^3 expressed in nm^3
 RADIUS_SPHERE_NM = (3.0 * STANDARD_VOLUME_NM3 / (4.0 * math.pi)) ** (1.0 / 3.0)
 
@@ -189,7 +189,7 @@ def separation_plateau_reached(
     Returns ``(reached, gradient)`` where ``gradient`` (kcal/mol/nm) is the
     least-squares slope of the PMF over the final ``window_nm`` of finite data;
     ``reached`` is ``|gradient| <= tol``. A non-flat tail means the unbound state
-    was not reached — run windows to larger separation.
+    was not reached - run windows to larger separation.
     """
     cv = np.asarray(cv, dtype=float)
     pmf = np.asarray(pmf, dtype=float)
@@ -200,7 +200,7 @@ def separation_plateau_reached(
     tail = cv >= (cv[-1] - window_nm)
     if int(tail.sum()) >= 2:
         gradient = float(np.polyfit(cv[tail], pmf[tail], 1)[0])
-    else:  # window too narrow for the grid — use the last two points
+    else:  # window too narrow for the grid - use the last two points
         gradient = float((pmf[-1] - pmf[-2]) / (cv[-1] - cv[-2]))
     return abs(gradient) <= tol, gradient
 

@@ -2,9 +2,9 @@
 
 Two independent config families:
 
-- :class:`~gluebind.config.calculation.CalculationConfig` — the single calculation
+- :class:`~gluebind.config.calculation.CalculationConfig` - the single calculation
   config: inputs + prep + sampling + restraints. Portable across clusters.
-- :class:`~gluebind.config.scheduler.SchedulerConfig` — common cluster scheduler
+- :class:`~gluebind.config.scheduler.SchedulerConfig` - common cluster scheduler
   settings, with backend-specific submission parameters in ``SlurmConfig`` and
   ``GridEngineConfig``.
   deliberately separate because they are reused across every run on a machine.

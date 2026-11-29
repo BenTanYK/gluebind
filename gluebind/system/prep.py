@@ -8,7 +8,7 @@ NPT through BioSimSpace (:func:`run_equilibration_stages`,
 direct OpenMM worker (:mod:`gluebind.simulation.production`). The isolated bulk
 species are likewise
 equilibrated through the backend. It then writes a
-:class:`PreparedSystem` manifest — the hand-off to Phase 4
+:class:`PreparedSystem` manifest - the hand-off to Phase 4
 (selection) and the runner's ``spec_builder``. A single equilibration run is
 used; the paper found triplicate equilibration trajectories to be essentially
 identical.
@@ -96,7 +96,7 @@ class PreparedReplicate(pydantic.BaseModel):
     complex_trajectory: str | None = None
     complex_trajectory_topology: str | None = None
     """The topology matching ``complex_trajectory`` when it is not
-    ``complex_prm7`` — i.e. the stripped one, under ``strip_solvent: all``. Read
+    ``complex_prm7`` - i.e. the stripped one, under ``strip_solvent: all``. Read
     it through :attr:`trajectory_topology` so no caller has to know which."""
     target_bulk_prm7: str
     target_bulk_rst7: str
@@ -119,14 +119,14 @@ class PreparedReplicate(pydantic.BaseModel):
         """The topology that reads ``complex_trajectory``.
 
         The stripped topology when the trajectory was stripped, the full one
-        otherwise — so every reader opens a matching pair without consulting
+        otherwise - so every reader opens a matching pair without consulting
         ``strip_solvent`` itself.
         """
         return self.complex_trajectory_topology or self.complex_prm7
 
 
 class PreparedSystem(pydantic.BaseModel):
-    """Manifest of the prepared structures — the Phase 3 → Phase 4 hand-off.
+    """Manifest of the prepared structures - the Phase 3 → Phase 4 hand-off.
 
     Holds one :class:`PreparedReplicate` per independently equilibrated
     replicate, keyed by 1-based replicate number. Outside
@@ -185,7 +185,7 @@ class SolvatedSystem(pydantic.BaseModel):
     """Atoms of the assembled system before solvation.
 
     Solvation only appends, so these are the leading ``solute_atoms`` of the
-    solvated topology — everything except the water and ions solvation added,
+    solvated topology - everything except the water and ions solvation added,
     with any crystal waters kept."""
     glue_assign_to: str | None = None
     target_molecules: list[int]
@@ -244,7 +244,7 @@ def assemble_and_solvate(target, receptor, glue, waters, prep_config: PrepConfig
     """Combine glue (MOL) + receptor + target (+ optional crystal waters) and solvate.
 
     Assembly order is glue first, then receptor, then target, then any
-    user-supplied crystal ``waters`` — so the glue is molecule 0, each protein
+    user-supplied crystal ``waters`` - so the glue is molecule 0, each protein
     occupies a contiguous atom block at the *front* (which the input->complex atom
     map relies on, see :mod:`gluebind.system.atom_map`), and the crystal waters go
     last as solvent, never perturbing those blocks. ``waters`` may be ``None``.
@@ -282,18 +282,18 @@ def assemble_and_solvate(target, receptor, glue, waters, prep_config: PrepConfig
 
 
 def equilibration_stage_plan(prep_config: PrepConfig) -> list[dict]:
-    """The ordered equilibration stages as plain dicts — no BioSimSpace.
+    """The ordered equilibration stages as plain dicts - no BioSimSpace.
 
     Four stages, each dispatched as its own backend job by
     :func:`run_equilibration_stages`:
 
     1. **minimisation**
-    2. **nvt_heat** — NVT ramp 0 K -> production T, backbone-restrained
-    3. **npt** — NPT equilibration at production T, backbone-restrained (relaxes
+    2. **nvt_heat** - NVT ramp 0 K -> production T, backbone-restrained
+    3. **npt** - NPT equilibration at production T, backbone-restrained (relaxes
        the box volume)
-    4. **equilibration** — long NVT production run at production T (the trajectory
+    4. **equilibration** - long NVT production run at production T (the trajectory
        used for RMSF/anchor selection and Boresch distributions, and the source of
-       the bound-state structure). Stages 1–3 run through BioSimSpace; this stage
+       the bound-state structure). Stages 1-3 run through BioSimSpace; this stage
        always runs through the direct OpenMM production worker
        (:mod:`gluebind.simulation.production`), with any always-on restraints
        applied, so this dict only supplies its runtime/temperature.
@@ -358,7 +358,7 @@ def run_equilibration_stages(
     writes ``output.prm7`` / ``.rst7`` (and ``.dcd`` for MD stages), which chain
     into the next stage's input. Returns ``(final_prm7, final_rst7, trajectory)``
     where ``trajectory`` is the last MD stage's ``.dcd`` (or ``None`` if not
-    produced). Blocks on each stage before submitting the next — the stages are a
+    produced). Blocks on each stage before submitting the next - the stages are a
     strict sequential dependency chain.
     """
     from gluebind.backend.base import JobSpec, JobState
@@ -661,7 +661,7 @@ def _build_and_equilibrate_bulk(
 ) -> tuple[str, str, int]:
     """Build one bulk reference through the backend, then equilibrate it.
 
-    Returns ``(prm7, rst7, solute_atoms)`` — the equilibrated bulk topology and
+    Returns ``(prm7, rst7, solute_atoms)`` - the equilibrated bulk topology and
     coordinates, and the atom count of the extracted component before it was
     solvated.
 

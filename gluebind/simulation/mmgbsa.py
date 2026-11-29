@@ -37,9 +37,9 @@ def aggregate_replicates(results: Mapping[int, dict]) -> dict:
     The uncertainty reported depends on what is available, and ``sem_source``
     always says which was used:
 
-    * **one** trajectory — the worker's own result, whose ``dg_mmgbsa_sem`` is a
+    * **one** trajectory - the worker's own result, whose ``dg_mmgbsa_sem`` is a
       block average over frames of a single correlated trajectory;
-    * **several** — each replicate contributes one dG and the SEM is taken over
+    * **several** - each replicate contributes one dG and the SEM is taken over
       those independent repeats, the same convention ``analyse()`` uses for
       ``dg_bind_sem``. This is the better estimate: block averaging can only see
       within-trajectory noise, not the spread between independent equilibrations.

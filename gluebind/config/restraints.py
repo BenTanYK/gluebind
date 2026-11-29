@@ -1,6 +1,6 @@
 """Restraint-definition models: the system-specific structural input.
 
-These models describe *which* atoms are restrained for a particular complex —
+These models describe *which* atoms are restrained for a particular complex -
 the RMSD collective-variable regions, any always-on structural restraint (e.g.
 the DDB1-binding helix bundle of DCAF16 that must be held in both the restrained
 and released states so its contribution cancels), and the Boresch anchor
@@ -35,8 +35,8 @@ _CONFIG = pydantic.ConfigDict(extra="forbid", validate_assignment=True)
 class RmsdCVSpec(pydantic.BaseModel):
     """One RMSD collective variable applied to a region of one protein.
 
-    Each spec becomes one or more umbrella-sampling *stages* — one per entry in
-    ``states`` — named ``"{name}_{state}"`` (e.g. ``"BD1_bound"``).
+    Each spec becomes one or more umbrella-sampling *stages* - one per entry in
+    ``states`` - named ``"{name}_{state}"`` (e.g. ``"BD1_bound"``).
     """
 
     model_config = _CONFIG
@@ -52,9 +52,9 @@ class RmsdCVSpec(pydantic.BaseModel):
     """Residue-only MDAnalysis selection (e.g. ``"resid 174-280"``), resolved
     against the ``protein``'s **input** ``.prm7`` (the numbering the user authored
     against) and mapped to the complex. The atom filter (CA vs backbone) is *not*
-    part of the selection — it comes from ``RestraintsConfig.rmsd_atoms``."""
+    part of the selection - it comes from ``RestraintsConfig.rmsd_atoms``."""
     states: list[State] = ["bound", "bulk"]
-    """Which thermodynamic states this CV is sampled in — must be **both** ``bound``
+    """Which thermodynamic states this CV is sampled in - must be **both** ``bound``
     and ``bulk`` (enforced by :class:`RestraintsConfig`). The confinement free energy
     cancels only when a region is restrained in the bound state and released in the
     bulk state, so a region sampled in just one leg breaks the cycle; the field stays
@@ -142,12 +142,12 @@ class RestraintsConfig(pydantic.BaseModel):
     """Sequential bound-state application order, by CV name. Empty => the order
     of ``rmsd_cvs``."""
     rmsd_atoms: Atoms = "CA"
-    """Which atoms the US RMSD restraints act on — ``CA`` (CA only) or ``backbone``
+    """Which atoms the US RMSD restraints act on - ``CA`` (CA only) or ``backbone``
     (C, N, CA). Applied to every RMSD CV and to the all-protein default; CV
     selections are therefore residue-only (the atom filter comes from here)."""
     always_on: list[AlwaysOnRestraint] = pydantic.Field(default_factory=list)
     always_on_atoms: Atoms = "CA"
-    """Which atoms the constant (always-on) restraints act on — ``CA`` or
+    """Which atoms the constant (always-on) restraints act on - ``CA`` or
     ``backbone``; set independently of ``rmsd_atoms``."""
     boresch: BoreschSpec = pydantic.Field(default_factory=BoreschSpec)
 
@@ -161,7 +161,7 @@ class RestraintsConfig(pydantic.BaseModel):
             raise ValueError(
                 f"rmsd_order references unknown CV names: {sorted(unknown)}"
             )
-        # rmsd_order, if given, must be a full permutation — a partial subset would
+        # rmsd_order, if given, must be a full permutation - a partial subset would
         # silently drop CVs from the bound-state application (a runtime failure).
         if self.rmsd_order and sorted(self.rmsd_order) != sorted(names):
             raise ValueError(
@@ -174,20 +174,20 @@ class RestraintsConfig(pydantic.BaseModel):
         # from the default bulk stages, breaking cancellation).
         if self.always_on and not self.rmsd_cvs:
             raise ValueError(
-                "always_on restraints require explicit rmsd_cvs — they are not "
+                "always_on restraints require explicit rmsd_cvs - they are not "
                 "supported with the all-CA default (which already restrains the "
                 "whole protein)."
             )
         # Each RMSD CV must be sampled in BOTH states: the confinement free energy
         # cancels only when a region is restrained in the bound state and released in
         # the bulk state. An asymmetric `states` (e.g. bulk-only) would leave the
-        # region held in a leg where it has no US stage — via the sequential hold —
+        # region held in a leg where it has no US stage - via the sequential hold -
         # so its confinement cost never cancels: a broken thermodynamic cycle.
         for cv in self.rmsd_cvs:
             if set(cv.states) != {"bound", "bulk"}:
                 raise ValueError(
                     f"rmsd_cv {cv.name!r} has states={cv.states}; each RMSD CV must be "
-                    "sampled in both 'bound' and 'bulk' — the confinement free energy "
+                    "sampled in both 'bound' and 'bulk' - the confinement free energy "
                     "cancels only when a region is restrained in bound and released in "
                     "bulk, so asymmetric states break the thermodynamic cycle."
                 )

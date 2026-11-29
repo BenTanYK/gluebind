@@ -6,13 +6,13 @@ system with the window's restraints, samples for the configured time, and writes
 the CV timeseries and a validatable ``result.json`` back into that directory. It
 raises on failure (so a subprocess exits non-zero).
 
-It is deliberately submission-agnostic — no S3, no environment variables, no
-scheduler knowledge — so the same function backs every execution path:
+It is deliberately submission-agnostic - no S3, no environment variables, no
+scheduler knowledge - so the same function backs every execution path:
 
 * the **local** and **SLURM** backends run it via :func:`window_launch_command`
   (a ``python -c`` invocation) inside the window's working directory;
 * a downstream **AWS Batch runner** stages ``window.json`` + structures into a
-  directory, calls ``run_window(dir)``, then uploads the outputs — exactly the
+  directory, calls ``run_window(dir)``, then uploads the outputs - exactly the
   shape of openfe-runner, minus the CLI subprocess.
 """
 
@@ -46,9 +46,9 @@ class WindowSpec(pydantic.BaseModel):
 
     Serialisable and shareable across the replicates of a window (only
     ``replicate`` differs), analogous to openfe's ``transformation.json``. The
-    ``restraints`` mapping carries the resolved restraint context — the Boresch
+    ``restraints`` mapping carries the resolved restraint context - the Boresch
     equilibrium values, the RMSD CV region atom selections, and any always-on
-    restraints — so the worker needs nothing but this file and the referenced
+    restraints - so the worker needs nothing but this file and the referenced
     structures.
     """
 
@@ -86,7 +86,7 @@ class WindowSpec(pydantic.BaseModel):
     """Whether this window writes a DCD; decided per replicate by the spec
     builder from ``sampling.trajectory_replicates``."""
     trajectory_solute_atoms: int | None = None
-    """When set, the DCD holds only these leading atoms — the solute of whichever
+    """When set, the DCD holds only these leading atoms - the solute of whichever
     topology this window runs in, read with that topology's ``*_solute.prm7``."""
 
     restraints: dict = pydantic.Field(default_factory=dict)
@@ -94,12 +94,12 @@ class WindowSpec(pydantic.BaseModel):
     topology by the runner). Recognised keys:
 
     * ``rmsd``: list of ``{name, atoms, reference_atoms, force_constant,
-      centre|None, sampled}`` — every RMSD restraint on the system; the one with
+      centre|None, sampled}`` - every RMSD restraint on the system; the one with
       ``sampled=True`` is the window's biased CV (for ``cv_type == "rmsd"``).
       ``reference_atoms`` are the ``atoms``' indices in ``reference_coordinates``.
     * ``boresch``: ``{rec_group, lig_group, anchors:{b,c,B,C}, force_constant,
-      fixed:{dof: eq_value}}`` — groups/anchors and the DoFs held fixed.
-    * ``separation``: ``{rec_group, lig_group}`` — the interface groups whose
+      fixed:{dof: eq_value}}`` - groups/anchors and the DoFs held fixed.
+    * ``separation``: ``{rec_group, lig_group}`` - the interface groups whose
       distance is biased (for ``cv_type == "separation"``).
     """
 
@@ -118,7 +118,7 @@ def window_launch_command(python: str = "python") -> list[str]:
     """The command a backend runs (inside the window's work dir) to execute it.
 
     Reads ``window.json`` from the current directory and runs the window there,
-    so a backend only has to set the job's working directory — no arguments to
+    so a backend only has to set the job's working directory - no arguments to
     thread through. This is the ``python -c`` seam that keeps v1 free of any CLI.
     """
     code = "from gluebind.simulation.window import run_window; run_window('.')"

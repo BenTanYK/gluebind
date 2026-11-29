@@ -47,7 +47,7 @@ class BulkBuildResult(pydantic.BaseModel):
     solvated_prm7: str
     solvated_rst7: str
     solute_atoms: int
-    """Atoms of the extracted component before solvation — the leading atoms of
+    """Atoms of the extracted component before solvation - the leading atoms of
     the solvated bulk topology (see ``SolvatedSystem.solute_atoms``)."""
 
     def dump(self, path: str | pathlib.Path) -> pathlib.Path:

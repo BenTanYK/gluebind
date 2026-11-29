@@ -1,6 +1,6 @@
 """System-preparation configuration (BioSimSpace front-end).
 
-Proteins are supplied to gluebind already parameterised (prm7/rst7) — commonly
+Proteins are supplied to gluebind already parameterised (prm7/rst7) - commonly
 because E3 ligases contain zinc that requires bespoke parameterisation (e.g.
 ZAFF in tleap) which is outside gluebind's scope. Consequently only the
 small-molecule glue is parameterised here, and this config governs the glue

@@ -2,7 +2,7 @@
 
 A single builder covers all the template's cases: a *fixed* restraint about zero
 (``0.5 k rmsd²``, for holding a partner rigid) and a *moving/umbrella* restraint
-about a centre (``0.5 k (rmsd − centre)²``, the sampled RMSD CV). Force constants
+about a centre (``0.5 k (rmsd - centre)²``, the sampled RMSD CV). Force constants
 are in kcal·mol⁻¹·Å⁻²; the centre is in Å; the returned force's
 ``getCollectiveVariableValues`` reports the RMSD in nm.
 """

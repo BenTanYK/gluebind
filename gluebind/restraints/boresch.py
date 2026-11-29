@@ -2,10 +2,10 @@
 
 The six anchor points are:
 
-* ``a`` — receptor interface centroid (a multi-atom group), ``A`` — ligand
+* ``a`` - receptor interface centroid (a multi-atom group), ``A`` - ligand
   interface centroid (multi-atom group); these are the bonded pair also used as
   the separation CV endpoints.
-* ``b``, ``c`` — receptor Cα anchors; ``B``, ``C`` — ligand Cα anchors.
+* ``b``, ``c`` - receptor Cα anchors; ``B``, ``C`` - ligand Cα anchors.
 
 The five restrained degrees of freedom, as ordered anchor sequences, are the
 single source of truth (the template repeats these across three scripts):
@@ -15,7 +15,7 @@ single source of truth (the template repeats these across three scripts):
                                      phiC = dihedral(a, A, B, C)
 
 Force constants are in kcal·mol⁻¹·rad⁻²; equilibrium values / bias centres in
-radians. Dihedral restraints use the periodic ``min(dθ, 2π−dθ)`` wrap.
+radians. Dihedral restraints use the periodic ``min(dθ, 2π-dθ)`` wrap.
 """
 
 from __future__ import annotations

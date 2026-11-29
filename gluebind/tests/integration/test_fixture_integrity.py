@@ -1,6 +1,6 @@
 """Integration tier: the vendored 1FAP fixture is well-formed and loadable.
 
-Needs only MDAnalysis/RDKit (no BioSimSpace/GPU), so it is the tier's canary — it
+Needs only MDAnalysis/RDKit (no BioSimSpace/GPU), so it is the tier's canary - it
 goes green as soon as the tier is wired and pins the fixture shape the heavier
 assembly tests rely on.
 """
@@ -22,7 +22,7 @@ def test_protein_inputs_load_and_are_dry(fap_inputs):
 
 
 def test_glue_is_named_mol_rapamycin(fap_inputs):
-    # rdkit isn't a declared dep (it arrives transitively via BSS), so guard it —
+    # rdkit isn't a declared dep (it arrives transitively via BSS), so guard it -
     # the protein/water canary tests use MDAnalysis only and still run without it.
     pytest.importorskip("rdkit.Chem")
     from rdkit import Chem

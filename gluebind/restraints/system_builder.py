@@ -86,8 +86,8 @@ def solute_molecules(topology) -> list[list[int]]:
     """The molecules that must stay together under periodic re-imaging.
 
     Every molecule except waters and the *solvent* ions (monatomic molecules after
-    the first water). Assembly places the solute — glue, receptor and target
-    blocks, each possibly several molecules (chains, ``TER`` breaks) — before any
+    the first water). Assembly places the solute - glue, receptor and target
+    blocks, each possibly several molecules (chains, ``TER`` breaks) - before any
     water, so structural ions supplied inside a protein topology are kept while
     the bulk ions added by solvation are not. Defined from connectivity and
     composition, never residue or chain names.
@@ -113,7 +113,7 @@ def join_molecules(system, molecules) -> mm.HarmonicBondForce | None:
     Non-periodic restraint forces (``RMSDForce``, centroid CVs) that span several
     molecules would otherwise see one part jump by a box vector when re-imaged,
     e.g. a two-chain protein's RMSD spiking by ~4 nm. A ``k = 0`` bond from the
-    first molecule to each other one (n−1 bonds) prevents this without changing
+    first molecule to each other one (n-1 bonds) prevents this without changing
     the energy, forces or nonbonded exclusions. Returns the added force, or
     ``None`` when there is nothing to join.
     """
@@ -147,7 +147,7 @@ def heating_schedule(
     target_temperature_K: float, increments: int = HEATING_INCREMENTS
 ) -> list[float]:
     """The stepped heating ramp temperatures (K), from one increment up to the
-    target inclusive — ``increments`` steps of ``target/increments`` each.
+    target inclusive - ``increments`` steps of ``target/increments`` each.
 
     Matches the template's ramp (300 K in 50 × 6 K steps). Starts at the first
     increment (not the second), so no step of the ramp is skipped.
@@ -160,7 +160,7 @@ def minimise_and_set_temperature(
     simulation, integrator, *, target_temperature_K: float
 ) -> None:
     """Minimise, then set the integrator and velocities straight to the target
-    temperature — **no heating ramp**.
+    temperature - **no heating ramp**.
 
     For windows that start from an already-equilibrated structure at the target
     temperature (the prep-equilibrated complex, or an SMD frame), so re-heating
@@ -245,7 +245,7 @@ def collect_cv_samples(
 ) -> np.ndarray:
     """Equilibrate, then sample the biased CV every ``record_steps`` steps.
 
-    Returns an ``(n_samples, 2)`` array of ``[sample_index, cv_value]`` — the
+    Returns an ``(n_samples, 2)`` array of ``[sample_index, cv_value]`` - the
     same format the template writes and WHAM consumes.
     """
     if equil_steps > 0:

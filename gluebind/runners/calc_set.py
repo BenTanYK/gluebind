@@ -1,4 +1,4 @@
-"""CalcSet — run a whole set of calculations from one place.
+"""CalcSet - run a whole set of calculations from one place.
 
 The top of the runner hierarchy: ``CalcSet → Calculation → Group → Stage →
 Window``. A :class:`CalcSet` is deliberately *nothing more than a directory of
@@ -6,11 +6,11 @@ standard calculation basedirs*: its ``base_dir`` contains one subdirectory per
 system, each holding a ``config.yaml`` (with its AMBER inputs, paths relative to
 the subdirectory). Running scaffolds the usual per-calculation layout
 (``.gluebind-state.json``, ``prep/``, ``boresch/`` …) *inside each subdirectory*,
-exactly as a single calculation would — CalcSet adds no new per-calculation
+exactly as a single calculation would - CalcSet adds no new per-calculation
 structure. The only set-level artifact is a ``results.csv`` at ``base_dir``.
 
-Because each system carries its own full config, systems can differ freely —
-ternary complexes with a glue, binary PPIs with none, different targets/mutants —
+Because each system carries its own full config, systems can differ freely -
+ternary complexes with a glue, binary PPIs with none, different targets/mutants -
 without any shared-base machinery.
 
 Optional experimental ΔG° values and errors live in a ``benchmark.yaml`` at
@@ -147,7 +147,7 @@ class CalcSet(SimulationRunner):
         ``max_parallel_systems=1`` (default) runs each system's full pipeline (prep
         → RMSD → sequential Boresch → SMD → separation) to completion before the
         next begins. ``>1`` runs that many systems concurrently, each on its own
-        thread — so one system's serial phases (the Boresch chain, prep/SMD waits)
+        thread - so one system's serial phases (the Boresch chain, prep/SMD waits)
         overlap with another's active windows, and the cluster stays fuller. The
         backend does the real work distribution across nodes; the threads just keep
         the queue fed.
@@ -247,7 +247,7 @@ class CalcSet(SimulationRunner):
         experimental value. ``stats`` partitions the systems with an experimental
         value by ``rmsd_included``: a ``"full"`` block (Pearson r/R², MAE, Kendall τ)
         for full-ΔG° systems and a ``"ranking_only"`` block (Kendall τ only) for
-        separation-PMF-only systems — never pooled, since the latter is a ranking
+        separation-PMF-only systems - never pooled, since the latter is a ranking
         metric off the experimental scale. Each block needs >= 2 systems; ``stats``
         is ``{}`` if neither qualifies.
         """
@@ -317,7 +317,7 @@ def correlation_stats(rows: list[dict]) -> dict:
     """Correlation of calculated vs experimental ΔG, partitioned by ``rmsd_included``.
 
     Rows with ``rmsd_included`` true carry a full ΔG° (absolute scale, so MAE/R² are
-    meaningful); rows with it false carry a separation-PMF-only estimate — a *ranking*
+    meaningful); rows with it false carry a separation-PMF-only estimate - a *ranking*
     metric with the ΔG_c legs omitted, so it is not on the experimental scale and only
     a rank correlation (Kendall τ) is meaningful. The two are **never pooled**. Returns
     a ``"full"`` block and/or a ``"ranking_only"`` block (each needs >= 2 systems with
@@ -350,7 +350,7 @@ def correlation_stats(rows: list[dict]) -> dict:
             "n": len(ranking),
             "kendall_tau": kendall_tau(calc, exp),
             "note": (
-                "separation-PMF-only ranking metric (ΔG_c legs omitted) — not on the "
+                "separation-PMF-only ranking metric (ΔG_c legs omitted) - not on the "
                 "experimental scale, so rank correlation only, no MAE/R²"
             ),
         }

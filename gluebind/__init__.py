@@ -1,4 +1,4 @@
-"""gluebind — geometric-route umbrella-sampling ternary-complex binding free energies.
+"""gluebind - geometric-route umbrella-sampling ternary-complex binding free energies.
 
 Package layout is as follows: :mod:`gluebind.config` (typed
 configuration), :mod:`gluebind.state` (on-disk run state), :mod:`gluebind.backend`

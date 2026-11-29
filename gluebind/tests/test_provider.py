@@ -1,4 +1,4 @@
-"""Tests for the WHAM PMF provider — unit conversion and a full local run driven
+"""Tests for the WHAM PMF provider - unit conversion and a full local run driven
 by a fake ``wham`` binary (so no real WHAM install is needed)."""
 
 import numpy as np

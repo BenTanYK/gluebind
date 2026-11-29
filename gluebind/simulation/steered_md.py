@@ -9,7 +9,7 @@ separation umbrella-sampling windows.
 Like the equilibration stages, the MD itself runs as a **backend job** (never on
 the driver): :func:`run_smd` is the self-contained compute entry point (reads an
 :class:`SmdSpec` from a working directory), and :func:`make_steered_md_runner`
-returns the ``callable(boresch_eq_values)`` the runner invokes — it writes the
+returns the ``callable(boresch_eq_values)`` the runner invokes - it writes the
 spec, submits one job, and waits. The window-target scheduling is pure and
 tested; OpenMM/ParmEd are imported lazily inside the MD functions.
 """
@@ -155,7 +155,7 @@ def smd_snapshot_targets(schedule, window_min: float | None = None) -> list[floa
     """Dense SMD snapshot grid (nm) from a separation :class:`WindowSampling`.
 
     Snapshots are saved from ``window_min`` to ``smd_capture_max`` at
-    ``smd_snapshot_spacing`` — finer than, and independent of, the US window
+    ``smd_snapshot_spacing`` - finer than, and independent of, the US window
     schedule. The US windows are a subset of this grid, so windows can be added
     later (up to ``smd_capture_max``) without re-running steered MD.
     ``window_min`` overrides the schedule's, e.g. with the value ``"auto"``
@@ -187,7 +187,7 @@ class SmdSpec(pydantic.BaseModel):
     Carries the restraint geometry (interface groups, Boresch anchors, the RMSD
     regions to hold rigid), the Boresch equilibrium values determined by the
     upstream Boresch stages, the target window centres to snapshot, and the MD
-    parameters — so the compute node needs nothing but this file and the
+    parameters - so the compute node needs nothing but this file and the
     referenced structures.
     """
 
@@ -251,7 +251,7 @@ class SmdPlan:
     """One replicate's pull: everything about it that the others don't share.
 
     With ensemble SMD each replicate pulls from its own equilibrated structure,
-    under its own restraint geometry, into its own frame directory — and, when
+    under its own restraint geometry, into its own frame directory - and, when
     its separation windows were resolved from its own trajectory, towards its own
     centres.
     """
@@ -510,7 +510,7 @@ def run_steered_md(
 
     # Fixed RMSD + Boresch restraints reference the equilibrated *input* structure and
     # are applied BEFORE minimisation/heating, so the regions are held rigid throughout
-    # — rather than referencing a post-heat snapshot the structure has already drifted
+    # - rather than referencing a post-heat snapshot the structure has already drifted
     # into (matches run_window and the production run).
     reference = positions
     for region, atoms in rmsd_atoms_bound.items():

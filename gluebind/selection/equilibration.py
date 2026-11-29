@@ -18,7 +18,7 @@ def detect_interface_equilibration(
 ) -> int | None:
     """Return the equilibration start index for the interface RMSD, or ``None``.
 
-    ``None`` means RED found no equilibrated window over the trajectory — a signal
+    ``None`` means RED found no equilibrated window over the trajectory - a signal
     to extend sampling or apply a default truncation, and a warning is emitted.
     """
     import red

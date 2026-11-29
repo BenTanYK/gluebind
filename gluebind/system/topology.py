@@ -1,7 +1,7 @@
 """The stripped view of a solvated topology.
 
 Solvation only appends, so the atoms of the assembled system are a contiguous
-*prefix* of the solvated topology — recorded as ``solute_atoms`` when the system
+*prefix* of the solvated topology - recorded as ``solute_atoms`` when the system
 is built (:class:`gluebind.system.prep.SolvatedSystem`). A stripped trajectory
 keeps exactly that prefix, which is why no atom index ever has to be renumbered
 between the full and stripped forms.

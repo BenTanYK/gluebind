@@ -1,4 +1,4 @@
-"""WHAM wrapper — build the metafile, run Grossfield ``wham``, load the PMF.
+"""WHAM wrapper - build the metafile, run Grossfield ``wham``, load the PMF.
 
 Ports the template's WHAM plumbing, with the hardcoded binary path replaced by a
 parameter (supplied from config) and no hidden unit conversions: the caller

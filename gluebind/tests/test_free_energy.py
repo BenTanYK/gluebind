@@ -1,6 +1,6 @@
 """Tests for the geometric-route free-energy contributions.
 
-These check invariants and sign conventions (not validated absolute numbers —
+These check invariants and sign conventions (not validated absolute numbers -
 scientific validation against the paper is a later development phase).
 """
 

@@ -160,7 +160,7 @@ def test_bad_override_key_rejected():
 )
 def test_force_constant_override_rejected(cv_type, stage):
     """Regression: a per-stage k reached the WHAM metafile but not the simulated
-    bias, held restraints or free-energy integrals — a silently wrong PMF."""
+    bias, held restraints or free-energy integrals - a silently wrong PMF."""
     s = SamplingConfig()
     with pytest.raises(ValueError, match="force_constant cannot be overridden"):
         getattr(s, cv_type).overrides = {stage: {"force_constant": 1.0}}
@@ -352,7 +352,7 @@ def test_include_glue_default_false_needs_no_glue():
 
 
 def test_config_hash_ignores_sampling_scope_flags_but_catches_real_changes():
-    # Sampling scope flags are not physics — flipping them must NOT change the
+    # Sampling scope flags are not physics - flipping them must NOT change the
     # hash so a staged run can be upgraded on resume.
     base = CalculationConfig.model_validate({"inputs": MIN_INPUTS})
     base.sampling.run_rmsd_us = False

@@ -2,7 +2,7 @@
 
 Needs BioSimSpace + a GPU (real parameterise/solvate/equilibrate + bulk extraction).
 Runs ``prepare()`` with tiny runtimes on the 1FAP fixture (all-Cα default; dry and
-wet), then resolves ``build_restraint_context`` — the real exercise of the BSS /
+wet), then resolves ``build_restraint_context`` - the real exercise of the BSS /
 MDAnalysis layer the unit suite can only mock, including the input->complex atom map
 on the real ``TER`` split and (for the wet case) crystal waters via ``inputs.waters``.
 A third case runs ``ensemble_from: equilibration`` with two replicates, which is
@@ -117,7 +117,7 @@ def _assert_solute_is_the_leading_block(
 
     Stripping keeps the leading ``solute_atoms``, which is the solute only if
     assembly really does put every solute atom first. That holds by construction
-    — glue, receptor, target, then crystal waters, with solvation appending —
+    - glue, receptor, target, then crystal waters, with solvation appending -
     but it is an assumption about BioSimSpace's output, so it is checked against
     the real thing rather than trusted.
 
@@ -138,7 +138,7 @@ def _assert_solute_is_the_leading_block(
     leftover = set(stripped.residues.resnames) - SOLVENT_RESNAMES
     assert not leftover, f"{topology}: {leftover} after the first {solute_atoms} atoms"
 
-    # and before it, only the crystal waters — not a single added one
+    # and before it, only the crystal waters - not a single added one
     kept_waters = sum(1 for name in kept.residues.resnames if name in SOLVENT_RESNAMES)
     assert kept_waters == expected_kept_waters, (
         f"{topology}: {kept_waters} solvent residues inside the first "
@@ -157,7 +157,7 @@ def test_restraints_resolve_identically_from_a_stripped_trajectory(
 ):
     # Stripping is only safe because the kept atoms are a prefix, so every
     # resolved index means the same thing in both forms. This resolves the same
-    # trajectory twice — full, then stripped with the helpers the workers use —
+    # trajectory twice - full, then stripped with the helpers the workers use -
     # and demands the same answer. Comparing two separately prepared runs would
     # compare two different trajectories, whose anchors may legitimately differ.
     import MDAnalysis as mda
@@ -249,6 +249,6 @@ def test_ensemble_equilibration_prepares_each_replicate_independently(
         assert set(contexts[replicate].anchors) == {"b", "c", "B", "C"}
 
     # the RMSD regions come from input-topology selections, so they must agree
-    # even though the structures differ — if they don't, the atom map is wrong
+    # even though the structures differ - if they don't, the atom map is wrong
     assert contexts[1].rmsd_atoms_bound == contexts[2].rmsd_atoms_bound
     assert contexts[1].rmsd_order == contexts[2].rmsd_order

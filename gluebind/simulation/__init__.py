@@ -1,6 +1,6 @@
 """Per-window compute: the single-window entry point and steered MD.
 
-:func:`gluebind.simulation.window.run_window` is *the* compute unit — it runs one
+:func:`gluebind.simulation.window.run_window` is *the* compute unit - it runs one
 umbrella-sampling window from a self-contained :class:`WindowSpec` in a working
 directory, knowing nothing about the scheduler, SLURM, S3 or environment
 variables. A SLURM/local backend invokes it via a ``python -c`` command; a

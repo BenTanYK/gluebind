@@ -817,7 +817,7 @@ def test_analyse_reports_sem_over_repeats(tmp_path):
     def provider_with_repeats(stage):
         x = np.linspace(0.0, 2.0, 21)
         mean = (x - 1.0) ** 2
-        # Repeats must differ in *shape*, not by a constant offset — a constant
+        # Repeats must differ in *shape*, not by a constant offset - a constant
         # cancels in the free-energy ratio, so it would leave the SEM at zero.
         return x, mean, [0.8 * mean, 1.2 * mean]
 
@@ -899,7 +899,7 @@ def test_analyse_rejects_a_provider_that_disagrees_on_replicates(tmp_path):
 
 def test_analyse_threads_sampling_temperature(tmp_path):
     # The FE integrals must use sampling.temperature_K (the temperature WHAM ran
-    # at), not a fixed 300 K — otherwise a non-300 K run silently integrates at the
+    # at), not a fixed 300 K - otherwise a non-300 K run silently integrates at the
     # wrong beta and returns a quantitatively wrong dG.
     cfg300 = _config()
     cfg300.sampling.temperature_K = 300.0
@@ -1005,7 +1005,7 @@ class _FakeProvider:
 
 def test_run_self_defaults_pmf_provider_for_boresch(tmp_path, monkeypatch):
     # run() with no pmf_provider must self-default (like analyse()) for Boresch
-    # stages, not raise — this is what makes from_config(...).run() / CalcSet.run()
+    # stages, not raise - this is what makes from_config(...).run() / CalcSet.run()
     # work end to end. Monkeypatch the provider so no real wham binary is needed.
     import gluebind.analysis.provider as provider_mod
 
@@ -1133,7 +1133,7 @@ def test_each_equilibration_replicate_resolves_its_own_restraints(
 
 def test_prepare_without_restraints_reuses_prep_and_does_not_wire(tmp_path):
     # prepare(resolve_restraints=False) runs prep + writes the RMSF report but must
-    # NOT resolve anchors or build the sampling tree (spec_builder stays None) — the
+    # NOT resolve anchors or build the sampling tree (spec_builder stays None) - the
     # manual-anchor workflow. Prep is stubbed via the on-disk manifest; RMSF write
     # stubbed (MDA).
     _dump_prepared(tmp_path)
@@ -1147,14 +1147,14 @@ def test_prepare_without_restraints_reuses_prep_and_does_not_wire(tmp_path):
 
     # loaded the existing prep (no re-run)
     assert prepared.for_replicate(1).complex_prm7 == "c.prm7"
-    assert calc.spec_builders == {}  # NOT wired — anchors not resolved
+    assert calc.spec_builders == {}  # NOT wired - anchors not resolved
     assert calc.groups == []
     assert written["paths"]  # RMSF report requested for inspection
 
 
 def test_analyse_auto_wires_from_prepared_in_fresh_process(tmp_path):
     # Fresh process: an unwired from_config calc analysing an already-prepared run
-    # must re-wire from disk (rebuild the stage tree) so stages are iterated — not
+    # must re-wire from disk (rebuild the stage tree) so stages are iterated - not
     # silently return zero contributions. _wire is stubbed to avoid MDA.
     _dump_prepared(tmp_path)
     calc = Calculation.from_config(_config(), LocalBackend(), base_dir=tmp_path)
@@ -1274,7 +1274,7 @@ def test_rmsd_included_true_by_default(tmp_path):
 
 def test_upgrade_separation_only_to_full_rmsd(tmp_path):
     # The N-then-M workflow: run separation-only, then upgrade the same run to the
-    # full cycle by flipping run_rmsd_us and re-running — it must resume (no
+    # full cycle by flipping run_rmsd_us and re-running - it must resume (no
     # config_hash abort) and add only the RMSD stages.
     cfg_off = _config()
     cfg_off.sampling.run_rmsd_us = False
@@ -1297,7 +1297,7 @@ def test_upgrade_separation_only_to_full_rmsd(tmp_path):
 
 def test_rmsd_stage_names_bound_and_bulk_per_cv(tmp_path):
     # Each custom CV (states validated symmetric) spawns a bound and a bulk stage,
-    # in CV order — the telescoping confinement legs.
+    # in CV order - the telescoping confinement legs.
     cfg = CalculationConfig.model_validate(
         {
             "inputs": INPUTS,
@@ -1429,7 +1429,7 @@ def test_no_boresch_warnings_without_recorded_diagnostics(tmp_path, recwarn):
 
 
 def test_orchestration_layer_is_openmm_free():
-    # The driver (config/state/backend/runners) must not import OpenMM — only the
+    # The driver (config/state/backend/runners) must not import OpenMM - only the
     # compute workers running run_window need it. Checked in a fresh interpreter.
     repo_root = pathlib.Path(__file__).resolve().parents[2]
     code = (

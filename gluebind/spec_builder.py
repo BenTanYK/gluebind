@@ -1,4 +1,4 @@
-"""The concrete spec builder — where prep + selection + config meet.
+"""The concrete spec builder - where prep + selection + config meet.
 
 :class:`SpecBuilder` turns a window identity (``cv_type``, ``stage_name``, ``dof``,
 ``cv_centre``, ``replicate``, ``boresch_eq_values``) into a fully-resolved
@@ -8,7 +8,7 @@ the runner's ``spec_builder`` seam expects.
 The heavy, structure-dependent resolution (interface detection, anchor selection,
 RMSD-region atom indices) is done once by :func:`build_restraint_context`
 (MDAnalysis; integration-verified) and captured in a :class:`RestraintContext`.
-Given that context, :meth:`SpecBuilder.__call__` is pure assembly — it selects the
+Given that context, :meth:`SpecBuilder.__call__` is pure assembly - it selects the
 right topology/coordinates and builds the restraint dict for each CV type, exactly
 matching what :func:`gluebind.simulation.window.run_window` reads back.
 
@@ -28,7 +28,7 @@ measured against one reference structure: the equilibrated bound complex
 (``complex_coordinates``). A window's starting coordinates only set where it
 starts. Each RMSD entry therefore carries ``reference_atoms``, its atoms' indices
 in ``complex_coordinates`` - identical to ``atoms`` in complex-topology windows and
-mapped through :attr:`BulkTarget.to_complex` in bulk windows — so the restrained
+mapped through :attr:`BulkTarget.to_complex` in bulk windows - so the restrained
 end state is the same conformation in every leg of the cycle.
 """
 
@@ -109,7 +109,7 @@ class RestraintContext:
     """Region name → its isolated bulk topology/coords/atoms."""
     always_on: list[AlwaysOn] = dataclasses.field(default_factory=list)
     """Always-on restraints resolved against the *complex* topology (present in
-    every complex stage — RMSD-bound, Boresch, separation)."""
+    every complex stage - RMSD-bound, Boresch, separation)."""
     complex_solute_atoms: int | None = None
     """Leading atoms of the complex topology that solvation did not add, for
     windows that strip their trajectory (see :mod:`gluebind.system.topology`)."""
@@ -154,7 +154,7 @@ class SpecBuilder:
     def _trajectory_solute_atoms(self, solute_atoms: int | None) -> int | None:
         """Leading atoms this window's trajectory keeps, or None to keep all.
 
-        A window runs in the full solvated topology either way — the solvent is
+        A window runs in the full solvated topology either way - the solvent is
         the simulation. Only what is *written* is subsetted, against the count
         for the topology this window runs in: its own for a bulk window, the
         complex's otherwise.
@@ -347,7 +347,7 @@ def _with_atoms(selection: str, mode: str) -> str:
 def _atom_keys(universe) -> list[tuple[str, str]]:
     """Per-atom ``(name, mass)`` identity keys in topology order, for verifying an
     input molecule appears verbatim in a BSS-assembled topology (mass is preserved
-    across assembly; residue numbers — which BSS may change — are excluded)."""
+    across assembly; residue numbers - which BSS may change - are excluded)."""
     return [
         (str(n), f"{float(m):.3f}")
         for n, m in zip(universe.atoms.names, universe.atoms.masses, strict=True)
@@ -361,7 +361,7 @@ class _ComplexMap:
     target, so the glue occupies the first atoms and each protein is a contiguous
     block. Each block's offset is verified atom-for-atom against the complex (via
     :func:`gluebind.system.atom_map.verify_block`), so a selection resolved on an
-    input topology maps to exactly the intended complex atoms — immune to any
+    input topology maps to exactly the intended complex atoms - immune to any
     residue renumbering BSS applies, and a hard error if it reorders atoms.
     """
 
@@ -762,7 +762,7 @@ def _validate_include_glue(name: str, cv, assign: str | None, protein: str) -> N
     ``include_glue`` adds the glue to a CV's RMSD group in both the bound and bulk
     states. The glue lives in only one bulk topology (``inputs.glue.assign_to``),
     so a bulk-sampled CV on the *other* protein would restrain the glue in the
-    bound state but not the bulk state — a broken thermodynamic cycle."""
+    bound state but not the bulk state - a broken thermodynamic cycle."""
     if not cv.include_glue:
         return
     if assign is None:
@@ -775,7 +775,7 @@ def _validate_include_glue(name: str, cv, assign: str | None, protein: str) -> N
             f"RMSD CV {name!r} is on the {protein} and sets include_glue=True, but "
             f"the glue is assigned to the {assign} (inputs.glue.assign_to). Its bound "
             f"state would restrain the glue while the {protein} bulk topology has none "
-            "— an inconsistent CV. Assign the glue to this CV's protein, or drop "
+            "- an inconsistent CV. Assign the glue to this CV's protein, or drop "
             "include_glue."
         )
 

@@ -1,7 +1,7 @@
 """Group runner: one CV type, the free-energy aggregation node.
 
 A :class:`Group` collects the stages of one CV type (``boresch`` / ``rmsd`` /
-``separation``) — the level at which that CV's contribution to the standard-state
+``separation``) - the level at which that CV's contribution to the standard-state
 binding free energy is assembled (the structural analogue of a3fe's ``Leg``).
 """
 

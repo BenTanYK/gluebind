@@ -1,4 +1,4 @@
-"""Local (subprocess) backend — for testing, CI, and small local runs.
+"""Local (subprocess) backend - for testing, CI, and small local runs.
 
 Runs each job as a child process on the local machine. Because the jobs are
 children of the driver, they do *not* survive it (``detached = False``); this
@@ -44,7 +44,7 @@ class LocalBackend(Backend):
             if self._gpu_ids is not None and max_concurrent > len(self._gpu_ids):
                 raise ValueError(
                     f"max_concurrent ({max_concurrent}) cannot exceed the number of "
-                    f"gpu_ids ({len(self._gpu_ids)}) when pinning GPUs — each running "
+                    f"gpu_ids ({len(self._gpu_ids)}) when pinning GPUs - each running "
                     "job needs its own GPU"
                 )
             self._max_concurrent: int | None = max_concurrent

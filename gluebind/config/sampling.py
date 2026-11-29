@@ -11,8 +11,8 @@ that affected the original template scripts.
 
 Force-constant units are per-CV-type:
 
-* Boresch angles/dihedrals — kcal/mol/rad²
-* RMSD and separation — kcal/mol/Å²
+* Boresch angles/dihedrals - kcal/mol/rad²
+* RMSD and separation - kcal/mol/Å²
 """
 
 from __future__ import annotations
@@ -57,8 +57,8 @@ class WindowSampling(pydantic.BaseModel):
     coarse_spacing: float | None = None
     """Wider window spacing applied beyond ``coarse_from``."""
     smd_snapshot_spacing: float | None = None
-    """(separation) Spacing (nm) of the SMD snapshot grid. Saved densely — finer
-    than the US window schedule — so windows can be added later (up to
+    """(separation) Spacing (nm) of the SMD snapshot grid. Saved densely - finer
+    than the US window schedule - so windows can be added later (up to
     ``smd_capture_max``) without re-running steered MD. US window centres must fall
     on this grid."""
     smd_capture_max: float | None = None
@@ -73,7 +73,7 @@ class WindowSampling(pydantic.BaseModel):
     distance (nm), then pulls outward, capturing each window's frame on the way
     out. Sets the compression depth (0 compresses to exactly ``window_min``)."""
     centres: list[float] | dict[str, list[float]] | None = None
-    """Explicit window centres — an escape hatch overriding spacing/range.
+    """Explicit window centres - an escape hatch overriding spacing/range.
 
     For Boresch schedules, a mapping may provide centres for individual DoFs
     (``thetaA``, ``thetaB``, ``phiA``, ``phiB``, ``phiC``); unspecified DoFs are
@@ -152,7 +152,7 @@ class WindowSampling(pydantic.BaseModel):
 
 def _boresch_default() -> WindowSampling:
     # 1 ns unrecorded equilibration + 5 ns recorded sampling (the paper protocol);
-    # RED is not applied to Boresch — this fixed discard is used instead.
+    # RED is not applied to Boresch - this fixed discard is used instead.
     return WindowSampling(
         force_constant=100.0,
         window_spacing=0.1,
@@ -208,7 +208,7 @@ class SamplingConfig(pydantic.BaseModel):
     pme_cutoff_nm: float = 1.0
     temperature_K: float = 300.0
     """Uniform production temperature (K) used for the MD, WHAM and the
-    free-energy integrals — kept consistent throughout (the paper protocol)."""
+    free-energy integrals - kept consistent throughout (the paper protocol)."""
     sample_interval_steps: int = 125
     """Integration steps between recorded CV samples."""
     state_data_interval_steps: int = 10000
@@ -220,7 +220,7 @@ class SamplingConfig(pydantic.BaseModel):
 
     ``none`` writes every trajectory in full; ``windows`` strips the US window
     trajectories; ``all`` strips the production equilibration trajectory too.
-    What is kept is everything solvation did not add — crystal waters included —
+    What is kept is everything solvation did not add - crystal waters included -
     so the atom indices are unchanged and a stripped trajectory is read with the
     ``*_solute.prm7`` written beside its source topology."""
     trajectory_replicates: int = 0
@@ -244,7 +244,7 @@ class SamplingConfig(pydantic.BaseModel):
 
     * ``windows`` (default) - one production MD, one SMD, replicates diverge
     only at the umbrella-sampling windows.
-    * ``smd`` — as above, but each replicate gets its own SMD.
+    * ``smd`` - as above, but each replicate gets its own SMD.
     * ``equilibration`` - individual production MD replicates.
     """
     run_rmsd_us: bool = True
@@ -253,7 +253,7 @@ class SamplingConfig(pydantic.BaseModel):
     still applied (held fixed) in the Boresch/SMD/separation windows, but their US
     stages are skipped, giving the cheaper ranking estimate
     ΔG_sep + ΔG_o^bound + ΔG_corr° (a stability discriminator, not a rigorous
-    ΔG_bind° — see the analyse() ``rmsd_included`` flag).
+    ΔG_bind° - see the analyse() ``rmsd_included`` flag).
 
     Excluded from the config hash, so a separation-only run can be *upgraded* to
     the full cycle later by flipping this to ``True`` and re-running: the run

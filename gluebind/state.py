@@ -1,4 +1,4 @@
-"""Persistent run state — ``.gluebind-state.json``.
+"""Persistent run state - ``.gluebind-state.json``.
 
 Record a single JSON file at the calculation base directory, written by the
 orchestrator and read back by any fresh process so the driver can be
@@ -95,7 +95,7 @@ class RunState(pydantic.BaseModel):
         """Atomically write the state file into ``run_dir``.
 
         Writes to a temporary file in the same directory, fsyncs, then
-        ``os.replace`` — so an interrupted write can never leave a truncated
+        ``os.replace`` - so an interrupted write can never leave a truncated
         state file.
         """
         run_dir = pathlib.Path(run_dir)
@@ -141,7 +141,7 @@ class RunState(pydantic.BaseModel):
         except pydantic.ValidationError as e:
             raise ValueError(
                 f"Could not load {path} as RunState v{SCHEMA_VERSION}. The file may be "
-                "from an incompatible schema that was never migrated — delete it and "
+                "from an incompatible schema that was never migrated - delete it and "
                 f"resubmit, or inspect it by hand.\n\nUnderlying error:\n{e}"
             ) from e
 def now_utc_iso() -> str:

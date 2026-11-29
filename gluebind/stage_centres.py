@@ -1,6 +1,6 @@
 """Derive the Boresch and separation window centres for a calculation.
 
-The runner needs ``stage_centres`` — the window centres for the Boresch DoFs
+The runner needs ``stage_centres`` - the window centres for the Boresch DoFs
 (from the unrestrained-MD distribution of each angle/dihedral) and for the
 separation stage. This module computes them from the prepared system, so the
 facade (:meth:`gluebind.runners.calculation.Calculation.prepare`) can wire the
@@ -352,17 +352,17 @@ def compute_stage_centres(
 ) -> dict[str, list[float]]:
     """Boresch DoF centres (from the equilibration trajectory) + separation centres.
 
-    * **Boresch** — for each of the five DoFs, bin the distribution measured over
+    * **Boresch** - for each of the five DoFs, bin the distribution measured over
       the equilibration trajectory (using the resolved anchors) at the Boresch
       window spacing. Requires ``prepared.complex_trajectory``.
-    * **Separation** — from the configured schedule (explicit ``centres`` or
+    * **Separation** - from the configured schedule (explicit ``centres`` or
       ``window_min``/``window_max``/``window_spacing``); these are the centres the
       steered MD snapshots. ``window_min: auto`` is resolved here from the mean
       interface-centroid separation over the equilibration trajectory
       (:func:`auto_window_min`); if ``report`` is given, it receives
       ``separation_equilibrium_nm`` and the resolved ``separation_window_min_nm``.
 
-    RMSD stage centres are *not* returned — the runner derives those from the
+    RMSD stage centres are *not* returned - the runner derives those from the
     sampling schedule directly.
     """
     import numpy as np

@@ -24,7 +24,7 @@ from gluebind.runners.calc_set import (
 )
 from gluebind.simulation import WindowSpec
 
-# A ternary config (with glue) and a binary-PPI config (no glue) — proving
+# A ternary config (with glue) and a binary-PPI config (no glue) - proving
 # systems in one set can differ structurally.
 TERNARY_YAML = """
 inputs:

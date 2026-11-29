@@ -1,7 +1,7 @@
 """The single equilibration-stage compute entry point.
 
-Preparation is broken into one job per stage — minimisation, NVT heating, NPT
-equilibration and the long NVT production equilibration — so each stage gets its
+Preparation is broken into one job per stage - minimisation, NVT heating, NPT
+equilibration and the long NVT production equilibration - so each stage gets its
 own SLURM job (and hence its own log) and writes an intermediate ``.prm7`` /
 ``.rst7`` snapshot the user can inspect or restart from.
 
@@ -10,7 +10,7 @@ own SLURM job (and hence its own log) and writes an intermediate ``.prm7`` /
 (plus the input structures it references) from a working directory, runs that one
 protocol with OpenMM via BioSimSpace, and writes the stage's final-frame
 structures (and, for MD stages, the trajectory) back into that directory. It is
-deliberately submission-agnostic — no scheduler, SLURM or S3 knowledge — so the
+deliberately submission-agnostic - no scheduler, SLURM or S3 knowledge - so the
 same function backs the local and SLURM backends (via
 :func:`prep_stage_launch_command`) and a future AWS Batch runner. BioSimSpace is
 imported lazily so importing this module stays cheap.
@@ -37,7 +37,7 @@ class PrepStageSpec(pydantic.BaseModel):
 
     Serialisable to ``prep_stage.json``; the worker needs nothing but this file
     and the input structures it points at. The protocol parameters are carried in
-    the spec so the BioSimSpace protocol is rebuilt on the compute node — the
+    the spec so the BioSimSpace protocol is rebuilt on the compute node - the
     driver never needs BioSimSpace to plan the stages.
     """
 
@@ -84,7 +84,7 @@ def prep_stage_launch_command(python: str = "python") -> list[str]:
     """The command a backend runs (inside the stage work dir) to execute it.
 
     Reads ``prep_stage.json`` from the current directory and runs the stage there,
-    so a backend only has to set the job's working directory — the same ``python
+    so a backend only has to set the job's working directory - the same ``python
     -c`` seam used for windows, keeping v1 free of any CLI.
     """
     code = (
