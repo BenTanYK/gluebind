@@ -28,6 +28,10 @@
 > [!CAUTION]
 > The `gluebind` package is still experimental and untested - not ready for production use yet!
 
+## Scientific paper
+
+The method implemented in GlueBind is detailed here: (https://pubs.acs.org/jctcce/article/22/21/11662/5456501/Predicting-Ternary-Complex-Stability-through)
+
 ## Installation
 
 `gluebind` depends on [BioSimSpace](https://biosimspace.openbiosim.org/) (and the
