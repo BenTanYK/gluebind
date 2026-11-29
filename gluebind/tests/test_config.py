@@ -380,6 +380,20 @@ def test_config_hash_ignores_sampling_scope_flags_but_catches_real_changes():
     assert base.config_hash != h_off
 
 
+def test_config_hash_ignores_apply_red():
+    # It chooses how a finished window's equilibration is removed at analysis,
+    # so re-analysing a complete run with it flipped must not read as drift.
+    base = CalculationConfig.model_validate({"inputs": MIN_INPUTS})
+    before = base.config_hash
+    for cv in ("boresch", "rmsd", "separation"):
+        schedule = getattr(base.sampling, cv)
+        schedule.apply_red = not schedule.apply_red
+    assert base.config_hash == before
+    # the rest of the schedule is sampling, and still counts
+    base.sampling.rmsd.sampling_time_ns += 1.0
+    assert base.config_hash != before
+
+
 def test_inputs_default_to_the_conventional_layout():
     # Every real config already uses these paths, so a config need only name
     # what departs from them.

@@ -68,7 +68,6 @@ class WhamPmfProvider:
         tol: float = 1e-6,
         numpad: int = 0,
         hist_margin: float = 0.1,
-        apply_red: bool = True,
         red_fallback_ns: float = 3.5,
     ) -> None:
         if location not in ("local", "slurm"):
@@ -92,7 +91,6 @@ class WhamPmfProvider:
         self.tol = tol
         self.numpad = numpad
         self.hist_margin = hist_margin
-        self.apply_red = apply_red
         self.red_fallback_ns = red_fallback_ns
 
     def __call__(self, stage):
@@ -145,18 +143,19 @@ class WhamPmfProvider:
     def _resolve_timeseries(self, stage, window) -> str:
         """Path to the CV timeseries WHAM should read for this window.
 
-        RMSD and separation timeseries are RED-truncated (equilibration removed)
-        into a ``RED/`` subdirectory; Boresch uses the raw file (its fixed 1 ns
-        equilibration is already discarded during sampling). If RED finds no
-        equilibration (or is unavailable), a fixed fraction - the first
-        ``red_fallback_ns`` of the window's sampling time - is discarded instead,
-        matching the reference us_analysis.py. RED runs on the driver (cheap,
-        CPU-only text analysis; no MD).
+        A timeseries is RED-truncated (equilibration removed) into a ``RED/``
+        subdirectory when its schedule sets ``apply_red`` - the default for RMSD
+        and separation. Boresch defaults to off and uses the raw file, its fixed
+        ``equil_discard_ns`` having been discarded during sampling instead. If
+        RED finds no equilibration (or is unavailable), a fixed fraction - the
+        first ``red_fallback_ns`` of the window's sampling time - is discarded
+        instead, matching the reference us_analysis.py. RED runs on the driver
+        (cheap, CPU-only text analysis; no MD).
         """
         import numpy as np
 
         raw = window.base_dir / CV_TIMESERIES_FILENAME
-        if stage.cv_type == "boresch" or not self.apply_red:
+        if not self.config.sampling.for_cv(stage.cv_type, stage.name).apply_red:
             return str(raw)
 
         data = np.loadtxt(raw)

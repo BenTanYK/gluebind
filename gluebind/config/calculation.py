@@ -246,20 +246,29 @@ class CalculationConfig(pydantic.BaseModel):
           ``sampling.strip_solvent``, ``sampling.trajectory_interval_steps`` and
           ``sampling.production_trajectory_interval_steps``. Hashing these would
           mean that noticing a disk is filling up, and turning trajectories off,
-          abandons the run - which is precisely when the setting is wanted.
+          abandons the run - which is precisely when the setting is wanted;
+        * each schedule's ``apply_red``, which chooses how a *finished* window's
+          equilibration is removed at analysis. Re-analysing a complete run with
+          it on or off is exactly the comparison it exists for, and hashing it
+          would abort that.
 
-        Everything a window actually samples stays in the hash.
+        Everything a window actually samples stays in the hash. Note that an
+        ``apply_red`` set through ``overrides`` is not reachable by this
+        exclusion and does enter the hash.
         """
         data = self.model_dump(
             mode="json",
             exclude={
                 "sampling": {
-                    "run_rmsd_us",
-                    "run_separation_us",
-                    "trajectory_replicates",
-                    "strip_solvent",
-                    "trajectory_interval_steps",
-                    "production_trajectory_interval_steps",
+                    "run_rmsd_us": True,
+                    "run_separation_us": True,
+                    "trajectory_replicates": True,
+                    "strip_solvent": True,
+                    "boresch": {"apply_red"},
+                    "rmsd": {"apply_red"},
+                    "separation": {"apply_red"},
+                    "trajectory_interval_steps": True,
+                    "production_trajectory_interval_steps": True,
                 }
             },
         )
