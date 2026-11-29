@@ -909,6 +909,15 @@ class Calculation(SimulationRunner):
         queued or running: resuming would otherwise submit it again into the same
         directory. Backends that cannot see jobs submitted by another process
         (``LocalBackend``) report them as finished.
+
+        Having passed both, this calculation's own stop request is cleared, so a
+        killed run is resumed by running it again rather than by calling
+        :meth:`clear_stop_request` first. The order is what makes that safe: the
+        marker exists to stop an *active* driver, and reaching this point proves
+        there is none and that no earlier job is still live. Clearing on entry
+        instead would let a second process lift a ``kill()`` and leave the driver
+        it was aimed at still submitting. A parent set's marker is never touched,
+        so ``CalcSet.kill()`` still holds.
         """
         self.base_dir.mkdir(parents=True, exist_ok=True)
         with (self.base_dir / RUN_LOCK_FILENAME).open("a+") as lock:
@@ -921,6 +930,7 @@ class Calculation(SimulationRunner):
                 ) from None
             try:
                 self._raise_if_recorded_jobs_live()
+                self._stop.clear_own_stop(self._stop_marker)
                 yield
             finally:
                 fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
@@ -942,7 +952,7 @@ class Calculation(SimulationRunner):
                 f"{len(live)} job(s) recorded by an earlier run of this calculation "
                 f"are still queued or running ({shown}). Resuming now would submit "
                 "them again into the same directories. Wait for them to finish, or "
-                "cancel them with kill() and clear_stop_request(), then run again."
+                "cancel them with kill(), then run again."
             )
 
     def kill(self) -> list[str]:
@@ -950,7 +960,11 @@ class Calculation(SimulationRunner):
 
         A persistent stop marker is written before handles are read, preventing an
         active driver in another process from submitting later stages. Submitted
-        work is left on disk; call :meth:`clear_stop_request` before resuming.
+        work is left on disk, and :meth:`run` or :meth:`prepare` resumes it - each
+        clears this calculation's marker once it holds the driver session. A
+        calculation stopped through its parent :class:`CalcSet` stays stopped
+        until that set clears its own request.
+
         Returns the de-duplicated handles passed to the backend, or an empty
         list when this workspace has never submitted a job.
         """
@@ -975,7 +989,11 @@ class Calculation(SimulationRunner):
         return handles
 
     def clear_stop_request(self) -> None:
-        """Explicitly permit this calculation to be resumed after :meth:`kill`.
+        """Clear this calculation's stop request without starting a driver.
+
+        Rarely needed: :meth:`run` and :meth:`prepare` clear it themselves once
+        they hold the driver session. Use this to lift a :meth:`kill` without
+        resuming - to inspect the state first, say.
 
         If this calculation belongs to a stopped :class:`CalcSet`, clear the
         set-level request through ``CalcSet.clear_stop_request()`` instead.

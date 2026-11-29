@@ -360,6 +360,74 @@ def test_second_driver_on_the_same_directory_is_refused(tmp_path):
             second.prepare()
 
 
+def test_a_killed_calculation_resumes_without_clearing_the_stop_by_hand(tmp_path):
+    # The marker stops an active driver; once there is none and no job is live,
+    # it has nothing left to protect, so running again lifts it.
+    calc = _calc(tmp_path)
+    calc.kill()
+    assert calc._stop_marker.exists()
+
+    state = _calc(tmp_path).run(
+        scheduler=Scheduler(LocalBackend(), poll_interval=0.01), pmf_provider=_fake_pmf
+    )
+
+    assert not calc._stop_marker.exists()
+    assert state.stage_status.get("thetaA") == "done"
+    assert state.stage_status.get("_control") != "stopped"
+
+
+def test_a_refused_second_driver_leaves_the_stop_request_standing(tmp_path):
+    # The ordering that makes the auto-clear safe. kill() aims the marker at a
+    # driver that is still running; a second process must not lift it on its way
+    # to being refused, or the driver it was aimed at would carry on submitting.
+    import fcntl
+
+    from gluebind.runners.calculation import RUN_LOCK_FILENAME
+
+    calc = _calc(tmp_path)
+    calc.kill()
+    assert calc._stop_marker.exists()
+
+    # hold the driver lock the way a live driver in another process does,
+    # without going through _driver_session, which would clear the marker itself
+    second = _calc(tmp_path)
+    with (tmp_path / RUN_LOCK_FILENAME).open("a+") as lock:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        try:
+            with pytest.raises(RuntimeError, match="already driving"):
+                second.run(
+                    scheduler=Scheduler(second.backend, poll_interval=0.01),
+                    pmf_provider=_fake_pmf,
+                )
+            # the refused driver never reached the clear
+            assert calc._stop_marker.exists()
+        finally:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+
+
+def test_a_parent_set_stop_survives_running_one_calculation(tmp_path):
+    # A calculation only ever clears its own marker, so CalcSet.kill() holds.
+    set_marker = tmp_path / "set" / ".gluebind-stop"
+    calc = Calculation(
+        tmp_path / "set" / "system",
+        _config(),
+        LocalBackend(),
+        _spec_builder,
+        command_factory=_trivial_command,
+        stage_centres=CENTRES,
+        stop_paths=(set_marker,),
+    )
+    set_marker.parent.mkdir(parents=True, exist_ok=True)
+    set_marker.touch()
+
+    state = calc.run(
+        scheduler=Scheduler(calc.backend, poll_interval=0.01), pmf_provider=_fake_pmf
+    )
+
+    assert set_marker.exists()  # not this calculation's to clear
+    assert state.stage_status.get("_control") == "stopped"
+
+
 def test_driver_lock_is_released_when_a_run_fails(tmp_path):
     calc = _calc(tmp_path)
     with pytest.raises(ValueError), calc._driver_session():
