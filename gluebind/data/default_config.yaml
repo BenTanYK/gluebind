@@ -72,6 +72,7 @@ sampling:
     force_constant: 100.0       # kcal mol^-1 rad^-2
     sampling_time_ns: 5.0       # ns; recorded sampling per window
     equil_discard_ns: 1.0       # ns; discarded equilibration per window
+    apply_red: false            # Boresch uses the fixed discard above instead
     window_spacing: 0.1         # rad; angular window spacing
     window_min: null             # rad
     window_max: null             # rad
@@ -83,6 +84,7 @@ sampling:
     force_constant: 5.0         # kcal mol^-1 Å^-2
     sampling_time_ns: 20.0       # ns; recorded sampling per window
     equil_discard_ns: 0.0        # ns; discarded equilibration per window
+    apply_red: true              # RED removes equilibration at analysis instead
     window_spacing: 0.2          # Å; RMSD window spacing
     window_min: 0.0              # Å
     window_max: 2.2              # Å
@@ -94,6 +96,7 @@ sampling:
     force_constant: 10.0        # kcal mol^-1 Å^-2
     sampling_time_ns: 30.0       # ns; recorded sampling per window
     equil_discard_ns: 0.0        # ns; discarded equilibration per window
+    apply_red: true              # RED removes equilibration at analysis instead
     window_spacing: 0.05         # nm; separation window spacing
     window_min: auto             # nm, or "auto": equilibrium separation minus the
                                  # offset below, rounded down to window_spacing

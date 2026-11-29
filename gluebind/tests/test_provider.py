@@ -106,9 +106,8 @@ def test_resolve_timeseries_red_truncates_rmsd(tmp_path):
         np.column_stack([np.arange(100), np.linspace(0, 1, 100)]),
     )
 
-    provider = WhamPmfProvider(
-        cfg, wham_binary=str(_fake_wham(tmp_path)), apply_red=True
-    )
+    assert cfg.sampling.rmsd.apply_red  # the RMSD default
+    provider = WhamPmfProvider(cfg, wham_binary=str(_fake_wham(tmp_path)))
     path = provider._resolve_timeseries(stage, window)
 
     assert path.endswith("RED/cv_timeseries.dat")
@@ -116,9 +115,12 @@ def test_resolve_timeseries_red_truncates_rmsd(tmp_path):
     assert np.loadtxt(path).shape[0] <= 100  # truncated (RED or the fixed fallback)
 
 
-def test_resolve_timeseries_boresch_uses_raw(tmp_path):
-    # Boresch keeps the raw timeseries (its 1 ns equilibration is already dropped).
+def test_resolve_timeseries_uses_raw_when_the_schedule_disables_red(tmp_path):
+    # Boresch keeps the raw timeseries (its 1 ns equilibration is already
+    # dropped), which is now its schedule's apply_red default rather than a rule
+    # baked into the provider.
     cfg = CalculationConfig.model_validate({"inputs": INPUTS})
+    assert not cfg.sampling.boresch.apply_red
     stage = Stage(
         tmp_path / "boresch" / "thetaA",
         cv_type="boresch",
@@ -133,13 +135,15 @@ def test_resolve_timeseries_boresch_uses_raw(tmp_path):
     ts = run_dir / "cv_timeseries.dat"
     np.savetxt(ts, np.column_stack([np.arange(10), np.linspace(1.0, 1.1, 10)]))
 
-    provider = WhamPmfProvider(
-        cfg, wham_binary=str(_fake_wham(tmp_path)), apply_red=True
-    )
+    provider = WhamPmfProvider(cfg, wham_binary=str(_fake_wham(tmp_path)))
     path = provider._resolve_timeseries(stage, window)
 
     assert path == str(ts)
     assert not (run_dir / "RED").exists()
+
+    # and turning it on for Boresch is now possible, which it was not before
+    cfg.sampling.boresch.apply_red = True
+    assert provider._resolve_timeseries(stage, window).endswith("RED/cv_timeseries.dat")
 
 
 def test_provider_metafile_has_converted_units(tmp_path):

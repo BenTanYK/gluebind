@@ -36,6 +36,14 @@ class WindowSampling(pydantic.BaseModel):
     force_constant: float
     sampling_time_ns: float
     equil_discard_ns: float = 0.0
+    apply_red: bool = True
+    """Whether RED detects and removes this CV's equilibration at analysis.
+
+    Independent of ``equil_discard_ns``, which discards before recording even
+    begins: with both set, a window drops its first ``equil_discard_ns`` and RED
+    then truncates what was recorded. Off for Boresch by default, where the
+    fixed discard is used instead. With RED unavailable, the first
+    ``red_fallback_ns`` of the window is dropped instead."""
     window_spacing: float | None = None
     """Spacing between window centres. ``None`` when ``centres`` is given, or
     when the range is derived at runtime (e.g. Boresch from the unrestrained-MD
@@ -158,6 +166,7 @@ def _boresch_default() -> WindowSampling:
         window_spacing=0.1,
         sampling_time_ns=5.0,
         equil_discard_ns=1.0,
+        apply_red=False,
     )
 
 
