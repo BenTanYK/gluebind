@@ -48,6 +48,11 @@ def _e2e_config(fap_inputs):
     for sub in (s.rmsd, s.boresch, s.separation):
         sub.sampling_time_ns = 0.01
         sub.equil_discard_ns = 0.0
+        # A window this short records ~20 CV samples, where equilibration
+        # detection means nothing: RED either truncates arbitrarily or fails,
+        # and its fallback then clamps to discarding 90% of them. Keeping all
+        # of it leaves WHAM the most data this schedule can give.
+        sub.apply_red = False
     return cfg
 
 
