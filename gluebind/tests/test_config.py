@@ -80,10 +80,24 @@ def test_mol2_glue_input_and_path_resolution(tmp_path):
     assert resolved.inputs.glue.mol2 == str((tmp_path / "g.mol2").resolve())
 
 
+def test_glue_defaults_to_the_conventional_sdf():
+    # Naming neither file takes inputs/glue.sdf; naming mol2 alone still works,
+    # which a defaulted sdf field would have broken by colliding with it.
+    cfg = CalculationConfig.model_validate(
+        {"inputs": {**MIN_INPUTS, "glue": {"assign_to": "receptor"}}}
+    )
+    assert cfg.inputs.glue.sdf == "inputs/glue.sdf"
+    assert cfg.inputs.glue.mol2 is None
+
+    cfg = CalculationConfig.model_validate(
+        {"inputs": {**MIN_INPUTS, "glue": {"mol2": "g.mol2"}}}
+    )
+    assert (cfg.inputs.glue.sdf, cfg.inputs.glue.mol2) == (None, "g.mol2")
+    assert cfg.inputs.glue.assign_to == "receptor"  # the default partner
+
+
 def test_glue_requires_exactly_one_file():
     base = {"assign_to": "receptor"}
-    with pytest.raises(ValueError, match="exactly one"):
-        CalculationConfig.model_validate({"inputs": {**MIN_INPUTS, "glue": base}})
     with pytest.raises(ValueError, match="exactly one"):
         CalculationConfig.model_validate(
             {
@@ -364,6 +378,24 @@ def test_config_hash_ignores_sampling_scope_flags_but_catches_real_changes():
     # ...but a genuine physics change still shifts the hash (drift guard intact).
     base.sampling.rmsd.force_constant = 99.0
     assert base.config_hash != h_off
+
+
+def test_inputs_default_to_the_conventional_layout():
+    # Every real config already uses these paths, so a config need only name
+    # what departs from them.
+    inputs = CalculationConfig.model_validate({"inputs": {}}).inputs
+
+    assert (inputs.target.prm7, inputs.target.rst7) == (
+        "inputs/target.prm7",
+        "inputs/target.rst7",
+    )
+    assert (inputs.receptor.prm7, inputs.receptor.rst7) == (
+        "inputs/receptor.prm7",
+        "inputs/receptor.rst7",
+    )
+    # omitting the glue still means a binary complex, not a defaulted one
+    assert inputs.glue is None
+    assert inputs.waters is None
 
 
 def test_config_hash_ignores_the_trajectory_output_settings():

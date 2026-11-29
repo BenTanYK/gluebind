@@ -47,6 +47,10 @@ def _file_digest(path: str) -> str | None:
     return digest.hexdigest()
 
 
+INPUTS_DIR = "inputs"
+"""Conventional directory, relative to the config file, holding the inputs."""
+
+
 class MoleculeInput(pydantic.BaseModel):
     """A pre-parameterised protein, as an AMBER topology/coordinate pair."""
 
@@ -54,6 +58,11 @@ class MoleculeInput(pydantic.BaseModel):
 
     prm7: str
     rst7: str
+
+    @classmethod
+    def conventional(cls, name: str) -> "MoleculeInput":
+        """``inputs/<name>.prm7`` and ``inputs/<name>.rst7``."""
+        return cls(prm7=f"{INPUTS_DIR}/{name}.prm7", rst7=f"{INPUTS_DIR}/{name}.rst7")
 
 
 class GlueInput(pydantic.BaseModel):
@@ -72,7 +81,20 @@ class GlueInput(pydantic.BaseModel):
 
     sdf: str | None = None
     mol2: str | None = None
-    assign_to: Literal["target", "receptor"]
+    assign_to: Literal["target", "receptor"] = "receptor"
+
+    @pydantic.model_validator(mode="before")
+    @classmethod
+    def _default_to_the_conventional_sdf(cls, data):
+        """``glue: {}`` means the conventional ``inputs/glue.sdf``.
+
+        Filled in here rather than as a field default so that naming ``mol2``
+        alone still works: a defaulted ``sdf`` would collide with it and trip
+        the exactly-one rule below.
+        """
+        if isinstance(data, dict) and not data.get("sdf") and not data.get("mol2"):
+            return {**data, "sdf": f"{INPUTS_DIR}/glue.sdf"}
+        return data
 
     @pydantic.model_validator(mode="after")
     def _exactly_one_file(self):
@@ -93,9 +115,15 @@ class Inputs(pydantic.BaseModel):
 
     model_config = _CONFIG
 
-    target: MoleculeInput
-    receptor: MoleculeInput
+    target: MoleculeInput = pydantic.Field(
+        default_factory=lambda: MoleculeInput.conventional("target")
+    )
+    receptor: MoleculeInput = pydantic.Field(
+        default_factory=lambda: MoleculeInput.conventional("receptor")
+    )
     glue: GlueInput | None = None
+    """``null`` (the default) for a binary complex. ``{}`` takes the conventional
+    ``inputs/glue.sdf``, assigned to the receptor."""
     waters: MoleculeInput | None = None
 
 

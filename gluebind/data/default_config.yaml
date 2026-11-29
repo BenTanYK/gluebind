@@ -3,17 +3,21 @@
 # Copy this file beside your input structures and replace the paths below.
 # Input paths are resolved relative to this YAML file. Set `glue: null` when
 # modelling a binary complex, and `waters: null` when no crystal waters are kept.
+#
+# The paths below are the defaults, so a calculation laid out this way can
+# shorten the whole block to `inputs: {}` for a binary complex, or to
+# `inputs: {glue: {}}` for a ternary one, and name only what differs.
 
 inputs:
   target:
-    prm7: target.prm7
-    rst7: target.rst7
+    prm7: inputs/target.prm7
+    rst7: inputs/target.rst7
   receptor:
-    prm7: receptor.prm7
-    rst7: receptor.rst7
+    prm7: inputs/receptor.prm7
+    rst7: inputs/receptor.rst7
   glue:
-    sdf: glue.sdf
-    assign_to: receptor
+    sdf: inputs/glue.sdf
+    assign_to: receptor      # which protein's RMSD CV the glue joins
   waters: null
 
 prep:
