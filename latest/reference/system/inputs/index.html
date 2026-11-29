@@ -3427,7 +3427,7 @@ the loaders wrap the BioSimSpace calls (imported lazily).</p>
 
         <p>The glue/ligand residue must carry this name. gluebind resolves the glue by
 residue name throughout (e.g. <code>resname MOL</code>), so a different name would silently
-miss it — hence :func:<code>validate_glue_resname</code> rejects anything else.</p>
+miss it - hence :func:<code>validate_glue_resname</code> rejects anything else.</p>
 
     </div>
 
@@ -3498,7 +3498,7 @@ rejects anything else so a mis-supplied protein/ion file fails loudly.</p>
 
 
         <p>Which molecule indices in the assembled system belong to each component.</p>
-<p>Assembly order is <strong>glue (if present), then receptor, then target</strong> — so the
+<p>Assembly order is <strong>glue (if present), then receptor, then target</strong> - so the
 glue (residue <code>MOL</code>) is always molecule 0. <code>target</code>/<code>receptor</code> are lists
 because a chain-split protein contributes multiple molecules.</p>
 
@@ -3592,8 +3592,8 @@ because a chain-split protein contributes multiple molecules.</p>
     <div class="doc doc-contents ">
 
         <p>Raise unless every residue in the crystal-water input is a recognised water.</p>
-<p>The waters input must contain <em>only</em> water — proteins and ions belong in their
-own inputs — so that appending it as the last complex component cannot perturb
+<p>The waters input must contain <em>only</em> water - proteins and ions belong in their
+own inputs - so that appending it as the last complex component cannot perturb
 the protein/glue atom blocks the restraint atom map anchors on.</p>
 
 
@@ -3618,8 +3618,8 @@ the protein/glue atom blocks the restraint atom map anchors on.</p>
 <span class="normal"><a href="#gluebind.system.inputs.validate_waters_resnames--source--__codelineno-0-56">56</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.system.inputs.validate_waters_resnames--source--__span-0-40"><a id="gluebind.system.inputs.validate_waters_resnames--source--__codelineno-0-40" name="gluebind.system.inputs.validate_waters_resnames--source--__codelineno-0-40"></a><span class="k">def</span><span class="w"> </span><span class="nf">validate_waters_resnames</span><span class="p">(</span><span class="n">resnames</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 </span><span id="gluebind.system.inputs.validate_waters_resnames--source--__span-0-41"><a id="gluebind.system.inputs.validate_waters_resnames--source--__codelineno-0-41" name="gluebind.system.inputs.validate_waters_resnames--source--__codelineno-0-41"></a><span class="w">    </span><span class="sd">"""Raise unless every residue in the crystal-water input is a recognised water.</span>
 </span><span id="gluebind.system.inputs.validate_waters_resnames--source--__span-0-42"><a id="gluebind.system.inputs.validate_waters_resnames--source--__codelineno-0-42" name="gluebind.system.inputs.validate_waters_resnames--source--__codelineno-0-42"></a>
-</span><span id="gluebind.system.inputs.validate_waters_resnames--source--__span-0-43"><a id="gluebind.system.inputs.validate_waters_resnames--source--__codelineno-0-43" name="gluebind.system.inputs.validate_waters_resnames--source--__codelineno-0-43"></a><span class="sd">    The waters input must contain *only* water — proteins and ions belong in their</span>
-</span><span id="gluebind.system.inputs.validate_waters_resnames--source--__span-0-44"><a id="gluebind.system.inputs.validate_waters_resnames--source--__codelineno-0-44" name="gluebind.system.inputs.validate_waters_resnames--source--__codelineno-0-44"></a><span class="sd">    own inputs — so that appending it as the last complex component cannot perturb</span>
+</span><span id="gluebind.system.inputs.validate_waters_resnames--source--__span-0-43"><a id="gluebind.system.inputs.validate_waters_resnames--source--__codelineno-0-43" name="gluebind.system.inputs.validate_waters_resnames--source--__codelineno-0-43"></a><span class="sd">    The waters input must contain *only* water - proteins and ions belong in their</span>
+</span><span id="gluebind.system.inputs.validate_waters_resnames--source--__span-0-44"><a id="gluebind.system.inputs.validate_waters_resnames--source--__codelineno-0-44" name="gluebind.system.inputs.validate_waters_resnames--source--__codelineno-0-44"></a><span class="sd">    own inputs - so that appending it as the last complex component cannot perturb</span>
 </span><span id="gluebind.system.inputs.validate_waters_resnames--source--__span-0-45"><a id="gluebind.system.inputs.validate_waters_resnames--source--__codelineno-0-45" name="gluebind.system.inputs.validate_waters_resnames--source--__codelineno-0-45"></a><span class="sd">    the protein/glue atom blocks the restraint atom map anchors on.</span>
 </span><span id="gluebind.system.inputs.validate_waters_resnames--source--__span-0-46"><a id="gluebind.system.inputs.validate_waters_resnames--source--__codelineno-0-46" name="gluebind.system.inputs.validate_waters_resnames--source--__codelineno-0-46"></a><span class="sd">    """</span>
 </span><span id="gluebind.system.inputs.validate_waters_resnames--source--__span-0-47"><a id="gluebind.system.inputs.validate_waters_resnames--source--__codelineno-0-47" name="gluebind.system.inputs.validate_waters_resnames--source--__codelineno-0-47"></a>    <span class="n">names</span> <span class="o">=</span> <span class="p">{</span><span class="nb">str</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">resnames</span><span class="p">}</span>

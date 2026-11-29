@@ -3149,10 +3149,10 @@
         <p>Boresch orientational restraints (the geometry defined in one place).</p>
 <p>The six anchor points are:</p>
 <ul>
-<li><code>a</code> — receptor interface centroid (a multi-atom group), <code>A</code> — ligand
+<li><code>a</code> - receptor interface centroid (a multi-atom group), <code>A</code> - ligand
   interface centroid (multi-atom group); these are the bonded pair also used as
   the separation CV endpoints.</li>
-<li><code>b</code>, <code>c</code> — receptor Cα anchors; <code>B</code>, <code>C</code> — ligand Cα anchors.</li>
+<li><code>b</code>, <code>c</code> - receptor Cα anchors; <code>B</code>, <code>C</code> - ligand Cα anchors.</li>
 </ul>
 <p>The five restrained degrees of freedom, as ordered anchor sequences, are the
 single source of truth (the template repeats these across three scripts):</p>
@@ -3161,7 +3161,7 @@ thetaB = angle(a, A, B)          phiB = dihedral(b, a, A, B)
                                  phiC = dihedral(a, A, B, C)
 </code></pre></div>
 <p>Force constants are in kcal·mol⁻¹·rad⁻²; equilibrium values / bias centres in
-radians. Dihedral restraints use the periodic <code>min(dθ, 2π−dθ)</code> wrap.</p>
+radians. Dihedral restraints use the periodic <code>min(dθ, 2π-dθ)</code> wrap.</p>
 
 
 

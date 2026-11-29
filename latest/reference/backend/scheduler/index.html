@@ -3173,8 +3173,8 @@
         <p>Submit-many-and-wait helper, sitting above the :class:<code>Backend</code> seam.</p>
 <p>This is the "scaffold multiple jobs" piece: given a list of per-window
 :class:<code>JobSpec</code> objects, submit them (throttled to <code>queue_len_lim</code> live jobs
-at a time) and block until all reach a terminal state. It is backend-agnostic —
-the same loop drives the local and SLURM backends — so it is the exact analogue
+at a time) and block until all reach a terminal state. It is backend-agnostic -
+the same loop drives the local and SLURM backends - so it is the exact analogue
 of the multi-job scaffolding an AWS Batch <em>client</em> would perform.</p>
 <p>The throttle exists because schedulers may cap how many jobs a user may queue;
 on a cluster without such a cap, leave <code>queue_len_lim</code> at its default.</p>
@@ -3241,7 +3241,7 @@ on a cluster without such a cap, leave <code>queue_len_lim</code> at its default
         <p>A shared, thread-safe cap on the total number of in-flight jobs.</p>
 <p>Passed to several :class:<code>Scheduler</code> instances driven concurrently (e.g. a
 <code>CalcSet</code> running systems in parallel) so that, however many systems submit
-at once, no more than <code>size</code> jobs are ever in flight together — keeping the
+at once, no more than <code>size</code> jobs are ever in flight together - keeping the
 driver within the cluster's per-user submission limit while letting any system
 grab a slot the moment one frees.</p>
 
@@ -3583,7 +3583,7 @@ other systems) waits and retries rather than exiting.</p>
 </span><span id="gluebind.backend.scheduler.Scheduler.run--source--__span-0-116"><a id="gluebind.backend.scheduler.Scheduler.run--source--__codelineno-0-116" name="gluebind.backend.scheduler.Scheduler.run--source--__codelineno-0-116"></a>                            <span class="k">if</span> <span class="n">on_submit</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
 </span><span id="gluebind.backend.scheduler.Scheduler.run--source--__span-0-117"><a id="gluebind.backend.scheduler.Scheduler.run--source--__codelineno-0-117" name="gluebind.backend.scheduler.Scheduler.run--source--__codelineno-0-117"></a>                                <span class="n">on_submit</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="n">handle</span><span class="p">)</span>
 </span><span id="gluebind.backend.scheduler.Scheduler.run--source--__span-0-118"><a id="gluebind.backend.scheduler.Scheduler.run--source--__codelineno-0-118" name="gluebind.backend.scheduler.Scheduler.run--source--__codelineno-0-118"></a>                <span class="k">except</span> <span class="ne">BaseException</span><span class="p">:</span>
-</span><span id="gluebind.backend.scheduler.Scheduler.run--source--__span-0-119"><a id="gluebind.backend.scheduler.Scheduler.run--source--__codelineno-0-119" name="gluebind.backend.scheduler.Scheduler.run--source--__codelineno-0-119"></a>                    <span class="bp">self</span><span class="o">.</span><span class="n">_release_slot</span><span class="p">()</span>  <span class="c1"># submit failed — hand the slot back</span>
+</span><span id="gluebind.backend.scheduler.Scheduler.run--source--__span-0-119"><a id="gluebind.backend.scheduler.Scheduler.run--source--__codelineno-0-119" name="gluebind.backend.scheduler.Scheduler.run--source--__codelineno-0-119"></a>                    <span class="bp">self</span><span class="o">.</span><span class="n">_release_slot</span><span class="p">()</span>  <span class="c1"># submit failed - hand the slot back</span>
 </span><span id="gluebind.backend.scheduler.Scheduler.run--source--__span-0-120"><a id="gluebind.backend.scheduler.Scheduler.run--source--__codelineno-0-120" name="gluebind.backend.scheduler.Scheduler.run--source--__codelineno-0-120"></a>                    <span class="k">raise</span>
 </span><span id="gluebind.backend.scheduler.Scheduler.run--source--__span-0-121"><a id="gluebind.backend.scheduler.Scheduler.run--source--__codelineno-0-121" name="gluebind.backend.scheduler.Scheduler.run--source--__codelineno-0-121"></a>            <span class="k">if</span> <span class="ow">not</span> <span class="n">live</span><span class="p">:</span>
 </span><span id="gluebind.backend.scheduler.Scheduler.run--source--__span-0-122"><a id="gluebind.backend.scheduler.Scheduler.run--source--__codelineno-0-122" name="gluebind.backend.scheduler.Scheduler.run--source--__codelineno-0-122"></a>                <span class="k">if</span> <span class="ow">not</span> <span class="n">pending</span><span class="p">:</span>

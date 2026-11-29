@@ -3111,19 +3111,19 @@
     <div class="doc doc-contents first">
 
         <p>Anchor and equilibration selection (Phase 4).</p>
-<p>Unlike the other layers, this has no template to port — the original workflow
+<p>Unlike the other layers, this has no template to port - the original workflow
 picked anchors by eye from RMSF plots with a manual collinearity check. Here that
 is automated:</p>
 <ul>
-<li>:mod:<code>gluebind.selection.rmsf</code> — Cα RMSF over the equilibration trajectory and
+<li>:mod:<code>gluebind.selection.rmsf</code> - Cα RMSF over the equilibration trajectory and
   the local-minimum candidate pool;</li>
-<li>:mod:<code>gluebind.selection.dssp</code> — MDAnalysis DSSP filter (keep α-helix/β-sheet);</li>
-<li>:mod:<code>gluebind.selection.geometry</code> — angle/dihedral/collinearity/circular
+<li>:mod:<code>gluebind.selection.dssp</code> - MDAnalysis DSSP filter (keep α-helix/β-sheet);</li>
+<li>:mod:<code>gluebind.selection.geometry</code> - angle/dihedral/collinearity/circular
   variance;</li>
-<li>:mod:<code>gluebind.selection.anchors</code> — enumerate non-bonded anchor sets, reject
+<li>:mod:<code>gluebind.selection.anchors</code> - enumerate non-bonded anchor sets, reject
   collinear, pick the set with the smallest total Boresch-DoF variance (and
   validate manual overrides);</li>
-<li>:mod:<code>gluebind.selection.equilibration</code> — RED interface-RMSD equilibration check.</li>
+<li>:mod:<code>gluebind.selection.equilibration</code> - RED interface-RMSD equilibration check.</li>
 </ul>
 <p>MDAnalysis / RED are imported lazily inside the functions that need them.</p>
 
@@ -3233,7 +3233,7 @@ is automated:</p>
             <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;interface_residues&lt;/span&gt; (&lt;code&gt;gluebind.selection.interface_residues&lt;/code&gt;)" href="#gluebind.selection.interface_residues">interface_residues</a></code></b>
             –
             <div class="doc-md-description">
-              <p>Indices (into each input array) of residues with a Cα–Cα pair within <code>cutoff</code>.</p>
+              <p>Indices (into each input array) of residues with a Cα-Cα pair within <code>cutoff</code>.</p>
             </div>
           </li>
           <li class="doc-section-item field-body">
@@ -3489,8 +3489,8 @@ set exists (the caller should then request manual anchors).</p>
 
         <p>Warn if user-supplied anchors have a near-collinear triple.</p>
 <p>A warning, not an error: the user chose these anchors deliberately (the manual
-fallback), so flag the risk — the Boresch dihedrals are ill-defined near
-collinearity — but let them proceed.</p>
+fallback), so flag the risk - the Boresch dihedrals are ill-defined near
+collinearity - but let them proceed.</p>
 
 
             <details class="mkdocstrings-source">
@@ -3516,14 +3516,14 @@ collinearity — but let them proceed.</p>
 </span><span id="gluebind.selection.validate_manual_anchors--source--__span-0-71"><a id="gluebind.selection.validate_manual_anchors--source--__codelineno-0-71" name="gluebind.selection.validate_manual_anchors--source--__codelineno-0-71"></a><span class="w">    </span><span class="sd">"""Warn if user-supplied anchors have a near-collinear triple.</span>
 </span><span id="gluebind.selection.validate_manual_anchors--source--__span-0-72"><a id="gluebind.selection.validate_manual_anchors--source--__codelineno-0-72" name="gluebind.selection.validate_manual_anchors--source--__codelineno-0-72"></a>
 </span><span id="gluebind.selection.validate_manual_anchors--source--__span-0-73"><a id="gluebind.selection.validate_manual_anchors--source--__codelineno-0-73" name="gluebind.selection.validate_manual_anchors--source--__codelineno-0-73"></a><span class="sd">    A warning, not an error: the user chose these anchors deliberately (the manual</span>
-</span><span id="gluebind.selection.validate_manual_anchors--source--__span-0-74"><a id="gluebind.selection.validate_manual_anchors--source--__codelineno-0-74" name="gluebind.selection.validate_manual_anchors--source--__codelineno-0-74"></a><span class="sd">    fallback), so flag the risk — the Boresch dihedrals are ill-defined near</span>
-</span><span id="gluebind.selection.validate_manual_anchors--source--__span-0-75"><a id="gluebind.selection.validate_manual_anchors--source--__codelineno-0-75" name="gluebind.selection.validate_manual_anchors--source--__codelineno-0-75"></a><span class="sd">    collinearity — but let them proceed.</span>
+</span><span id="gluebind.selection.validate_manual_anchors--source--__span-0-74"><a id="gluebind.selection.validate_manual_anchors--source--__codelineno-0-74" name="gluebind.selection.validate_manual_anchors--source--__codelineno-0-74"></a><span class="sd">    fallback), so flag the risk - the Boresch dihedrals are ill-defined near</span>
+</span><span id="gluebind.selection.validate_manual_anchors--source--__span-0-75"><a id="gluebind.selection.validate_manual_anchors--source--__codelineno-0-75" name="gluebind.selection.validate_manual_anchors--source--__codelineno-0-75"></a><span class="sd">    collinearity - but let them proceed.</span>
 </span><span id="gluebind.selection.validate_manual_anchors--source--__span-0-76"><a id="gluebind.selection.validate_manual_anchors--source--__codelineno-0-76" name="gluebind.selection.validate_manual_anchors--source--__codelineno-0-76"></a><span class="sd">    """</span>
 </span><span id="gluebind.selection.validate_manual_anchors--source--__span-0-77"><a id="gluebind.selection.validate_manual_anchors--source--__codelineno-0-77" name="gluebind.selection.validate_manual_anchors--source--__codelineno-0-77"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">is_valid_anchor_set</span><span class="p">(</span><span class="n">mean_coords</span><span class="p">,</span> <span class="n">tol_deg</span><span class="o">=</span><span class="n">tol_deg</span><span class="p">):</span>
 </span><span id="gluebind.selection.validate_manual_anchors--source--__span-0-78"><a id="gluebind.selection.validate_manual_anchors--source--__codelineno-0-78" name="gluebind.selection.validate_manual_anchors--source--__codelineno-0-78"></a>        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
 </span><span id="gluebind.selection.validate_manual_anchors--source--__span-0-79"><a id="gluebind.selection.validate_manual_anchors--source--__codelineno-0-79" name="gluebind.selection.validate_manual_anchors--source--__codelineno-0-79"></a>            <span class="s2">"manual Boresch anchors have a near-collinear triple along c-b-a-A-B-C "</span>
 </span><span id="gluebind.selection.validate_manual_anchors--source--__span-0-80"><a id="gluebind.selection.validate_manual_anchors--source--__codelineno-0-80" name="gluebind.selection.validate_manual_anchors--source--__codelineno-0-80"></a>            <span class="sa">f</span><span class="s2">"(within </span><span class="si">{</span><span class="n">tol_deg</span><span class="si">}</span><span class="s2">°); the Boresch dihedrals are ill-defined near "</span>
-</span><span id="gluebind.selection.validate_manual_anchors--source--__span-0-81"><a id="gluebind.selection.validate_manual_anchors--source--__codelineno-0-81" name="gluebind.selection.validate_manual_anchors--source--__codelineno-0-81"></a>            <span class="s2">"collinearity — consider different anchor points."</span><span class="p">,</span>
+</span><span id="gluebind.selection.validate_manual_anchors--source--__span-0-81"><a id="gluebind.selection.validate_manual_anchors--source--__codelineno-0-81" name="gluebind.selection.validate_manual_anchors--source--__codelineno-0-81"></a>            <span class="s2">"collinearity - consider different anchor points."</span><span class="p">,</span>
 </span><span id="gluebind.selection.validate_manual_anchors--source--__span-0-82"><a id="gluebind.selection.validate_manual_anchors--source--__codelineno-0-82" name="gluebind.selection.validate_manual_anchors--source--__codelineno-0-82"></a>            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
 </span><span id="gluebind.selection.validate_manual_anchors--source--__span-0-83"><a id="gluebind.selection.validate_manual_anchors--source--__codelineno-0-83" name="gluebind.selection.validate_manual_anchors--source--__codelineno-0-83"></a>        <span class="p">)</span>
 </span></code></pre></div></td></tr></table></div>
@@ -3613,8 +3613,8 @@ collinearity — but let them proceed.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Indices (into each input array) of residues with a Cα–Cα pair within <code>cutoff</code>.</p>
-<p>Returns <code>(rec_indices, lig_indices)</code> — sorted lists of positions in
+        <p>Indices (into each input array) of residues with a Cα-Cα pair within <code>cutoff</code>.</p>
+<p>Returns <code>(rec_indices, lig_indices)</code> - sorted lists of positions in
 <code>rec_ca_coords</code> / <code>lig_ca_coords</code> respectively (Å).</p>
 
 
@@ -3635,9 +3635,9 @@ collinearity — but let them proceed.</p>
 <span class="normal"><a href="#gluebind.selection.interface_residues--source--__codelineno-0-27">27</a></span>
 <span class="normal"><a href="#gluebind.selection.interface_residues--source--__codelineno-0-28">28</a></span>
 <span class="normal"><a href="#gluebind.selection.interface_residues--source--__codelineno-0-29">29</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.selection.interface_residues--source--__span-0-15"><a id="gluebind.selection.interface_residues--source--__codelineno-0-15" name="gluebind.selection.interface_residues--source--__codelineno-0-15"></a><span class="k">def</span><span class="w"> </span><span class="nf">interface_residues</span><span class="p">(</span><span class="n">rec_ca_coords</span><span class="p">,</span> <span class="n">lig_ca_coords</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">12.0</span><span class="p">):</span>
-</span><span id="gluebind.selection.interface_residues--source--__span-0-16"><a id="gluebind.selection.interface_residues--source--__codelineno-0-16" name="gluebind.selection.interface_residues--source--__codelineno-0-16"></a><span class="w">    </span><span class="sd">"""Indices (into each input array) of residues with a Cα–Cα pair within ``cutoff``.</span>
+</span><span id="gluebind.selection.interface_residues--source--__span-0-16"><a id="gluebind.selection.interface_residues--source--__codelineno-0-16" name="gluebind.selection.interface_residues--source--__codelineno-0-16"></a><span class="w">    </span><span class="sd">"""Indices (into each input array) of residues with a Cα-Cα pair within ``cutoff``.</span>
 </span><span id="gluebind.selection.interface_residues--source--__span-0-17"><a id="gluebind.selection.interface_residues--source--__codelineno-0-17" name="gluebind.selection.interface_residues--source--__codelineno-0-17"></a>
-</span><span id="gluebind.selection.interface_residues--source--__span-0-18"><a id="gluebind.selection.interface_residues--source--__codelineno-0-18" name="gluebind.selection.interface_residues--source--__codelineno-0-18"></a><span class="sd">    Returns ``(rec_indices, lig_indices)`` — sorted lists of positions in</span>
+</span><span id="gluebind.selection.interface_residues--source--__span-0-18"><a id="gluebind.selection.interface_residues--source--__codelineno-0-18" name="gluebind.selection.interface_residues--source--__codelineno-0-18"></a><span class="sd">    Returns ``(rec_indices, lig_indices)`` - sorted lists of positions in</span>
 </span><span id="gluebind.selection.interface_residues--source--__span-0-19"><a id="gluebind.selection.interface_residues--source--__codelineno-0-19" name="gluebind.selection.interface_residues--source--__codelineno-0-19"></a><span class="sd">    ``rec_ca_coords`` / ``lig_ca_coords`` respectively (Å).</span>
 </span><span id="gluebind.selection.interface_residues--source--__span-0-20"><a id="gluebind.selection.interface_residues--source--__codelineno-0-20" name="gluebind.selection.interface_residues--source--__codelineno-0-20"></a><span class="sd">    """</span>
 </span><span id="gluebind.selection.interface_residues--source--__span-0-21"><a id="gluebind.selection.interface_residues--source--__codelineno-0-21" name="gluebind.selection.interface_residues--source--__codelineno-0-21"></a>    <span class="n">rec</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">rec_ca_coords</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span>

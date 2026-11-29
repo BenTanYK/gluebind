@@ -3395,10 +3395,10 @@
 and cancel it. It is the same-process analogue of the openfe client-&gt;runner
 boundary: the caller hands over a command (typically a <code>python -c</code> invocation
 of :func:<code>gluebind.simulation.window.run_window</code>) plus a working directory, and
-gets back an <em>opaque</em> handle it later polls — never inspecting the handle's
+gets back an <em>opaque</em> handle it later polls - never inspecting the handle's
 internals, so scheduler job ids, local tokens and (future) AWS Batch job ids are all
 interchangeable.</p>
-<p>Three implementations ship with gluebind — :class:<code>~gluebind.backend.local.LocalBackend</code>
+<p>Three implementations ship with gluebind - :class:<code>~gluebind.backend.local.LocalBackend</code>
 (testing/CI), :class:<code>~gluebind.backend.slurm.SlurmBackend</code>, and
 :class:<code>~gluebind.backend.grid_engine.GridEngineBackend</code>. An <code>AWSBatchBackend</code>
 is intended to be written downstream

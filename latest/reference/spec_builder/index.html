@@ -3454,7 +3454,7 @@
 
     <div class="doc doc-contents first">
 
-        <p>The concrete spec builder — where prep + selection + config meet.</p>
+        <p>The concrete spec builder - where prep + selection + config meet.</p>
 <p>:class:<code>SpecBuilder</code> turns a window identity (<code>cv_type</code>, <code>stage_name</code>, <code>dof</code>,
 <code>cv_centre</code>, <code>replicate</code>, <code>boresch_eq_values</code>) into a fully-resolved
 :class:<code>~gluebind.simulation.window.WindowSpec</code> for the runner. It is the callable
@@ -3462,7 +3462,7 @@ the runner's <code>spec_builder</code> seam expects.</p>
 <p>The heavy, structure-dependent resolution (interface detection, anchor selection,
 RMSD-region atom indices) is done once by :func:<code>build_restraint_context</code>
 (MDAnalysis; integration-verified) and captured in a :class:<code>RestraintContext</code>.
-Given that context, :meth:<code>SpecBuilder.__call__</code> is pure assembly — it selects the
+Given that context, :meth:<code>SpecBuilder.__call__</code> is pure assembly - it selects the
 right topology/coordinates and builds the restraint dict for each CV type, exactly
 matching what :func:<code>gluebind.simulation.window.run_window</code> reads back.</p>
 <p>Restraint conventions:</p>
@@ -3481,7 +3481,7 @@ measured against one reference structure: the equilibrated bound complex
 (<code>complex_coordinates</code>). A window's starting coordinates only set where it
 starts. Each RMSD entry therefore carries <code>reference_atoms</code>, its atoms' indices
 in <code>complex_coordinates</code> - identical to <code>atoms</code> in complex-topology windows and
-mapped through :attr:<code>BulkTarget.to_complex</code> in bulk windows — so the restrained
+mapped through :attr:<code>BulkTarget.to_complex</code> in bulk windows - so the restrained
 end state is the same conformation in every leg of the cycle.</p>
 
 
@@ -4209,7 +4209,7 @@ complex's count.</p>
     <div class="doc doc-contents ">
 
         <p>Always-on restraints resolved against the <em>complex</em> topology (present in
-every complex stage — RMSD-bound, Boresch, separation).</p>
+every complex stage - RMSD-bound, Boresch, separation).</p>
 
     </div>
 

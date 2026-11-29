@@ -3334,17 +3334,17 @@
 
     <div class="doc doc-contents first">
 
-        <p>CalcSet — run a whole set of calculations from one place.</p>
+        <p>CalcSet - run a whole set of calculations from one place.</p>
 <p>The top of the runner hierarchy: <code>CalcSet → Calculation → Group → Stage →
 Window</code>. A :class:<code>CalcSet</code> is deliberately <em>nothing more than a directory of
 standard calculation basedirs</em>: its <code>base_dir</code> contains one subdirectory per
 system, each holding a <code>config.yaml</code> (with its AMBER inputs, paths relative to
 the subdirectory). Running scaffolds the usual per-calculation layout
 (<code>.gluebind-state.json</code>, <code>prep/</code>, <code>boresch/</code> …) <em>inside each subdirectory</em>,
-exactly as a single calculation would — CalcSet adds no new per-calculation
+exactly as a single calculation would - CalcSet adds no new per-calculation
 structure. The only set-level artifact is a <code>results.csv</code> at <code>base_dir</code>.</p>
-<p>Because each system carries its own full config, systems can differ freely —
-ternary complexes with a glue, binary PPIs with none, different targets/mutants —
+<p>Because each system carries its own full config, systems can differ freely -
+ternary complexes with a glue, binary PPIs with none, different targets/mutants -
 without any shared-base machinery.</p>
 <p>Optional experimental ΔG° values and errors live in a <code>benchmark.yaml</code> at
 <code>base_dir</code>: <code>experimental_dg: {name: value}</code> and
@@ -3728,7 +3728,7 @@ deleted; call :meth:<code>clear_stop_request</code> before resuming.</p>
 <p><code>max_parallel_systems=1</code> (default) runs each system's full pipeline (prep
 → RMSD → sequential Boresch → SMD → separation) to completion before the
 next begins. <code>&gt;1</code> runs that many systems concurrently, each on its own
-thread — so one system's serial phases (the Boresch chain, prep/SMD waits)
+thread - so one system's serial phases (the Boresch chain, prep/SMD waits)
 overlap with another's active windows, and the cluster stays fuller. The
 backend does the real work distribution across nodes; the threads just keep
 the queue fed.</p>
@@ -3806,7 +3806,7 @@ re-raised in a summary once every system has been attempted.</p>
 </span><span id="gluebind.runners.calc_set.CalcSet.run--source--__span-0-147"><a id="gluebind.runners.calc_set.CalcSet.run--source--__codelineno-0-147" name="gluebind.runners.calc_set.CalcSet.run--source--__codelineno-0-147"></a><span class="sd">    ``max_parallel_systems=1`` (default) runs each system's full pipeline (prep</span>
 </span><span id="gluebind.runners.calc_set.CalcSet.run--source--__span-0-148"><a id="gluebind.runners.calc_set.CalcSet.run--source--__codelineno-0-148" name="gluebind.runners.calc_set.CalcSet.run--source--__codelineno-0-148"></a><span class="sd">    → RMSD → sequential Boresch → SMD → separation) to completion before the</span>
 </span><span id="gluebind.runners.calc_set.CalcSet.run--source--__span-0-149"><a id="gluebind.runners.calc_set.CalcSet.run--source--__codelineno-0-149" name="gluebind.runners.calc_set.CalcSet.run--source--__codelineno-0-149"></a><span class="sd">    next begins. ``&gt;1`` runs that many systems concurrently, each on its own</span>
-</span><span id="gluebind.runners.calc_set.CalcSet.run--source--__span-0-150"><a id="gluebind.runners.calc_set.CalcSet.run--source--__codelineno-0-150" name="gluebind.runners.calc_set.CalcSet.run--source--__codelineno-0-150"></a><span class="sd">    thread — so one system's serial phases (the Boresch chain, prep/SMD waits)</span>
+</span><span id="gluebind.runners.calc_set.CalcSet.run--source--__span-0-150"><a id="gluebind.runners.calc_set.CalcSet.run--source--__codelineno-0-150" name="gluebind.runners.calc_set.CalcSet.run--source--__codelineno-0-150"></a><span class="sd">    thread - so one system's serial phases (the Boresch chain, prep/SMD waits)</span>
 </span><span id="gluebind.runners.calc_set.CalcSet.run--source--__span-0-151"><a id="gluebind.runners.calc_set.CalcSet.run--source--__codelineno-0-151" name="gluebind.runners.calc_set.CalcSet.run--source--__codelineno-0-151"></a><span class="sd">    overlap with another's active windows, and the cluster stays fuller. The</span>
 </span><span id="gluebind.runners.calc_set.CalcSet.run--source--__span-0-152"><a id="gluebind.runners.calc_set.CalcSet.run--source--__codelineno-0-152" name="gluebind.runners.calc_set.CalcSet.run--source--__codelineno-0-152"></a><span class="sd">    backend does the real work distribution across nodes; the threads just keep</span>
 </span><span id="gluebind.runners.calc_set.CalcSet.run--source--__span-0-153"><a id="gluebind.runners.calc_set.CalcSet.run--source--__codelineno-0-153" name="gluebind.runners.calc_set.CalcSet.run--source--__codelineno-0-153"></a><span class="sd">    the queue fed.</span>
@@ -3873,7 +3873,7 @@ carries the system name, its ΔG° and components, and (where present) its
 experimental value. <code>stats</code> partitions the systems with an experimental
 value by <code>rmsd_included</code>: a <code>"full"</code> block (Pearson r/R², MAE, Kendall τ)
 for full-ΔG° systems and a <code>"ranking_only"</code> block (Kendall τ only) for
-separation-PMF-only systems — never pooled, since the latter is a ranking
+separation-PMF-only systems - never pooled, since the latter is a ranking
 metric off the experimental scale. Each block needs &gt;= 2 systems; <code>stats</code>
 is <code>{}</code> if neither qualifies.</p>
 
@@ -3917,7 +3917,7 @@ is <code>{}</code> if neither qualifies.</p>
 </span><span id="gluebind.runners.calc_set.CalcSet.analyse--source--__span-0-247"><a id="gluebind.runners.calc_set.CalcSet.analyse--source--__codelineno-0-247" name="gluebind.runners.calc_set.CalcSet.analyse--source--__codelineno-0-247"></a><span class="sd">    experimental value. ``stats`` partitions the systems with an experimental</span>
 </span><span id="gluebind.runners.calc_set.CalcSet.analyse--source--__span-0-248"><a id="gluebind.runners.calc_set.CalcSet.analyse--source--__codelineno-0-248" name="gluebind.runners.calc_set.CalcSet.analyse--source--__codelineno-0-248"></a><span class="sd">    value by ``rmsd_included``: a ``"full"`` block (Pearson r/R², MAE, Kendall τ)</span>
 </span><span id="gluebind.runners.calc_set.CalcSet.analyse--source--__span-0-249"><a id="gluebind.runners.calc_set.CalcSet.analyse--source--__codelineno-0-249" name="gluebind.runners.calc_set.CalcSet.analyse--source--__codelineno-0-249"></a><span class="sd">    for full-ΔG° systems and a ``"ranking_only"`` block (Kendall τ only) for</span>
-</span><span id="gluebind.runners.calc_set.CalcSet.analyse--source--__span-0-250"><a id="gluebind.runners.calc_set.CalcSet.analyse--source--__codelineno-0-250" name="gluebind.runners.calc_set.CalcSet.analyse--source--__codelineno-0-250"></a><span class="sd">    separation-PMF-only systems — never pooled, since the latter is a ranking</span>
+</span><span id="gluebind.runners.calc_set.CalcSet.analyse--source--__span-0-250"><a id="gluebind.runners.calc_set.CalcSet.analyse--source--__codelineno-0-250" name="gluebind.runners.calc_set.CalcSet.analyse--source--__codelineno-0-250"></a><span class="sd">    separation-PMF-only systems - never pooled, since the latter is a ranking</span>
 </span><span id="gluebind.runners.calc_set.CalcSet.analyse--source--__span-0-251"><a id="gluebind.runners.calc_set.CalcSet.analyse--source--__codelineno-0-251" name="gluebind.runners.calc_set.CalcSet.analyse--source--__codelineno-0-251"></a><span class="sd">    metric off the experimental scale. Each block needs &gt;= 2 systems; ``stats``</span>
 </span><span id="gluebind.runners.calc_set.CalcSet.analyse--source--__span-0-252"><a id="gluebind.runners.calc_set.CalcSet.analyse--source--__codelineno-0-252" name="gluebind.runners.calc_set.CalcSet.analyse--source--__codelineno-0-252"></a><span class="sd">    is ``{}`` if neither qualifies.</span>
 </span><span id="gluebind.runners.calc_set.CalcSet.analyse--source--__span-0-253"><a id="gluebind.runners.calc_set.CalcSet.analyse--source--__codelineno-0-253" name="gluebind.runners.calc_set.CalcSet.analyse--source--__codelineno-0-253"></a><span class="sd">    """</span>
@@ -4137,7 +4137,7 @@ is <code>{}</code> if neither qualifies.</p>
 
         <p>Correlation of calculated vs experimental ΔG, partitioned by <code>rmsd_included</code>.</p>
 <p>Rows with <code>rmsd_included</code> true carry a full ΔG° (absolute scale, so MAE/R² are
-meaningful); rows with it false carry a separation-PMF-only estimate — a <em>ranking</em>
+meaningful); rows with it false carry a separation-PMF-only estimate - a <em>ranking</em>
 metric with the ΔG_c legs omitted, so it is not on the experimental scale and only
 a rank correlation (Kendall τ) is meaningful. The two are <strong>never pooled</strong>. Returns
 a <code>"full"</code> block and/or a <code>"ranking_only"</code> block (each needs &gt;= 2 systems with
@@ -4191,7 +4191,7 @@ an experimental value), or <code>{}</code> if neither qualifies.</p>
 </span><span id="gluebind.runners.calc_set.correlation_stats--source--__span-0-317"><a id="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-317" name="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-317"></a><span class="w">    </span><span class="sd">"""Correlation of calculated vs experimental ΔG, partitioned by ``rmsd_included``.</span>
 </span><span id="gluebind.runners.calc_set.correlation_stats--source--__span-0-318"><a id="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-318" name="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-318"></a>
 </span><span id="gluebind.runners.calc_set.correlation_stats--source--__span-0-319"><a id="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-319" name="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-319"></a><span class="sd">    Rows with ``rmsd_included`` true carry a full ΔG° (absolute scale, so MAE/R² are</span>
-</span><span id="gluebind.runners.calc_set.correlation_stats--source--__span-0-320"><a id="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-320" name="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-320"></a><span class="sd">    meaningful); rows with it false carry a separation-PMF-only estimate — a *ranking*</span>
+</span><span id="gluebind.runners.calc_set.correlation_stats--source--__span-0-320"><a id="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-320" name="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-320"></a><span class="sd">    meaningful); rows with it false carry a separation-PMF-only estimate - a *ranking*</span>
 </span><span id="gluebind.runners.calc_set.correlation_stats--source--__span-0-321"><a id="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-321" name="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-321"></a><span class="sd">    metric with the ΔG_c legs omitted, so it is not on the experimental scale and only</span>
 </span><span id="gluebind.runners.calc_set.correlation_stats--source--__span-0-322"><a id="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-322" name="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-322"></a><span class="sd">    a rank correlation (Kendall τ) is meaningful. The two are **never pooled**. Returns</span>
 </span><span id="gluebind.runners.calc_set.correlation_stats--source--__span-0-323"><a id="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-323" name="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-323"></a><span class="sd">    a ``"full"`` block and/or a ``"ranking_only"`` block (each needs &gt;= 2 systems with</span>
@@ -4224,7 +4224,7 @@ an experimental value), or <code>{}</code> if neither qualifies.</p>
 </span><span id="gluebind.runners.calc_set.correlation_stats--source--__span-0-350"><a id="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-350" name="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-350"></a>            <span class="s2">"n"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">ranking</span><span class="p">),</span>
 </span><span id="gluebind.runners.calc_set.correlation_stats--source--__span-0-351"><a id="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-351" name="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-351"></a>            <span class="s2">"kendall_tau"</span><span class="p">:</span> <span class="n">kendall_tau</span><span class="p">(</span><span class="n">calc</span><span class="p">,</span> <span class="n">exp</span><span class="p">),</span>
 </span><span id="gluebind.runners.calc_set.correlation_stats--source--__span-0-352"><a id="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-352" name="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-352"></a>            <span class="s2">"note"</span><span class="p">:</span> <span class="p">(</span>
-</span><span id="gluebind.runners.calc_set.correlation_stats--source--__span-0-353"><a id="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-353" name="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-353"></a>                <span class="s2">"separation-PMF-only ranking metric (ΔG_c legs omitted) — not on the "</span>
+</span><span id="gluebind.runners.calc_set.correlation_stats--source--__span-0-353"><a id="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-353" name="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-353"></a>                <span class="s2">"separation-PMF-only ranking metric (ΔG_c legs omitted) - not on the "</span>
 </span><span id="gluebind.runners.calc_set.correlation_stats--source--__span-0-354"><a id="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-354" name="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-354"></a>                <span class="s2">"experimental scale, so rank correlation only, no MAE/R²"</span>
 </span><span id="gluebind.runners.calc_set.correlation_stats--source--__span-0-355"><a id="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-355" name="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-355"></a>            <span class="p">),</span>
 </span><span id="gluebind.runners.calc_set.correlation_stats--source--__span-0-356"><a id="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-356" name="gluebind.runners.calc_set.correlation_stats--source--__codelineno-0-356"></a>        <span class="p">}</span>

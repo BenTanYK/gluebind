@@ -3248,7 +3248,7 @@
 
         <p>OpenMM production-run driver for the final equilibration stage.</p>
 <p>The long production run that seeds the US windows (and feeds RMSF/anchor
-selection) is always run here in OpenMM — not BioSimSpace — so systems with and
+selection) is always run here in OpenMM - not BioSimSpace - so systems with and
 without constant restraints use the same dynamics and live progress output.
 Constant restraints (e.g. the DDB1-scaffold surrogate for DCAF16) are applied
 when configured, on atom indices resolved exactly as the US windows resolve
@@ -3506,7 +3506,7 @@ are imported lazily inside the run function.</p>
     <div class="doc doc-contents ">
 
         <p>When set, also write the stripped counterpart of the output topology
-(<code>output_solute.prm7</code>), holding these leading atoms — the topology that
+(<code>output_solute.prm7</code>), holding these leading atoms - the topology that
 reads any stripped trajectory of this system.</p>
 
     </div>
@@ -3772,7 +3772,7 @@ window trajectories even when this trajectory is kept whole.</p>
 </span><span id="gluebind.simulation.production.run_production--source--__span-0-106"><a id="gluebind.simulation.production.run_production--source--__codelineno-0-106" name="gluebind.simulation.production.run_production--source--__codelineno-0-106"></a>    <span class="n">simulation</span><span class="o">.</span><span class="n">context</span><span class="o">.</span><span class="n">setPositions</span><span class="p">(</span><span class="n">positions</span><span class="p">)</span>
 </span><span id="gluebind.simulation.production.run_production--source--__span-0-107"><a id="gluebind.simulation.production.run_production--source--__codelineno-0-107" name="gluebind.simulation.production.run_production--source--__codelineno-0-107"></a>
 </span><span id="gluebind.simulation.production.run_production--source--__span-0-108"><a id="gluebind.simulation.production.run_production--source--__codelineno-0-108" name="gluebind.simulation.production.run_production--source--__codelineno-0-108"></a>    <span class="c1"># Constant restraints hold each region to the NPT-equilibrated structure (the</span>
-</span><span id="gluebind.simulation.production.run_production--source--__span-0-109"><a id="gluebind.simulation.production.run_production--source--__codelineno-0-109" name="gluebind.simulation.production.run_production--source--__codelineno-0-109"></a>    <span class="c1"># reference is the input coordinates — no re-heating in production).</span>
+</span><span id="gluebind.simulation.production.run_production--source--__span-0-109"><a id="gluebind.simulation.production.run_production--source--__codelineno-0-109" name="gluebind.simulation.production.run_production--source--__codelineno-0-109"></a>    <span class="c1"># reference is the input coordinates - no re-heating in production).</span>
 </span><span id="gluebind.simulation.production.run_production--source--__span-0-110"><a id="gluebind.simulation.production.run_production--source--__codelineno-0-110" name="gluebind.simulation.production.run_production--source--__codelineno-0-110"></a>    <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">spec</span><span class="o">.</span><span class="n">restraints</span><span class="p">:</span>
 </span><span id="gluebind.simulation.production.run_production--source--__span-0-111"><a id="gluebind.simulation.production.run_production--source--__codelineno-0-111" name="gluebind.simulation.production.run_production--source--__codelineno-0-111"></a>        <span class="n">rmsd</span><span class="o">.</span><span class="n">add_rmsd_restraint</span><span class="p">(</span>
 </span><span id="gluebind.simulation.production.run_production--source--__span-0-112"><a id="gluebind.simulation.production.run_production--source--__codelineno-0-112" name="gluebind.simulation.production.run_production--source--__codelineno-0-112"></a>            <span class="n">system</span><span class="p">,</span>
@@ -3786,7 +3786,7 @@ window trajectories even when this trajectory is kept whole.</p>
 </span><span id="gluebind.simulation.production.run_production--source--__span-0-120"><a id="gluebind.simulation.production.run_production--source--__codelineno-0-120" name="gluebind.simulation.production.run_production--source--__codelineno-0-120"></a>
 </span><span id="gluebind.simulation.production.run_production--source--__span-0-121"><a id="gluebind.simulation.production.run_production--source--__codelineno-0-121" name="gluebind.simulation.production.run_production--source--__codelineno-0-121"></a>    <span class="c1"># Production is NVT at the sampling temperature. build_simulation created the</span>
 </span><span id="gluebind.simulation.production.run_production--source--__span-0-122"><a id="gluebind.simulation.production.run_production--source--__codelineno-0-122" name="gluebind.simulation.production.run_production--source--__codelineno-0-122"></a>    <span class="c1"># integrator cold (INITIAL_TEMPERATURE_K, for the heated window path), so set the</span>
-</span><span id="gluebind.simulation.production.run_production--source--__span-0-123"><a id="gluebind.simulation.production.run_production--source--__codelineno-0-123" name="gluebind.simulation.production.run_production--source--__codelineno-0-123"></a>    <span class="c1"># Langevin thermostat bath — not just the initial velocities — to the target here;</span>
+</span><span id="gluebind.simulation.production.run_production--source--__span-0-123"><a id="gluebind.simulation.production.run_production--source--__codelineno-0-123" name="gluebind.simulation.production.run_production--source--__codelineno-0-123"></a>    <span class="c1"># Langevin thermostat bath - not just the initial velocities - to the target here;</span>
 </span><span id="gluebind.simulation.production.run_production--source--__span-0-124"><a id="gluebind.simulation.production.run_production--source--__codelineno-0-124" name="gluebind.simulation.production.run_production--source--__codelineno-0-124"></a>    <span class="c1"># otherwise the thermostat would drive the whole run down to that cold temperature.</span>
 </span><span id="gluebind.simulation.production.run_production--source--__span-0-125"><a id="gluebind.simulation.production.run_production--source--__codelineno-0-125" name="gluebind.simulation.production.run_production--source--__codelineno-0-125"></a>    <span class="n">integrator</span><span class="o">.</span><span class="n">setTemperature</span><span class="p">(</span>
 </span><span id="gluebind.simulation.production.run_production--source--__span-0-126"><a id="gluebind.simulation.production.run_production--source--__codelineno-0-126" name="gluebind.simulation.production.run_production--source--__codelineno-0-126"></a>        <span class="n">spec</span><span class="o">.</span><span class="n">temperature_K</span> <span class="o">*</span> <span class="n">unit</span><span class="o">.</span><span class="n">kelvin</span>  <span class="c1"># ty: ignore[unsupported-operator]</span>

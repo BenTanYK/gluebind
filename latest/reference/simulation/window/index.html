@@ -3318,13 +3318,13 @@ topology/coordinates it references) from a working directory, builds the OpenMM
 system with the window's restraints, samples for the configured time, and writes
 the CV timeseries and a validatable <code>result.json</code> back into that directory. It
 raises on failure (so a subprocess exits non-zero).</p>
-<p>It is deliberately submission-agnostic — no S3, no environment variables, no
-scheduler knowledge — so the same function backs every execution path:</p>
+<p>It is deliberately submission-agnostic - no S3, no environment variables, no
+scheduler knowledge - so the same function backs every execution path:</p>
 <ul>
 <li>the <strong>local</strong> and <strong>SLURM</strong> backends run it via :func:<code>window_launch_command</code>
   (a <code>python -c</code> invocation) inside the window's working directory;</li>
 <li>a downstream <strong>AWS Batch runner</strong> stages <code>window.json</code> + structures into a
-  directory, calls <code>run_window(dir)</code>, then uploads the outputs — exactly the
+  directory, calls <code>run_window(dir)</code>, then uploads the outputs - exactly the
   shape of openfe-runner, minus the CLI subprocess.</li>
 </ul>
 
@@ -3410,9 +3410,9 @@ scheduler knowledge — so the same function backs every execution path:</p>
         <p>Everything one umbrella-sampling window needs to run, self-contained.</p>
 <p>Serialisable and shareable across the replicates of a window (only
 <code>replicate</code> differs), analogous to openfe's <code>transformation.json</code>. The
-<code>restraints</code> mapping carries the resolved restraint context — the Boresch
+<code>restraints</code> mapping carries the resolved restraint context - the Boresch
 equilibrium values, the RMSD CV region atom selections, and any always-on
-restraints — so the worker needs nothing but this file and the referenced
+restraints - so the worker needs nothing but this file and the referenced
 structures.</p>
 
 
@@ -3508,7 +3508,7 @@ structures.</p>
               (<code><span title="int">int</span> | None</code>)
           –
           <div class="doc-md-description">
-            <p>When set, the DCD holds only these leading atoms — the solute of whichever</p>
+            <p>When set, the DCD holds only these leading atoms - the solute of whichever</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -3683,7 +3683,7 @@ builder from <code>sampling.trajectory_replicates</code>.</p>
 
     <div class="doc doc-contents ">
 
-        <p>When set, the DCD holds only these leading atoms — the solute of whichever
+        <p>When set, the DCD holds only these leading atoms - the solute of whichever
 topology this window runs in, read with that topology's <code>*_solute.prm7</code>.</p>
 
     </div>
@@ -3713,12 +3713,12 @@ topology this window runs in, read with that topology's <code>*_solute.prm7</cod
 topology by the runner). Recognised keys:</p>
 <ul>
 <li><code>rmsd</code>: list of <code>{name, atoms, reference_atoms, force_constant,
-  centre|None, sampled}</code> — every RMSD restraint on the system; the one with
+  centre|None, sampled}</code> - every RMSD restraint on the system; the one with
   <code>sampled=True</code> is the window's biased CV (for <code>cv_type == "rmsd"</code>).
   <code>reference_atoms</code> are the <code>atoms</code>' indices in <code>reference_coordinates</code>.</li>
 <li><code>boresch</code>: <code>{rec_group, lig_group, anchors:{b,c,B,C}, force_constant,
-  fixed:{dof: eq_value}}</code> — groups/anchors and the DoFs held fixed.</li>
-<li><code>separation</code>: <code>{rec_group, lig_group}</code> — the interface groups whose
+  fixed:{dof: eq_value}}</code> - groups/anchors and the DoFs held fixed.</li>
+<li><code>separation</code>: <code>{rec_group, lig_group}</code> - the interface groups whose
   distance is biased (for <code>cv_type == "separation"</code>).</li>
 </ul>
 
@@ -3792,7 +3792,7 @@ topology by the runner). Recognised keys:</p>
 
         <p>The command a backend runs (inside the window's work dir) to execute it.</p>
 <p>Reads <code>window.json</code> from the current directory and runs the window there,
-so a backend only has to set the job's working directory — no arguments to
+so a backend only has to set the job's working directory - no arguments to
 thread through. This is the <code>python -c</code> seam that keeps v1 free of any CLI.</p>
 
 
@@ -3810,7 +3810,7 @@ thread through. This is the <code>python -c</code> seam that keeps v1 free of an
 </span><span id="gluebind.simulation.window.window_launch_command--source--__span-0-118"><a id="gluebind.simulation.window.window_launch_command--source--__codelineno-0-118" name="gluebind.simulation.window.window_launch_command--source--__codelineno-0-118"></a><span class="w">    </span><span class="sd">"""The command a backend runs (inside the window's work dir) to execute it.</span>
 </span><span id="gluebind.simulation.window.window_launch_command--source--__span-0-119"><a id="gluebind.simulation.window.window_launch_command--source--__codelineno-0-119" name="gluebind.simulation.window.window_launch_command--source--__codelineno-0-119"></a>
 </span><span id="gluebind.simulation.window.window_launch_command--source--__span-0-120"><a id="gluebind.simulation.window.window_launch_command--source--__codelineno-0-120" name="gluebind.simulation.window.window_launch_command--source--__codelineno-0-120"></a><span class="sd">    Reads ``window.json`` from the current directory and runs the window there,</span>
-</span><span id="gluebind.simulation.window.window_launch_command--source--__span-0-121"><a id="gluebind.simulation.window.window_launch_command--source--__codelineno-0-121" name="gluebind.simulation.window.window_launch_command--source--__codelineno-0-121"></a><span class="sd">    so a backend only has to set the job's working directory — no arguments to</span>
+</span><span id="gluebind.simulation.window.window_launch_command--source--__span-0-121"><a id="gluebind.simulation.window.window_launch_command--source--__codelineno-0-121" name="gluebind.simulation.window.window_launch_command--source--__codelineno-0-121"></a><span class="sd">    so a backend only has to set the job's working directory - no arguments to</span>
 </span><span id="gluebind.simulation.window.window_launch_command--source--__span-0-122"><a id="gluebind.simulation.window.window_launch_command--source--__codelineno-0-122" name="gluebind.simulation.window.window_launch_command--source--__codelineno-0-122"></a><span class="sd">    thread through. This is the ``python -c`` seam that keeps v1 free of any CLI.</span>
 </span><span id="gluebind.simulation.window.window_launch_command--source--__span-0-123"><a id="gluebind.simulation.window.window_launch_command--source--__codelineno-0-123" name="gluebind.simulation.window.window_launch_command--source--__codelineno-0-123"></a><span class="sd">    """</span>
 </span><span id="gluebind.simulation.window.window_launch_command--source--__span-0-124"><a id="gluebind.simulation.window.window_launch_command--source--__codelineno-0-124" name="gluebind.simulation.window.window_launch_command--source--__codelineno-0-124"></a>    <span class="n">code</span> <span class="o">=</span> <span class="s2">"from gluebind.simulation.window import run_window; run_window('.')"</span>

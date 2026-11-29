@@ -3083,7 +3083,7 @@
         <p>RMSD restraints (harmonic on an <code>RMSDForce</code> collective variable).</p>
 <p>A single builder covers all the template's cases: a <em>fixed</em> restraint about zero
 (<code>0.5 k rmsd²</code>, for holding a partner rigid) and a <em>moving/umbrella</em> restraint
-about a centre (<code>0.5 k (rmsd − centre)²</code>, the sampled RMSD CV). Force constants
+about a centre (<code>0.5 k (rmsd - centre)²</code>, the sampled RMSD CV). Force constants
 are in kcal·mol⁻¹·Å⁻²; the centre is in Å; the returned force's
 <code>getCollectiveVariableValues</code> reports the RMSD in nm.</p>
 

@@ -3521,7 +3521,7 @@ NPT through BioSimSpace (:func:<code>run_equilibration_stages</code>,
 direct OpenMM worker (:mod:<code>gluebind.simulation.production</code>). The isolated bulk
 species are likewise
 equilibrated through the backend. It then writes a
-:class:<code>PreparedSystem</code> manifest — the hand-off to Phase 4
+:class:<code>PreparedSystem</code> manifest - the hand-off to Phase 4
 (selection) and the runner's <code>spec_builder</code>. A single equilibration run is
 used; the paper found triplicate equilibration trajectories to be essentially
 identical.</p>
@@ -3553,7 +3553,7 @@ a separate, config-driven value used later.</p>
           <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;PreparedSystem&lt;/span&gt; (&lt;code&gt;gluebind.system.prep.PreparedSystem&lt;/code&gt;)" href="#gluebind.system.prep.PreparedSystem">PreparedSystem</a></code></b>
           –
           <div class="doc-md-description">
-            <p>Manifest of the prepared structures — the Phase 3 → Phase 4 hand-off.</p>
+            <p>Manifest of the prepared structures - the Phase 3 → Phase 4 hand-off.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -3609,7 +3609,7 @@ a separate, config-driven value used later.</p>
             <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;equilibration_stage_plan&lt;/span&gt; (&lt;code&gt;gluebind.system.prep.equilibration_stage_plan&lt;/code&gt;)" href="#gluebind.system.prep.equilibration_stage_plan">equilibration_stage_plan</a></code></b>
             –
             <div class="doc-md-description">
-              <p>The ordered equilibration stages as plain dicts — no BioSimSpace.</p>
+              <p>The ordered equilibration stages as plain dicts - no BioSimSpace.</p>
             </div>
           </li>
           <li class="doc-section-item field-body">
@@ -3842,7 +3842,7 @@ by replicate 3 being added later.</p>
     <div class="doc doc-contents ">
 
         <p>The topology matching <code>complex_trajectory</code> when it is not
-<code>complex_prm7</code> — i.e. the stripped one, under <code>strip_solvent: all</code>. Read
+<code>complex_prm7</code> - i.e. the stripped one, under <code>strip_solvent: all</code>. Read
 it through :attr:<code>trajectory_topology</code> so no caller has to know which.</p>
 
     </div>
@@ -3869,7 +3869,7 @@ it through :attr:<code>trajectory_topology</code> so no caller has to know which
 
         <p>The topology that reads <code>complex_trajectory</code>.</p>
 <p>The stripped topology when the trajectory was stripped, the full one
-otherwise — so every reader opens a matching pair without consulting
+otherwise - so every reader opens a matching pair without consulting
 <code>strip_solvent</code> itself.</p>
 
     </div>
@@ -3904,7 +3904,7 @@ otherwise — so every reader opens a matching pair without consulting
 
 
 
-        <p>Manifest of the prepared structures — the Phase 3 → Phase 4 hand-off.</p>
+        <p>Manifest of the prepared structures - the Phase 3 → Phase 4 hand-off.</p>
 <p>Holds one :class:<code>PreparedReplicate</code> per independently equilibrated
 replicate, keyed by 1-based replicate number. Outside
 <code>ensemble_from="equilibration"</code> there is exactly one entry, shared by every
@@ -4089,7 +4089,7 @@ out, so callers never branch on the mode.</p>
 
         <p>Atoms of the assembled system before solvation.</p>
 <p>Solvation only appends, so these are the leading <code>solute_atoms</code> of the
-solvated topology — everything except the water and ions solvation added,
+solvated topology - everything except the water and ions solvation added,
 with any crystal waters kept.</p>
 
     </div>
@@ -4316,7 +4316,7 @@ subtraction and <code>max</code>).</p>
 
         <p>Combine glue (MOL) + receptor + target (+ optional crystal waters) and solvate.</p>
 <p>Assembly order is glue first, then receptor, then target, then any
-user-supplied crystal <code>waters</code> — so the glue is molecule 0, each protein
+user-supplied crystal <code>waters</code> - so the glue is molecule 0, each protein
 occupies a contiguous atom block at the <em>front</em> (which the input-&gt;complex atom
 map relies on, see :mod:<code>gluebind.system.atom_map</code>), and the crystal waters go
 last as solvent, never perturbing those blocks. <code>waters</code> may be <code>None</code>.</p>
@@ -4368,7 +4368,7 @@ of the assembled system <em>before</em> solvation, i.e. xtal waters are retained
 </span><span id="gluebind.system.prep.assemble_and_solvate--source--__span-0-244"><a id="gluebind.system.prep.assemble_and_solvate--source--__codelineno-0-244" name="gluebind.system.prep.assemble_and_solvate--source--__codelineno-0-244"></a><span class="w">    </span><span class="sd">"""Combine glue (MOL) + receptor + target (+ optional crystal waters) and solvate.</span>
 </span><span id="gluebind.system.prep.assemble_and_solvate--source--__span-0-245"><a id="gluebind.system.prep.assemble_and_solvate--source--__codelineno-0-245" name="gluebind.system.prep.assemble_and_solvate--source--__codelineno-0-245"></a>
 </span><span id="gluebind.system.prep.assemble_and_solvate--source--__span-0-246"><a id="gluebind.system.prep.assemble_and_solvate--source--__codelineno-0-246" name="gluebind.system.prep.assemble_and_solvate--source--__codelineno-0-246"></a><span class="sd">    Assembly order is glue first, then receptor, then target, then any</span>
-</span><span id="gluebind.system.prep.assemble_and_solvate--source--__span-0-247"><a id="gluebind.system.prep.assemble_and_solvate--source--__codelineno-0-247" name="gluebind.system.prep.assemble_and_solvate--source--__codelineno-0-247"></a><span class="sd">    user-supplied crystal ``waters`` — so the glue is molecule 0, each protein</span>
+</span><span id="gluebind.system.prep.assemble_and_solvate--source--__span-0-247"><a id="gluebind.system.prep.assemble_and_solvate--source--__codelineno-0-247" name="gluebind.system.prep.assemble_and_solvate--source--__codelineno-0-247"></a><span class="sd">    user-supplied crystal ``waters`` - so the glue is molecule 0, each protein</span>
 </span><span id="gluebind.system.prep.assemble_and_solvate--source--__span-0-248"><a id="gluebind.system.prep.assemble_and_solvate--source--__codelineno-0-248" name="gluebind.system.prep.assemble_and_solvate--source--__codelineno-0-248"></a><span class="sd">    occupies a contiguous atom block at the *front* (which the input-&gt;complex atom</span>
 </span><span id="gluebind.system.prep.assemble_and_solvate--source--__span-0-249"><a id="gluebind.system.prep.assemble_and_solvate--source--__codelineno-0-249" name="gluebind.system.prep.assemble_and_solvate--source--__codelineno-0-249"></a><span class="sd">    map relies on, see :mod:`gluebind.system.atom_map`), and the crystal waters go</span>
 </span><span id="gluebind.system.prep.assemble_and_solvate--source--__span-0-250"><a id="gluebind.system.prep.assemble_and_solvate--source--__codelineno-0-250" name="gluebind.system.prep.assemble_and_solvate--source--__codelineno-0-250"></a><span class="sd">    last as solvent, never perturbing those blocks. ``waters`` may be ``None``.</span>
@@ -4424,17 +4424,17 @@ of the assembled system <em>before</em> solvation, i.e. xtal waters are retained
 
     <div class="doc doc-contents ">
 
-        <p>The ordered equilibration stages as plain dicts — no BioSimSpace.</p>
+        <p>The ordered equilibration stages as plain dicts - no BioSimSpace.</p>
 <p>Four stages, each dispatched as its own backend job by
 :func:<code>run_equilibration_stages</code>:</p>
 <ol>
 <li><strong>minimisation</strong></li>
-<li><strong>nvt_heat</strong> — NVT ramp 0 K -&gt; production T, backbone-restrained</li>
-<li><strong>npt</strong> — NPT equilibration at production T, backbone-restrained (relaxes
+<li><strong>nvt_heat</strong> - NVT ramp 0 K -&gt; production T, backbone-restrained</li>
+<li><strong>npt</strong> - NPT equilibration at production T, backbone-restrained (relaxes
    the box volume)</li>
-<li><strong>equilibration</strong> — long NVT production run at production T (the trajectory
+<li><strong>equilibration</strong> - long NVT production run at production T (the trajectory
    used for RMSF/anchor selection and Boresch distributions, and the source of
-   the bound-state structure). Stages 1–3 run through BioSimSpace; this stage
+   the bound-state structure). Stages 1-3 run through BioSimSpace; this stage
    always runs through the direct OpenMM production worker
    (:mod:<code>gluebind.simulation.production</code>), with any always-on restraints
    applied, so this dict only supplies its runtime/temperature.</li>
@@ -4498,18 +4498,18 @@ of the assembled system <em>before</em> solvation, i.e. xtal waters are retained
 <span class="normal"><a href="#gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-335">335</a></span>
 <span class="normal"><a href="#gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-336">336</a></span>
 <span class="normal"><a href="#gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-337">337</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.system.prep.equilibration_stage_plan--source--__span-0-284"><a id="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-284" name="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-284"></a><span class="k">def</span><span class="w"> </span><span class="nf">equilibration_stage_plan</span><span class="p">(</span><span class="n">prep_config</span><span class="p">:</span> <span class="n">PrepConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
-</span><span id="gluebind.system.prep.equilibration_stage_plan--source--__span-0-285"><a id="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-285" name="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-285"></a><span class="w">    </span><span class="sd">"""The ordered equilibration stages as plain dicts — no BioSimSpace.</span>
+</span><span id="gluebind.system.prep.equilibration_stage_plan--source--__span-0-285"><a id="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-285" name="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-285"></a><span class="w">    </span><span class="sd">"""The ordered equilibration stages as plain dicts - no BioSimSpace.</span>
 </span><span id="gluebind.system.prep.equilibration_stage_plan--source--__span-0-286"><a id="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-286" name="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-286"></a>
 </span><span id="gluebind.system.prep.equilibration_stage_plan--source--__span-0-287"><a id="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-287" name="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-287"></a><span class="sd">    Four stages, each dispatched as its own backend job by</span>
 </span><span id="gluebind.system.prep.equilibration_stage_plan--source--__span-0-288"><a id="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-288" name="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-288"></a><span class="sd">    :func:`run_equilibration_stages`:</span>
 </span><span id="gluebind.system.prep.equilibration_stage_plan--source--__span-0-289"><a id="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-289" name="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-289"></a>
 </span><span id="gluebind.system.prep.equilibration_stage_plan--source--__span-0-290"><a id="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-290" name="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-290"></a><span class="sd">    1. **minimisation**</span>
-</span><span id="gluebind.system.prep.equilibration_stage_plan--source--__span-0-291"><a id="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-291" name="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-291"></a><span class="sd">    2. **nvt_heat** — NVT ramp 0 K -&gt; production T, backbone-restrained</span>
-</span><span id="gluebind.system.prep.equilibration_stage_plan--source--__span-0-292"><a id="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-292" name="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-292"></a><span class="sd">    3. **npt** — NPT equilibration at production T, backbone-restrained (relaxes</span>
+</span><span id="gluebind.system.prep.equilibration_stage_plan--source--__span-0-291"><a id="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-291" name="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-291"></a><span class="sd">    2. **nvt_heat** - NVT ramp 0 K -&gt; production T, backbone-restrained</span>
+</span><span id="gluebind.system.prep.equilibration_stage_plan--source--__span-0-292"><a id="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-292" name="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-292"></a><span class="sd">    3. **npt** - NPT equilibration at production T, backbone-restrained (relaxes</span>
 </span><span id="gluebind.system.prep.equilibration_stage_plan--source--__span-0-293"><a id="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-293" name="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-293"></a><span class="sd">       the box volume)</span>
-</span><span id="gluebind.system.prep.equilibration_stage_plan--source--__span-0-294"><a id="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-294" name="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-294"></a><span class="sd">    4. **equilibration** — long NVT production run at production T (the trajectory</span>
+</span><span id="gluebind.system.prep.equilibration_stage_plan--source--__span-0-294"><a id="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-294" name="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-294"></a><span class="sd">    4. **equilibration** - long NVT production run at production T (the trajectory</span>
 </span><span id="gluebind.system.prep.equilibration_stage_plan--source--__span-0-295"><a id="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-295" name="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-295"></a><span class="sd">       used for RMSF/anchor selection and Boresch distributions, and the source of</span>
-</span><span id="gluebind.system.prep.equilibration_stage_plan--source--__span-0-296"><a id="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-296" name="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-296"></a><span class="sd">       the bound-state structure). Stages 1–3 run through BioSimSpace; this stage</span>
+</span><span id="gluebind.system.prep.equilibration_stage_plan--source--__span-0-296"><a id="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-296" name="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-296"></a><span class="sd">       the bound-state structure). Stages 1-3 run through BioSimSpace; this stage</span>
 </span><span id="gluebind.system.prep.equilibration_stage_plan--source--__span-0-297"><a id="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-297" name="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-297"></a><span class="sd">       always runs through the direct OpenMM production worker</span>
 </span><span id="gluebind.system.prep.equilibration_stage_plan--source--__span-0-298"><a id="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-298" name="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-298"></a><span class="sd">       (:mod:`gluebind.simulation.production`), with any always-on restraints</span>
 </span><span id="gluebind.system.prep.equilibration_stage_plan--source--__span-0-299"><a id="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-299" name="gluebind.system.prep.equilibration_stage_plan--source--__codelineno-0-299"></a><span class="sd">       applied, so this dict only supplies its runtime/temperature.</span>
@@ -4591,7 +4591,7 @@ of the assembled system <em>before</em> solvation, i.e. xtal waters are retained
 writes <code>output.prm7</code> / <code>.rst7</code> (and <code>.dcd</code> for MD stages), which chain
 into the next stage's input. Returns <code>(final_prm7, final_rst7, trajectory)</code>
 where <code>trajectory</code> is the last MD stage's <code>.dcd</code> (or <code>None</code> if not
-produced). Blocks on each stage before submitting the next — the stages are a
+produced). Blocks on each stage before submitting the next - the stages are a
 strict sequential dependency chain.</p>
 
 
@@ -4717,7 +4717,7 @@ strict sequential dependency chain.</p>
 </span><span id="gluebind.system.prep.run_equilibration_stages--source--__span-0-358"><a id="gluebind.system.prep.run_equilibration_stages--source--__codelineno-0-358" name="gluebind.system.prep.run_equilibration_stages--source--__codelineno-0-358"></a><span class="sd">    writes ``output.prm7`` / ``.rst7`` (and ``.dcd`` for MD stages), which chain</span>
 </span><span id="gluebind.system.prep.run_equilibration_stages--source--__span-0-359"><a id="gluebind.system.prep.run_equilibration_stages--source--__codelineno-0-359" name="gluebind.system.prep.run_equilibration_stages--source--__codelineno-0-359"></a><span class="sd">    into the next stage's input. Returns ``(final_prm7, final_rst7, trajectory)``</span>
 </span><span id="gluebind.system.prep.run_equilibration_stages--source--__span-0-360"><a id="gluebind.system.prep.run_equilibration_stages--source--__codelineno-0-360" name="gluebind.system.prep.run_equilibration_stages--source--__codelineno-0-360"></a><span class="sd">    where ``trajectory`` is the last MD stage's ``.dcd`` (or ``None`` if not</span>
-</span><span id="gluebind.system.prep.run_equilibration_stages--source--__span-0-361"><a id="gluebind.system.prep.run_equilibration_stages--source--__codelineno-0-361" name="gluebind.system.prep.run_equilibration_stages--source--__codelineno-0-361"></a><span class="sd">    produced). Blocks on each stage before submitting the next — the stages are a</span>
+</span><span id="gluebind.system.prep.run_equilibration_stages--source--__span-0-361"><a id="gluebind.system.prep.run_equilibration_stages--source--__codelineno-0-361" name="gluebind.system.prep.run_equilibration_stages--source--__codelineno-0-361"></a><span class="sd">    produced). Blocks on each stage before submitting the next - the stages are a</span>
 </span><span id="gluebind.system.prep.run_equilibration_stages--source--__span-0-362"><a id="gluebind.system.prep.run_equilibration_stages--source--__codelineno-0-362" name="gluebind.system.prep.run_equilibration_stages--source--__codelineno-0-362"></a><span class="sd">    strict sequential dependency chain.</span>
 </span><span id="gluebind.system.prep.run_equilibration_stages--source--__span-0-363"><a id="gluebind.system.prep.run_equilibration_stages--source--__codelineno-0-363" name="gluebind.system.prep.run_equilibration_stages--source--__codelineno-0-363"></a><span class="sd">    """</span>
 </span><span id="gluebind.system.prep.run_equilibration_stages--source--__span-0-364"><a id="gluebind.system.prep.run_equilibration_stages--source--__codelineno-0-364" name="gluebind.system.prep.run_equilibration_stages--source--__codelineno-0-364"></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">gluebind.backend.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">JobSpec</span><span class="p">,</span> <span class="n">JobState</span>

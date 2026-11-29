@@ -3291,8 +3291,8 @@
     <div class="doc doc-contents first">
 
         <p>The single equilibration-stage compute entry point.</p>
-<p>Preparation is broken into one job per stage — minimisation, NVT heating, NPT
-equilibration and the long NVT production equilibration — so each stage gets its
+<p>Preparation is broken into one job per stage - minimisation, NVT heating, NPT
+equilibration and the long NVT production equilibration - so each stage gets its
 own SLURM job (and hence its own log) and writes an intermediate <code>.prm7</code> /
 <code>.rst7</code> snapshot the user can inspect or restart from.</p>
 <p>:func:<code>run_prep_stage</code> is the unit of work, mirroring
@@ -3300,7 +3300,7 @@ own SLURM job (and hence its own log) and writes an intermediate <code>.prm7</co
 (plus the input structures it references) from a working directory, runs that one
 protocol with OpenMM via BioSimSpace, and writes the stage's final-frame
 structures (and, for MD stages, the trajectory) back into that directory. It is
-deliberately submission-agnostic — no scheduler, SLURM or S3 knowledge — so the
+deliberately submission-agnostic - no scheduler, SLURM or S3 knowledge - so the
 same function backs the local and SLURM backends (via
 :func:<code>prep_stage_launch_command</code>) and a future AWS Batch runner. BioSimSpace is
 imported lazily so importing this module stays cheap.</p>
@@ -3428,7 +3428,7 @@ imported lazily so importing this module stays cheap.</p>
         <p>Everything one equilibration stage needs to run, self-contained.</p>
 <p>Serialisable to <code>prep_stage.json</code>; the worker needs nothing but this file
 and the input structures it points at. The protocol parameters are carried in
-the spec so the BioSimSpace protocol is rebuilt on the compute node — the
+the spec so the BioSimSpace protocol is rebuilt on the compute node - the
 driver never needs BioSimSpace to plan the stages.</p>
 
 
@@ -3688,7 +3688,7 @@ topology (<code>output_solute.prm7</code>), holding these leading atoms.</p>
 
         <p>The command a backend runs (inside the stage work dir) to execute it.</p>
 <p>Reads <code>prep_stage.json</code> from the current directory and runs the stage there,
-so a backend only has to set the job's working directory — the same <code>python
+so a backend only has to set the job's working directory - the same <code>python
 -c</code> seam used for windows, keeping v1 free of any CLI.</p>
 
 
@@ -3708,7 +3708,7 @@ so a backend only has to set the job's working directory — the same <code>pyth
 </span><span id="gluebind.simulation.prep_stage.prep_stage_launch_command--source--__span-0-84"><a id="gluebind.simulation.prep_stage.prep_stage_launch_command--source--__codelineno-0-84" name="gluebind.simulation.prep_stage.prep_stage_launch_command--source--__codelineno-0-84"></a><span class="w">    </span><span class="sd">"""The command a backend runs (inside the stage work dir) to execute it.</span>
 </span><span id="gluebind.simulation.prep_stage.prep_stage_launch_command--source--__span-0-85"><a id="gluebind.simulation.prep_stage.prep_stage_launch_command--source--__codelineno-0-85" name="gluebind.simulation.prep_stage.prep_stage_launch_command--source--__codelineno-0-85"></a>
 </span><span id="gluebind.simulation.prep_stage.prep_stage_launch_command--source--__span-0-86"><a id="gluebind.simulation.prep_stage.prep_stage_launch_command--source--__codelineno-0-86" name="gluebind.simulation.prep_stage.prep_stage_launch_command--source--__codelineno-0-86"></a><span class="sd">    Reads ``prep_stage.json`` from the current directory and runs the stage there,</span>
-</span><span id="gluebind.simulation.prep_stage.prep_stage_launch_command--source--__span-0-87"><a id="gluebind.simulation.prep_stage.prep_stage_launch_command--source--__codelineno-0-87" name="gluebind.simulation.prep_stage.prep_stage_launch_command--source--__codelineno-0-87"></a><span class="sd">    so a backend only has to set the job's working directory — the same ``python</span>
+</span><span id="gluebind.simulation.prep_stage.prep_stage_launch_command--source--__span-0-87"><a id="gluebind.simulation.prep_stage.prep_stage_launch_command--source--__codelineno-0-87" name="gluebind.simulation.prep_stage.prep_stage_launch_command--source--__codelineno-0-87"></a><span class="sd">    so a backend only has to set the job's working directory - the same ``python</span>
 </span><span id="gluebind.simulation.prep_stage.prep_stage_launch_command--source--__span-0-88"><a id="gluebind.simulation.prep_stage.prep_stage_launch_command--source--__codelineno-0-88" name="gluebind.simulation.prep_stage.prep_stage_launch_command--source--__codelineno-0-88"></a><span class="sd">    -c`` seam used for windows, keeping v1 free of any CLI.</span>
 </span><span id="gluebind.simulation.prep_stage.prep_stage_launch_command--source--__span-0-89"><a id="gluebind.simulation.prep_stage.prep_stage_launch_command--source--__codelineno-0-89" name="gluebind.simulation.prep_stage.prep_stage_launch_command--source--__codelineno-0-89"></a><span class="sd">    """</span>
 </span><span id="gluebind.simulation.prep_stage.prep_stage_launch_command--source--__span-0-90"><a id="gluebind.simulation.prep_stage.prep_stage_launch_command--source--__codelineno-0-90" name="gluebind.simulation.prep_stage.prep_stage_launch_command--source--__codelineno-0-90"></a>    <span class="n">code</span> <span class="o">=</span> <span class="p">(</span>

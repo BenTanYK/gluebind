@@ -3674,9 +3674,9 @@ overwrite its topologies, and a stale <code>result.json</code> must not outlive 
 <p>The uncertainty reported depends on what is available, and <code>sem_source</code>
 always says which was used:</p>
 <ul>
-<li><strong>one</strong> trajectory — the worker's own result, whose <code>dg_mmgbsa_sem</code> is a
+<li><strong>one</strong> trajectory - the worker's own result, whose <code>dg_mmgbsa_sem</code> is a
   block average over frames of a single correlated trajectory;</li>
-<li><strong>several</strong> — each replicate contributes one dG and the SEM is taken over
+<li><strong>several</strong> - each replicate contributes one dG and the SEM is taken over
   those independent repeats, the same convention <code>analyse()</code> uses for
   <code>dg_bind_sem</code>. This is the better estimate: block averaging can only see
   within-trajectory noise, not the spread between independent equilibrations.</li>
@@ -3743,9 +3743,9 @@ always says which was used:</p>
 </span><span id="gluebind.simulation.mmgbsa.aggregate_replicates--source--__span-0-37"><a id="gluebind.simulation.mmgbsa.aggregate_replicates--source--__codelineno-0-37" name="gluebind.simulation.mmgbsa.aggregate_replicates--source--__codelineno-0-37"></a><span class="sd">    The uncertainty reported depends on what is available, and ``sem_source``</span>
 </span><span id="gluebind.simulation.mmgbsa.aggregate_replicates--source--__span-0-38"><a id="gluebind.simulation.mmgbsa.aggregate_replicates--source--__codelineno-0-38" name="gluebind.simulation.mmgbsa.aggregate_replicates--source--__codelineno-0-38"></a><span class="sd">    always says which was used:</span>
 </span><span id="gluebind.simulation.mmgbsa.aggregate_replicates--source--__span-0-39"><a id="gluebind.simulation.mmgbsa.aggregate_replicates--source--__codelineno-0-39" name="gluebind.simulation.mmgbsa.aggregate_replicates--source--__codelineno-0-39"></a>
-</span><span id="gluebind.simulation.mmgbsa.aggregate_replicates--source--__span-0-40"><a id="gluebind.simulation.mmgbsa.aggregate_replicates--source--__codelineno-0-40" name="gluebind.simulation.mmgbsa.aggregate_replicates--source--__codelineno-0-40"></a><span class="sd">    * **one** trajectory — the worker's own result, whose ``dg_mmgbsa_sem`` is a</span>
+</span><span id="gluebind.simulation.mmgbsa.aggregate_replicates--source--__span-0-40"><a id="gluebind.simulation.mmgbsa.aggregate_replicates--source--__codelineno-0-40" name="gluebind.simulation.mmgbsa.aggregate_replicates--source--__codelineno-0-40"></a><span class="sd">    * **one** trajectory - the worker's own result, whose ``dg_mmgbsa_sem`` is a</span>
 </span><span id="gluebind.simulation.mmgbsa.aggregate_replicates--source--__span-0-41"><a id="gluebind.simulation.mmgbsa.aggregate_replicates--source--__codelineno-0-41" name="gluebind.simulation.mmgbsa.aggregate_replicates--source--__codelineno-0-41"></a><span class="sd">      block average over frames of a single correlated trajectory;</span>
-</span><span id="gluebind.simulation.mmgbsa.aggregate_replicates--source--__span-0-42"><a id="gluebind.simulation.mmgbsa.aggregate_replicates--source--__codelineno-0-42" name="gluebind.simulation.mmgbsa.aggregate_replicates--source--__codelineno-0-42"></a><span class="sd">    * **several** — each replicate contributes one dG and the SEM is taken over</span>
+</span><span id="gluebind.simulation.mmgbsa.aggregate_replicates--source--__span-0-42"><a id="gluebind.simulation.mmgbsa.aggregate_replicates--source--__codelineno-0-42" name="gluebind.simulation.mmgbsa.aggregate_replicates--source--__codelineno-0-42"></a><span class="sd">    * **several** - each replicate contributes one dG and the SEM is taken over</span>
 </span><span id="gluebind.simulation.mmgbsa.aggregate_replicates--source--__span-0-43"><a id="gluebind.simulation.mmgbsa.aggregate_replicates--source--__codelineno-0-43" name="gluebind.simulation.mmgbsa.aggregate_replicates--source--__codelineno-0-43"></a><span class="sd">      those independent repeats, the same convention ``analyse()`` uses for</span>
 </span><span id="gluebind.simulation.mmgbsa.aggregate_replicates--source--__span-0-44"><a id="gluebind.simulation.mmgbsa.aggregate_replicates--source--__codelineno-0-44" name="gluebind.simulation.mmgbsa.aggregate_replicates--source--__codelineno-0-44"></a><span class="sd">      ``dg_bind_sem``. This is the better estimate: block averaging can only see</span>
 </span><span id="gluebind.simulation.mmgbsa.aggregate_replicates--source--__span-0-45"><a id="gluebind.simulation.mmgbsa.aggregate_replicates--source--__codelineno-0-45" name="gluebind.simulation.mmgbsa.aggregate_replicates--source--__codelineno-0-45"></a><span class="sd">      within-trajectory noise, not the spread between independent equilibrations.</span>

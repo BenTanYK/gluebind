@@ -3752,8 +3752,8 @@ from here, which structurally prevents the simulation/analysis unit mismatch
 that affected the original template scripts.</p>
 <p>Force-constant units are per-CV-type:</p>
 <ul>
-<li>Boresch angles/dihedrals — kcal/mol/rad²</li>
-<li>RMSD and separation — kcal/mol/Å²</li>
+<li>Boresch angles/dihedrals - kcal/mol/rad²</li>
+<li>RMSD and separation - kcal/mol/Å²</li>
 </ul>
 
 
@@ -3968,7 +3968,7 @@ that affected the original template scripts.</p>
               (<code><span title="float">float</span> | None</code>)
           –
           <div class="doc-md-description">
-            <p>(separation) Spacing (nm) of the SMD snapshot grid. Saved densely — finer</p>
+            <p>(separation) Spacing (nm) of the SMD snapshot grid. Saved densely - finer</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -4024,7 +4024,7 @@ that affected the original template scripts.</p>
               (<code><span title="list">list</span>[<span title="float">float</span>] | <span title="dict">dict</span>[<span title="str">str</span>, <span title="list">list</span>[<span title="float">float</span>]] | None</code>)
           –
           <div class="doc-md-description">
-            <p>Explicit window centres — an escape hatch overriding spacing/range.</p>
+            <p>Explicit window centres - an escape hatch overriding spacing/range.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -4207,8 +4207,8 @@ out).</p>
 
     <div class="doc doc-contents ">
 
-        <p>(separation) Spacing (nm) of the SMD snapshot grid. Saved densely — finer
-than the US window schedule — so windows can be added later (up to
+        <p>(separation) Spacing (nm) of the SMD snapshot grid. Saved densely - finer
+than the US window schedule - so windows can be added later (up to
 <code>smd_capture_max</code>) without re-running steered MD. US window centres must fall
 on this grid.</p>
 
@@ -4315,7 +4315,7 @@ out. Sets the compression depth (0 compresses to exactly <code>window_min</code>
 
     <div class="doc doc-contents ">
 
-        <p>Explicit window centres — an escape hatch overriding spacing/range.</p>
+        <p>Explicit window centres - an escape hatch overriding spacing/range.</p>
 <p>For Boresch schedules, a mapping may provide centres for individual DoFs
 (<code>thetaA</code>, <code>thetaB</code>, <code>phiA</code>, <code>phiB</code>, <code>phiC</code>); unspecified DoFs are
 still derived from the equilibration trajectory.</p>
@@ -4716,7 +4716,7 @@ silent no-op.</p>
     <div class="doc doc-contents ">
 
         <p>Uniform production temperature (K) used for the MD, WHAM and the
-free-energy integrals — kept consistent throughout (the paper protocol).</p>
+free-energy integrals - kept consistent throughout (the paper protocol).</p>
 
     </div>
 
@@ -4819,7 +4819,7 @@ free-energy integrals — kept consistent throughout (the paper protocol).</p>
         <p>Which saved trajectories keep only the solute.</p>
 <p><code>none</code> writes every trajectory in full; <code>windows</code> strips the US window
 trajectories; <code>all</code> strips the production equilibration trajectory too.
-What is kept is everything solvation did not add — crystal waters included —
+What is kept is everything solvation did not add - crystal waters included -
 so the atom indices are unchanged and a stripped trajectory is read with the
 <code>*_solute.prm7</code> written beside its source topology.</p>
 
@@ -4935,7 +4935,7 @@ everything before it runs once and is shared.</p>
 <ul>
 <li><code>windows</code> (default) - one production MD, one SMD, replicates diverge
 only at the umbrella-sampling windows.</li>
-<li><code>smd</code> — as above, but each replicate gets its own SMD.</li>
+<li><code>smd</code> - as above, but each replicate gets its own SMD.</li>
 <li><code>equilibration</code> - individual production MD replicates.</li>
 </ul>
 
@@ -4967,7 +4967,7 @@ only at the umbrella-sampling windows.</li>
 still applied (held fixed) in the Boresch/SMD/separation windows, but their US
 stages are skipped, giving the cheaper ranking estimate
 ΔG_sep + ΔG_o^bound + ΔG_corr° (a stability discriminator, not a rigorous
-ΔG_bind° — see the analyse() <code>rmsd_included</code> flag).</p>
+ΔG_bind° - see the analyse() <code>rmsd_included</code> flag).</p>
 <p>Excluded from the config hash, so a separation-only run can be <em>upgraded</em> to
 the full cycle later by flipping this to <code>True</code> and re-running: the run
 resumes and adds only the RMSD stages (the already-sampled Boresch/SMD/

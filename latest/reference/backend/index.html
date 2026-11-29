@@ -3309,7 +3309,7 @@ state via opaque handles. Built-in implementations are :class:<code>LocalBackend
           <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-module&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-module-name&quot;&gt;local&lt;/span&gt; (&lt;code&gt;gluebind.backend.local&lt;/code&gt;)" href="local/#gluebind.backend.local">local</a></code></b>
           –
           <div class="doc-md-description">
-            <p>Local (subprocess) backend — for testing, CI, and small local runs.</p>
+            <p>Local (subprocess) backend - for testing, CI, and small local runs.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -3323,7 +3323,7 @@ state via opaque handles. Built-in implementations are :class:<code>LocalBackend
           <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-module&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-module-name&quot;&gt;slurm&lt;/span&gt; (&lt;code&gt;gluebind.backend.slurm&lt;/code&gt;)" href="slurm/#gluebind.backend.slurm">slurm</a></code></b>
           –
           <div class="doc-md-description">
-            <p>SLURM backend — the v1 execution path.</p>
+            <p>SLURM backend - the v1 execution path.</p>
           </div>
         </li>
     </ul>
@@ -4251,7 +4251,7 @@ so the rest of gluebind reads results from the filesystem uniformly.</p>
 </span><span id="gluebind.backend.LocalBackend--source--__span-0-44"><a id="gluebind.backend.LocalBackend--source--__codelineno-0-44" name="gluebind.backend.LocalBackend--source--__codelineno-0-44"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_gpu_ids</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">max_concurrent</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_gpu_ids</span><span class="p">):</span>
 </span><span id="gluebind.backend.LocalBackend--source--__span-0-45"><a id="gluebind.backend.LocalBackend--source--__codelineno-0-45" name="gluebind.backend.LocalBackend--source--__codelineno-0-45"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
 </span><span id="gluebind.backend.LocalBackend--source--__span-0-46"><a id="gluebind.backend.LocalBackend--source--__codelineno-0-46" name="gluebind.backend.LocalBackend--source--__codelineno-0-46"></a>                <span class="sa">f</span><span class="s2">"max_concurrent (</span><span class="si">{</span><span class="n">max_concurrent</span><span class="si">}</span><span class="s2">) cannot exceed the number of "</span>
-</span><span id="gluebind.backend.LocalBackend--source--__span-0-47"><a id="gluebind.backend.LocalBackend--source--__codelineno-0-47" name="gluebind.backend.LocalBackend--source--__codelineno-0-47"></a>                <span class="sa">f</span><span class="s2">"gpu_ids (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_gpu_ids</span><span class="p">)</span><span class="si">}</span><span class="s2">) when pinning GPUs — each running "</span>
+</span><span id="gluebind.backend.LocalBackend--source--__span-0-47"><a id="gluebind.backend.LocalBackend--source--__codelineno-0-47" name="gluebind.backend.LocalBackend--source--__codelineno-0-47"></a>                <span class="sa">f</span><span class="s2">"gpu_ids (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_gpu_ids</span><span class="p">)</span><span class="si">}</span><span class="s2">) when pinning GPUs - each running "</span>
 </span><span id="gluebind.backend.LocalBackend--source--__span-0-48"><a id="gluebind.backend.LocalBackend--source--__codelineno-0-48" name="gluebind.backend.LocalBackend--source--__codelineno-0-48"></a>                <span class="s2">"job needs its own GPU"</span>
 </span><span id="gluebind.backend.LocalBackend--source--__span-0-49"><a id="gluebind.backend.LocalBackend--source--__codelineno-0-49" name="gluebind.backend.LocalBackend--source--__codelineno-0-49"></a>            <span class="p">)</span>
 </span><span id="gluebind.backend.LocalBackend--source--__span-0-50"><a id="gluebind.backend.LocalBackend--source--__codelineno-0-50" name="gluebind.backend.LocalBackend--source--__codelineno-0-50"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">_max_concurrent</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">max_concurrent</span>
@@ -4543,7 +4543,7 @@ other systems) waits and retries rather than exiting.</p>
 </span><span id="gluebind.backend.Scheduler.run--source--__span-0-116"><a id="gluebind.backend.Scheduler.run--source--__codelineno-0-116" name="gluebind.backend.Scheduler.run--source--__codelineno-0-116"></a>                            <span class="k">if</span> <span class="n">on_submit</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
 </span><span id="gluebind.backend.Scheduler.run--source--__span-0-117"><a id="gluebind.backend.Scheduler.run--source--__codelineno-0-117" name="gluebind.backend.Scheduler.run--source--__codelineno-0-117"></a>                                <span class="n">on_submit</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="n">handle</span><span class="p">)</span>
 </span><span id="gluebind.backend.Scheduler.run--source--__span-0-118"><a id="gluebind.backend.Scheduler.run--source--__codelineno-0-118" name="gluebind.backend.Scheduler.run--source--__codelineno-0-118"></a>                <span class="k">except</span> <span class="ne">BaseException</span><span class="p">:</span>
-</span><span id="gluebind.backend.Scheduler.run--source--__span-0-119"><a id="gluebind.backend.Scheduler.run--source--__codelineno-0-119" name="gluebind.backend.Scheduler.run--source--__codelineno-0-119"></a>                    <span class="bp">self</span><span class="o">.</span><span class="n">_release_slot</span><span class="p">()</span>  <span class="c1"># submit failed — hand the slot back</span>
+</span><span id="gluebind.backend.Scheduler.run--source--__span-0-119"><a id="gluebind.backend.Scheduler.run--source--__codelineno-0-119" name="gluebind.backend.Scheduler.run--source--__codelineno-0-119"></a>                    <span class="bp">self</span><span class="o">.</span><span class="n">_release_slot</span><span class="p">()</span>  <span class="c1"># submit failed - hand the slot back</span>
 </span><span id="gluebind.backend.Scheduler.run--source--__span-0-120"><a id="gluebind.backend.Scheduler.run--source--__codelineno-0-120" name="gluebind.backend.Scheduler.run--source--__codelineno-0-120"></a>                    <span class="k">raise</span>
 </span><span id="gluebind.backend.Scheduler.run--source--__span-0-121"><a id="gluebind.backend.Scheduler.run--source--__codelineno-0-121" name="gluebind.backend.Scheduler.run--source--__codelineno-0-121"></a>            <span class="k">if</span> <span class="ow">not</span> <span class="n">live</span><span class="p">:</span>
 </span><span id="gluebind.backend.Scheduler.run--source--__span-0-122"><a id="gluebind.backend.Scheduler.run--source--__codelineno-0-122" name="gluebind.backend.Scheduler.run--source--__codelineno-0-122"></a>                <span class="k">if</span> <span class="ow">not</span> <span class="n">pending</span><span class="p">:</span>
@@ -4594,7 +4594,7 @@ other systems) waits and retries rather than exiting.</p>
         <p>A shared, thread-safe cap on the total number of in-flight jobs.</p>
 <p>Passed to several :class:<code>Scheduler</code> instances driven concurrently (e.g. a
 <code>CalcSet</code> running systems in parallel) so that, however many systems submit
-at once, no more than <code>size</code> jobs are ever in flight together — keeping the
+at once, no more than <code>size</code> jobs are ever in flight together - keeping the
 driver within the cluster's per-user submission limit while letting any system
 grab a slot the moment one frees.</p>
 
@@ -4814,7 +4814,7 @@ grab a slot the moment one frees.</p>
 FAILED; PENDING is PENDING; every other listed state is RUNNING. Whether a
 job actually succeeded is decided by the caller from its output files.</p>
 <p>Ended jobs drop out of <code>squeue</code> after a while, so a job no longer listed
-is FINISHED — except one submitted by this process that has never been
+is FINISHED - except one submitted by this process that has never been
 seen, which is held RUNNING for <code>job_submission_wait</code> seconds so a
 not-yet-visible job is not mistaken for finished. Handles not submitted by
 this process (a resumed run) have no grace basis, so absence means FINISHED.</p>
@@ -4864,7 +4864,7 @@ this process (a resumed run) have no grace basis, so absence means FINISHED.</p>
 </span><span id="gluebind.backend.SlurmBackend.poll--source--__span-0-108"><a id="gluebind.backend.SlurmBackend.poll--source--__codelineno-0-108" name="gluebind.backend.SlurmBackend.poll--source--__codelineno-0-108"></a><span class="sd">    job actually succeeded is decided by the caller from its output files.</span>
 </span><span id="gluebind.backend.SlurmBackend.poll--source--__span-0-109"><a id="gluebind.backend.SlurmBackend.poll--source--__codelineno-0-109" name="gluebind.backend.SlurmBackend.poll--source--__codelineno-0-109"></a>
 </span><span id="gluebind.backend.SlurmBackend.poll--source--__span-0-110"><a id="gluebind.backend.SlurmBackend.poll--source--__codelineno-0-110" name="gluebind.backend.SlurmBackend.poll--source--__codelineno-0-110"></a><span class="sd">    Ended jobs drop out of ``squeue`` after a while, so a job no longer listed</span>
-</span><span id="gluebind.backend.SlurmBackend.poll--source--__span-0-111"><a id="gluebind.backend.SlurmBackend.poll--source--__codelineno-0-111" name="gluebind.backend.SlurmBackend.poll--source--__codelineno-0-111"></a><span class="sd">    is FINISHED — except one submitted by this process that has never been</span>
+</span><span id="gluebind.backend.SlurmBackend.poll--source--__span-0-111"><a id="gluebind.backend.SlurmBackend.poll--source--__codelineno-0-111" name="gluebind.backend.SlurmBackend.poll--source--__codelineno-0-111"></a><span class="sd">    is FINISHED - except one submitted by this process that has never been</span>
 </span><span id="gluebind.backend.SlurmBackend.poll--source--__span-0-112"><a id="gluebind.backend.SlurmBackend.poll--source--__codelineno-0-112" name="gluebind.backend.SlurmBackend.poll--source--__codelineno-0-112"></a><span class="sd">    seen, which is held RUNNING for ``job_submission_wait`` seconds so a</span>
 </span><span id="gluebind.backend.SlurmBackend.poll--source--__span-0-113"><a id="gluebind.backend.SlurmBackend.poll--source--__codelineno-0-113" name="gluebind.backend.SlurmBackend.poll--source--__codelineno-0-113"></a><span class="sd">    not-yet-visible job is not mistaken for finished. Handles not submitted by</span>
 </span><span id="gluebind.backend.SlurmBackend.poll--source--__span-0-114"><a id="gluebind.backend.SlurmBackend.poll--source--__codelineno-0-114" name="gluebind.backend.SlurmBackend.poll--source--__codelineno-0-114"></a><span class="sd">    this process (a resumed run) have no grace basis, so absence means FINISHED.</span>

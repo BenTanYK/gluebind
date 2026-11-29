@@ -3103,8 +3103,8 @@
     <div class="doc doc-contents first">
 
         <p>Trajectory reporters that write part of the system.</p>
-<p>Solvent dominates a solvated box — for a typical complex the solute is under a
-tenth of the atoms — so a trajectory kept for inspection is mostly water. These
+<p>Solvent dominates a solvated box - for a typical complex the solute is under a
+tenth of the atoms - so a trajectory kept for inspection is mostly water. These
 reporters write only the leading <code>solute_atoms</code>, which
 :mod:<code>gluebind.system.topology</code> explains are exactly the atoms solvation did not
 add, and which the <code>*_solute.prm7</code> beside the run's topology reads.</p>
@@ -3329,7 +3329,7 @@ images.</p>
 </span><span id="gluebind.simulation.reporters.solute_topology--source--__span-0-34"><a id="gluebind.simulation.reporters.solute_topology--source--__codelineno-0-34" name="gluebind.simulation.reporters.solute_topology--source--__codelineno-0-34"></a>    <span class="n">subset</span> <span class="o">=</span> <span class="n">modeller</span><span class="o">.</span><span class="n">topology</span>
 </span><span id="gluebind.simulation.reporters.solute_topology--source--__span-0-35"><a id="gluebind.simulation.reporters.solute_topology--source--__codelineno-0-35" name="gluebind.simulation.reporters.solute_topology--source--__codelineno-0-35"></a>    <span class="c1"># Carried over explicitly: a DCD's header records whether there is a unit</span>
 </span><span id="gluebind.simulation.reporters.solute_topology--source--__span-0-36"><a id="gluebind.simulation.reporters.solute_topology--source--__codelineno-0-36" name="gluebind.simulation.reporters.solute_topology--source--__codelineno-0-36"></a>    <span class="c1"># cell, so a subset topology without one yields a trajectory MDAnalysis</span>
-</span><span id="gluebind.simulation.reporters.solute_topology--source--__span-0-37"><a id="gluebind.simulation.reporters.solute_topology--source--__codelineno-0-37" name="gluebind.simulation.reporters.solute_topology--source--__codelineno-0-37"></a>    <span class="c1"># reads as aperiodic — and the separation CV is periodic.</span>
+</span><span id="gluebind.simulation.reporters.solute_topology--source--__span-0-37"><a id="gluebind.simulation.reporters.solute_topology--source--__codelineno-0-37" name="gluebind.simulation.reporters.solute_topology--source--__codelineno-0-37"></a>    <span class="c1"># reads as aperiodic - and the separation CV is periodic.</span>
 </span><span id="gluebind.simulation.reporters.solute_topology--source--__span-0-38"><a id="gluebind.simulation.reporters.solute_topology--source--__codelineno-0-38" name="gluebind.simulation.reporters.solute_topology--source--__codelineno-0-38"></a>    <span class="n">subset</span><span class="o">.</span><span class="n">setPeriodicBoxVectors</span><span class="p">(</span><span class="n">topology</span><span class="o">.</span><span class="n">getPeriodicBoxVectors</span><span class="p">())</span>
 </span><span id="gluebind.simulation.reporters.solute_topology--source--__span-0-39"><a id="gluebind.simulation.reporters.solute_topology--source--__codelineno-0-39" name="gluebind.simulation.reporters.solute_topology--source--__codelineno-0-39"></a>    <span class="k">return</span> <span class="n">subset</span>
 </span></code></pre></div></td></tr></table></div>

@@ -3173,7 +3173,7 @@
 filtered) and their coordinates over the equilibration trajectory, enumerate the
 non-bonded anchor sets (b, c from the receptor; B, C from the ligand), reject any
 with a near-collinear triple, and pick the set whose five Boresch DoFs have the
-smallest combined circular variance over the trajectory — i.e. the tightest,
+smallest combined circular variance over the trajectory - i.e. the tightest,
 most well-defined restraint geometry.</p>
 <p>The bonded anchors <code>a</code>/<code>A</code> (interface centroids) are supplied by the caller;
 only the four non-bonded anchors are selected here. A user may override the
@@ -3395,8 +3395,8 @@ collinearity constraint.</p>
 
         <p>Warn if user-supplied anchors have a near-collinear triple.</p>
 <p>A warning, not an error: the user chose these anchors deliberately (the manual
-fallback), so flag the risk — the Boresch dihedrals are ill-defined near
-collinearity — but let them proceed.</p>
+fallback), so flag the risk - the Boresch dihedrals are ill-defined near
+collinearity - but let them proceed.</p>
 
 
             <details class="mkdocstrings-source">
@@ -3422,14 +3422,14 @@ collinearity — but let them proceed.</p>
 </span><span id="gluebind.selection.anchors.validate_manual_anchors--source--__span-0-71"><a id="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-71" name="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-71"></a><span class="w">    </span><span class="sd">"""Warn if user-supplied anchors have a near-collinear triple.</span>
 </span><span id="gluebind.selection.anchors.validate_manual_anchors--source--__span-0-72"><a id="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-72" name="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-72"></a>
 </span><span id="gluebind.selection.anchors.validate_manual_anchors--source--__span-0-73"><a id="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-73" name="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-73"></a><span class="sd">    A warning, not an error: the user chose these anchors deliberately (the manual</span>
-</span><span id="gluebind.selection.anchors.validate_manual_anchors--source--__span-0-74"><a id="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-74" name="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-74"></a><span class="sd">    fallback), so flag the risk — the Boresch dihedrals are ill-defined near</span>
-</span><span id="gluebind.selection.anchors.validate_manual_anchors--source--__span-0-75"><a id="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-75" name="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-75"></a><span class="sd">    collinearity — but let them proceed.</span>
+</span><span id="gluebind.selection.anchors.validate_manual_anchors--source--__span-0-74"><a id="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-74" name="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-74"></a><span class="sd">    fallback), so flag the risk - the Boresch dihedrals are ill-defined near</span>
+</span><span id="gluebind.selection.anchors.validate_manual_anchors--source--__span-0-75"><a id="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-75" name="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-75"></a><span class="sd">    collinearity - but let them proceed.</span>
 </span><span id="gluebind.selection.anchors.validate_manual_anchors--source--__span-0-76"><a id="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-76" name="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-76"></a><span class="sd">    """</span>
 </span><span id="gluebind.selection.anchors.validate_manual_anchors--source--__span-0-77"><a id="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-77" name="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-77"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">is_valid_anchor_set</span><span class="p">(</span><span class="n">mean_coords</span><span class="p">,</span> <span class="n">tol_deg</span><span class="o">=</span><span class="n">tol_deg</span><span class="p">):</span>
 </span><span id="gluebind.selection.anchors.validate_manual_anchors--source--__span-0-78"><a id="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-78" name="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-78"></a>        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
 </span><span id="gluebind.selection.anchors.validate_manual_anchors--source--__span-0-79"><a id="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-79" name="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-79"></a>            <span class="s2">"manual Boresch anchors have a near-collinear triple along c-b-a-A-B-C "</span>
 </span><span id="gluebind.selection.anchors.validate_manual_anchors--source--__span-0-80"><a id="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-80" name="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-80"></a>            <span class="sa">f</span><span class="s2">"(within </span><span class="si">{</span><span class="n">tol_deg</span><span class="si">}</span><span class="s2">°); the Boresch dihedrals are ill-defined near "</span>
-</span><span id="gluebind.selection.anchors.validate_manual_anchors--source--__span-0-81"><a id="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-81" name="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-81"></a>            <span class="s2">"collinearity — consider different anchor points."</span><span class="p">,</span>
+</span><span id="gluebind.selection.anchors.validate_manual_anchors--source--__span-0-81"><a id="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-81" name="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-81"></a>            <span class="s2">"collinearity - consider different anchor points."</span><span class="p">,</span>
 </span><span id="gluebind.selection.anchors.validate_manual_anchors--source--__span-0-82"><a id="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-82" name="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-82"></a>            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
 </span><span id="gluebind.selection.anchors.validate_manual_anchors--source--__span-0-83"><a id="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-83" name="gluebind.selection.anchors.validate_manual_anchors--source--__codelineno-0-83"></a>        <span class="p">)</span>
 </span></code></pre></div></td></tr></table></div>

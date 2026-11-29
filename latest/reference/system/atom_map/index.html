@@ -3149,12 +3149,12 @@
         <p>Robust atom-index mapping from the user's input topologies to the assembled complex.</p>
 <p>The user writes restraint selection strings against their input <code>.prm7</code>/<code>.rst7</code>
 topologies. BioSimSpace, when it assembles and writes the complex, may split a
-<code>TER</code>-containing protein into several molecules and/or renumber residues — so the
+<code>TER</code>-containing protein into several molecules and/or renumber residues - so the
 complex's atom/residue indexing can differ from the inputs. Resolving a selection
 directly against the complex (and trusting its residue numbers) can therefore apply
 a restraint to the <em>wrong</em> atoms.</p>
 <p>This module maps input-topology atom indices to complex atom indices by anchoring
-on the one thing BSS preserves — the <strong>per-molecule atom order</strong> — and <em>verifying</em>
+on the one thing BSS preserves - the <strong>per-molecule atom order</strong> - and <em>verifying</em>
 it atom-by-atom. Residue numbers are never compared (BSS may renumber; that's fine),
 and atom <strong>order</strong> within a molecule is checked, so a selection is either mapped to
 exactly the atoms the user meant or the mapping fails loudly.</p>
@@ -3345,7 +3345,7 @@ excludes residue number (BSS may renumber) and residue name (kept simple; atom n
         <p>Verify the input molecule appears verbatim at <code>offset</code> in the complex.</p>
 <p>Checks that <code>complex_keys[offset : offset + len(input_keys)]</code> equals
 <code>input_keys</code> identity-for-identity (atom name + element, <em>not</em> residue number).
-Raises :class:<code>ValueError</code> naming the first divergent atom otherwise — meaning
+Raises :class:<code>ValueError</code> naming the first divergent atom otherwise - meaning
 BSS reordered atoms within the molecule and selections cannot be mapped safely.</p>
 
 
@@ -3390,7 +3390,7 @@ BSS reordered atoms within the molecule and selections cannot be mapped safely.<
 </span><span id="gluebind.system.atom_map.verify_block--source--__span-0-55"><a id="gluebind.system.atom_map.verify_block--source--__codelineno-0-55" name="gluebind.system.atom_map.verify_block--source--__codelineno-0-55"></a>
 </span><span id="gluebind.system.atom_map.verify_block--source--__span-0-56"><a id="gluebind.system.atom_map.verify_block--source--__codelineno-0-56" name="gluebind.system.atom_map.verify_block--source--__codelineno-0-56"></a><span class="sd">    Checks that ``complex_keys[offset : offset + len(input_keys)]`` equals</span>
 </span><span id="gluebind.system.atom_map.verify_block--source--__span-0-57"><a id="gluebind.system.atom_map.verify_block--source--__codelineno-0-57" name="gluebind.system.atom_map.verify_block--source--__codelineno-0-57"></a><span class="sd">    ``input_keys`` identity-for-identity (atom name + element, *not* residue number).</span>
-</span><span id="gluebind.system.atom_map.verify_block--source--__span-0-58"><a id="gluebind.system.atom_map.verify_block--source--__codelineno-0-58" name="gluebind.system.atom_map.verify_block--source--__codelineno-0-58"></a><span class="sd">    Raises :class:`ValueError` naming the first divergent atom otherwise — meaning</span>
+</span><span id="gluebind.system.atom_map.verify_block--source--__span-0-58"><a id="gluebind.system.atom_map.verify_block--source--__codelineno-0-58" name="gluebind.system.atom_map.verify_block--source--__codelineno-0-58"></a><span class="sd">    Raises :class:`ValueError` naming the first divergent atom otherwise - meaning</span>
 </span><span id="gluebind.system.atom_map.verify_block--source--__span-0-59"><a id="gluebind.system.atom_map.verify_block--source--__codelineno-0-59" name="gluebind.system.atom_map.verify_block--source--__codelineno-0-59"></a><span class="sd">    BSS reordered atoms within the molecule and selections cannot be mapped safely.</span>
 </span><span id="gluebind.system.atom_map.verify_block--source--__span-0-60"><a id="gluebind.system.atom_map.verify_block--source--__codelineno-0-60" name="gluebind.system.atom_map.verify_block--source--__codelineno-0-60"></a><span class="sd">    """</span>
 </span><span id="gluebind.system.atom_map.verify_block--source--__span-0-61"><a id="gluebind.system.atom_map.verify_block--source--__codelineno-0-61" name="gluebind.system.atom_map.verify_block--source--__codelineno-0-61"></a>    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">input_keys</span><span class="p">)</span>
@@ -3398,7 +3398,7 @@ BSS reordered atoms within the molecule and selections cannot be mapped safely.<
 </span><span id="gluebind.system.atom_map.verify_block--source--__span-0-63"><a id="gluebind.system.atom_map.verify_block--source--__codelineno-0-63" name="gluebind.system.atom_map.verify_block--source--__codelineno-0-63"></a>    <span class="k">if</span> <span class="n">end</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">complex_keys</span><span class="p">):</span>
 </span><span id="gluebind.system.atom_map.verify_block--source--__span-0-64"><a id="gluebind.system.atom_map.verify_block--source--__codelineno-0-64" name="gluebind.system.atom_map.verify_block--source--__codelineno-0-64"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
 </span><span id="gluebind.system.atom_map.verify_block--source--__span-0-65"><a id="gluebind.system.atom_map.verify_block--source--__codelineno-0-65" name="gluebind.system.atom_map.verify_block--source--__codelineno-0-65"></a>            <span class="sa">f</span><span class="s2">"atom map: </span><span class="si">{</span><span class="n">component</span><span class="si">!r}</span><span class="s2"> block [</span><span class="si">{</span><span class="n">offset</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">end</span><span class="si">}</span><span class="s2">) runs past the complex "</span>
-</span><span id="gluebind.system.atom_map.verify_block--source--__span-0-66"><a id="gluebind.system.atom_map.verify_block--source--__codelineno-0-66" name="gluebind.system.atom_map.verify_block--source--__codelineno-0-66"></a>            <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">complex_keys</span><span class="p">)</span><span class="si">}</span><span class="s2"> atoms) — the assembled complex is smaller than the "</span>
+</span><span id="gluebind.system.atom_map.verify_block--source--__span-0-66"><a id="gluebind.system.atom_map.verify_block--source--__codelineno-0-66" name="gluebind.system.atom_map.verify_block--source--__codelineno-0-66"></a>            <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">complex_keys</span><span class="p">)</span><span class="si">}</span><span class="s2"> atoms) - the assembled complex is smaller than the "</span>
 </span><span id="gluebind.system.atom_map.verify_block--source--__span-0-67"><a id="gluebind.system.atom_map.verify_block--source--__codelineno-0-67" name="gluebind.system.atom_map.verify_block--source--__codelineno-0-67"></a>            <span class="s2">"inputs; check the assembly order/contents."</span>
 </span><span id="gluebind.system.atom_map.verify_block--source--__span-0-68"><a id="gluebind.system.atom_map.verify_block--source--__codelineno-0-68" name="gluebind.system.atom_map.verify_block--source--__codelineno-0-68"></a>        <span class="p">)</span>
 </span><span id="gluebind.system.atom_map.verify_block--source--__span-0-69"><a id="gluebind.system.atom_map.verify_block--source--__codelineno-0-69" name="gluebind.system.atom_map.verify_block--source--__codelineno-0-69"></a>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>

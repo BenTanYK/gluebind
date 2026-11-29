@@ -3531,7 +3531,7 @@ separation umbrella-sampling windows.</p>
 <p>Like the equilibration stages, the MD itself runs as a <strong>backend job</strong> (never on
 the driver): :func:<code>run_smd</code> is the self-contained compute entry point (reads an
 :class:<code>SmdSpec</code> from a working directory), and :func:<code>make_steered_md_runner</code>
-returns the <code>callable(boresch_eq_values)</code> the runner invokes — it writes the
+returns the <code>callable(boresch_eq_values)</code> the runner invokes - it writes the
 spec, submits one job, and waits. The window-target scheduling is pure and
 tested; OpenMM/ParmEd are imported lazily inside the MD functions.</p>
 
@@ -3729,7 +3729,7 @@ between the partners and their periodic copies (an under-sized box).</p>
 <p>Carries the restraint geometry (interface groups, Boresch anchors, the RMSD
 regions to hold rigid), the Boresch equilibrium values determined by the
 upstream Boresch stages, the target window centres to snapshot, and the MD
-parameters — so the compute node needs nothing but this file and the
+parameters - so the compute node needs nothing but this file and the
 referenced structures.</p>
 
 
@@ -3960,7 +3960,7 @@ measured starting separation, before pulling outward.</p>
 
         <p>One replicate's pull: everything about it that the others don't share.</p>
 <p>With ensemble SMD each replicate pulls from its own equilibrated structure,
-under its own restraint geometry, into its own frame directory — and, when
+under its own restraint geometry, into its own frame directory - and, when
 its separation windows were resolved from its own trajectory, towards its own
 centres.</p>
 
@@ -4476,7 +4476,7 @@ windows in the current schedule (the rest were captured for later windows).</p>
 
         <p>Dense SMD snapshot grid (nm) from a separation :class:<code>WindowSampling</code>.</p>
 <p>Snapshots are saved from <code>window_min</code> to <code>smd_capture_max</code> at
-<code>smd_snapshot_spacing</code> — finer than, and independent of, the US window
+<code>smd_snapshot_spacing</code> - finer than, and independent of, the US window
 schedule. The US windows are a subset of this grid, so windows can be added
 later (up to <code>smd_capture_max</code>) without re-running steered MD.
 <code>window_min</code> overrides the schedule's, e.g. with the value <code>"auto"</code>
@@ -4516,7 +4516,7 @@ resolved to during restraint resolution.</p>
 </span><span id="gluebind.simulation.steered_md.smd_snapshot_targets--source--__span-0-155"><a id="gluebind.simulation.steered_md.smd_snapshot_targets--source--__codelineno-0-155" name="gluebind.simulation.steered_md.smd_snapshot_targets--source--__codelineno-0-155"></a><span class="w">    </span><span class="sd">"""Dense SMD snapshot grid (nm) from a separation :class:`WindowSampling`.</span>
 </span><span id="gluebind.simulation.steered_md.smd_snapshot_targets--source--__span-0-156"><a id="gluebind.simulation.steered_md.smd_snapshot_targets--source--__codelineno-0-156" name="gluebind.simulation.steered_md.smd_snapshot_targets--source--__codelineno-0-156"></a>
 </span><span id="gluebind.simulation.steered_md.smd_snapshot_targets--source--__span-0-157"><a id="gluebind.simulation.steered_md.smd_snapshot_targets--source--__codelineno-0-157" name="gluebind.simulation.steered_md.smd_snapshot_targets--source--__codelineno-0-157"></a><span class="sd">    Snapshots are saved from ``window_min`` to ``smd_capture_max`` at</span>
-</span><span id="gluebind.simulation.steered_md.smd_snapshot_targets--source--__span-0-158"><a id="gluebind.simulation.steered_md.smd_snapshot_targets--source--__codelineno-0-158" name="gluebind.simulation.steered_md.smd_snapshot_targets--source--__codelineno-0-158"></a><span class="sd">    ``smd_snapshot_spacing`` — finer than, and independent of, the US window</span>
+</span><span id="gluebind.simulation.steered_md.smd_snapshot_targets--source--__span-0-158"><a id="gluebind.simulation.steered_md.smd_snapshot_targets--source--__codelineno-0-158" name="gluebind.simulation.steered_md.smd_snapshot_targets--source--__codelineno-0-158"></a><span class="sd">    ``smd_snapshot_spacing`` - finer than, and independent of, the US window</span>
 </span><span id="gluebind.simulation.steered_md.smd_snapshot_targets--source--__span-0-159"><a id="gluebind.simulation.steered_md.smd_snapshot_targets--source--__codelineno-0-159" name="gluebind.simulation.steered_md.smd_snapshot_targets--source--__codelineno-0-159"></a><span class="sd">    schedule. The US windows are a subset of this grid, so windows can be added</span>
 </span><span id="gluebind.simulation.steered_md.smd_snapshot_targets--source--__span-0-160"><a id="gluebind.simulation.steered_md.smd_snapshot_targets--source--__codelineno-0-160" name="gluebind.simulation.steered_md.smd_snapshot_targets--source--__codelineno-0-160"></a><span class="sd">    later (up to ``smd_capture_max``) without re-running steered MD.</span>
 </span><span id="gluebind.simulation.steered_md.smd_snapshot_targets--source--__span-0-161"><a id="gluebind.simulation.steered_md.smd_snapshot_targets--source--__codelineno-0-161" name="gluebind.simulation.steered_md.smd_snapshot_targets--source--__codelineno-0-161"></a><span class="sd">    ``window_min`` overrides the schedule's, e.g. with the value ``"auto"``</span>
@@ -5285,7 +5285,7 @@ periodic image (:func:<code>closest_periodic_image</code>).</p>
 </span><span id="gluebind.simulation.steered_md.run_steered_md--source--__span-0-510"><a id="gluebind.simulation.steered_md.run_steered_md--source--__codelineno-0-510" name="gluebind.simulation.steered_md.run_steered_md--source--__codelineno-0-510"></a>
 </span><span id="gluebind.simulation.steered_md.run_steered_md--source--__span-0-511"><a id="gluebind.simulation.steered_md.run_steered_md--source--__codelineno-0-511" name="gluebind.simulation.steered_md.run_steered_md--source--__codelineno-0-511"></a>    <span class="c1"># Fixed RMSD + Boresch restraints reference the equilibrated *input* structure and</span>
 </span><span id="gluebind.simulation.steered_md.run_steered_md--source--__span-0-512"><a id="gluebind.simulation.steered_md.run_steered_md--source--__codelineno-0-512" name="gluebind.simulation.steered_md.run_steered_md--source--__codelineno-0-512"></a>    <span class="c1"># are applied BEFORE minimisation/heating, so the regions are held rigid throughout</span>
-</span><span id="gluebind.simulation.steered_md.run_steered_md--source--__span-0-513"><a id="gluebind.simulation.steered_md.run_steered_md--source--__codelineno-0-513" name="gluebind.simulation.steered_md.run_steered_md--source--__codelineno-0-513"></a>    <span class="c1"># — rather than referencing a post-heat snapshot the structure has already drifted</span>
+</span><span id="gluebind.simulation.steered_md.run_steered_md--source--__span-0-513"><a id="gluebind.simulation.steered_md.run_steered_md--source--__codelineno-0-513" name="gluebind.simulation.steered_md.run_steered_md--source--__codelineno-0-513"></a>    <span class="c1"># - rather than referencing a post-heat snapshot the structure has already drifted</span>
 </span><span id="gluebind.simulation.steered_md.run_steered_md--source--__span-0-514"><a id="gluebind.simulation.steered_md.run_steered_md--source--__codelineno-0-514" name="gluebind.simulation.steered_md.run_steered_md--source--__codelineno-0-514"></a>    <span class="c1"># into (matches run_window and the production run).</span>
 </span><span id="gluebind.simulation.steered_md.run_steered_md--source--__span-0-515"><a id="gluebind.simulation.steered_md.run_steered_md--source--__codelineno-0-515" name="gluebind.simulation.steered_md.run_steered_md--source--__codelineno-0-515"></a>    <span class="n">reference</span> <span class="o">=</span> <span class="n">positions</span>
 </span><span id="gluebind.simulation.steered_md.run_steered_md--source--__span-0-516"><a id="gluebind.simulation.steered_md.run_steered_md--source--__codelineno-0-516" name="gluebind.simulation.steered_md.run_steered_md--source--__codelineno-0-516"></a>    <span class="k">for</span> <span class="n">region</span><span class="p">,</span> <span class="n">atoms</span> <span class="ow">in</span> <span class="n">rmsd_atoms_bound</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>

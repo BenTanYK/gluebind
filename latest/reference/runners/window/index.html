@@ -3184,7 +3184,7 @@
 <p>A :class:<code>Window</code> owns one directory, <code>&lt;stage&gt;/run_NN/&lt;centre&gt;</code>. The replicate
 level sits above it, on the :class:<code>~gluebind.runners.stage.Stage</code>, because a
 replicate may have its own equilibrated structure, anchors and therefore its own
-window centres — so each replicate owns a complete window set rather than a
+window centres - so each replicate owns a complete window set rather than a
 column of a shared grid. The window writes its <code>window.json</code> via the injected
 <code>spec_builder</code> and emits the :class:<code>~gluebind.backend.base.JobSpec</code> whose
 command runs :func:<code>gluebind.simulation.window.run_window</code> in that directory.</p>

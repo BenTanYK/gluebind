@@ -3111,7 +3111,7 @@ optional glue and tracks the multi-molecule bookkeeping (a chain-split protein
 such as BRD4 arrives as several BioSimSpace molecules). :mod:<code>gluebind.system.prep</code>
 parameterises the glue, assembles + solvates the complex, runs the
 pre-equilibration/equilibration, extracts the isolated bulk species, and writes a
-:class:<code>~gluebind.system.prep.PreparedSystem</code> manifest — the hand-off to Phase 4
+:class:<code>~gluebind.system.prep.PreparedSystem</code> manifest - the hand-off to Phase 4
 (selection) and the runner's <code>spec_builder</code>.</p>
 <p>BioSimSpace is imported lazily inside the functions that need it, so importing
 this subpackage stays cheap and works without BSS present.</p>
@@ -3183,7 +3183,7 @@ this subpackage stays cheap and works without BSS present.</p>
           <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;PreparedSystem&lt;/span&gt; (&lt;code&gt;gluebind.system.PreparedSystem&lt;/code&gt;)" href="#gluebind.system.PreparedSystem">PreparedSystem</a></code></b>
           –
           <div class="doc-md-description">
-            <p>Manifest of the prepared structures — the Phase 3 → Phase 4 hand-off.</p>
+            <p>Manifest of the prepared structures - the Phase 3 → Phase 4 hand-off.</p>
           </div>
         </li>
     </ul>
@@ -3267,7 +3267,7 @@ this subpackage stays cheap and works without BSS present.</p>
 
 
         <p>Which molecule indices in the assembled system belong to each component.</p>
-<p>Assembly order is <strong>glue (if present), then receptor, then target</strong> — so the
+<p>Assembly order is <strong>glue (if present), then receptor, then target</strong> - so the
 glue (residue <code>MOL</code>) is always molecule 0. <code>target</code>/<code>receptor</code> are lists
 because a chain-split protein contributes multiple molecules.</p>
 
@@ -3322,7 +3322,7 @@ because a chain-split protein contributes multiple molecules.</p>
 
 
 
-        <p>Manifest of the prepared structures — the Phase 3 → Phase 4 hand-off.</p>
+        <p>Manifest of the prepared structures - the Phase 3 → Phase 4 hand-off.</p>
 <p>Holds one :class:<code>PreparedReplicate</code> per independently equilibrated
 replicate, keyed by 1-based replicate number. Outside
 <code>ensemble_from="equilibration"</code> there is exactly one entry, shared by every

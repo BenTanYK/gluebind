@@ -3102,17 +3102,17 @@
 
     <div class="doc doc-contents first">
 
-        <p>The real WHAM PMF provider — <code>(cv, pmf)</code> for a stage.</p>
+        <p>The real WHAM PMF provider - <code>(cv, pmf)</code> for a stage.</p>
 <p>Given a stage (its windows, each with per-replicate CV timeseries on disk), this
 writes a WHAM metadata file per replicate, runs the Grossfield <code>wham</code> binary
-(locally on the driver, or as a submitted SLURM job — resolved question 1), loads
+(locally on the driver, or as a submitted SLURM job - resolved question 1), loads
 the per-replicate PMFs, and averages them. The returned callable is exactly the
 <code>pmf_provider</code> the runner uses for the Boresch equilibrium-value feedback and
 that :meth:<code>Calculation.analyse</code> uses for the final contributions.</p>
 <p>Unit handling is centralised in :func:<code>wham_units</code>: CV timeseries are recorded in
 nm (RMSD/separation) or rad (Boresch), so window centres (Å for RMSD, nm for
 separation, rad for Boresch) and force constants (kcal/mol/Å² or /rad²) are
-converted to match — the config remains the single source of truth for <code>k</code>.</p>
+converted to match - the config remains the single source of truth for <code>k</code>.</p>
 
 
 
@@ -3321,9 +3321,9 @@ converted to match — the config remains the single source of truth for <code>k
 
         <p>Convert a window centre + force constant to WHAM units (nm / rad).</p>
 <ul>
-<li>Boresch — rad and kcal/mol/rad² (no conversion).</li>
-<li>RMSD — centre Å→nm (×0.1), k Å⁻²→nm⁻² (×100).</li>
-<li>Separation — centre already nm, k Å⁻²→nm⁻² (×100).</li>
+<li>Boresch - rad and kcal/mol/rad² (no conversion).</li>
+<li>RMSD - centre Å→nm (×0.1), k Å⁻²→nm⁻² (×100).</li>
+<li>Separation - centre already nm, k Å⁻²→nm⁻² (×100).</li>
 </ul>
 
 
@@ -3349,9 +3349,9 @@ converted to match — the config remains the single source of truth for <code>k
 </span><span id="gluebind.analysis.provider.wham_units--source--__span-0-36"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-36" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-36"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
 </span><span id="gluebind.analysis.provider.wham_units--source--__span-0-37"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-37" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-37"></a><span class="w">    </span><span class="sd">"""Convert a window centre + force constant to WHAM units (nm / rad).</span>
 </span><span id="gluebind.analysis.provider.wham_units--source--__span-0-38"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-38" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-38"></a>
-</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-39"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-39" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-39"></a><span class="sd">    * Boresch — rad and kcal/mol/rad² (no conversion).</span>
-</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-40"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-40" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-40"></a><span class="sd">    * RMSD — centre Å→nm (×0.1), k Å⁻²→nm⁻² (×100).</span>
-</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-41"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-41" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-41"></a><span class="sd">    * Separation — centre already nm, k Å⁻²→nm⁻² (×100).</span>
+</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-39"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-39" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-39"></a><span class="sd">    * Boresch - rad and kcal/mol/rad² (no conversion).</span>
+</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-40"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-40" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-40"></a><span class="sd">    * RMSD - centre Å→nm (×0.1), k Å⁻²→nm⁻² (×100).</span>
+</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-41"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-41" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-41"></a><span class="sd">    * Separation - centre already nm, k Å⁻²→nm⁻² (×100).</span>
 </span><span id="gluebind.analysis.provider.wham_units--source--__span-0-42"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-42" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-42"></a><span class="sd">    """</span>
 </span><span id="gluebind.analysis.provider.wham_units--source--__span-0-43"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-43" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-43"></a>    <span class="k">if</span> <span class="n">cv_type</span> <span class="o">==</span> <span class="s2">"boresch"</span><span class="p">:</span>
 </span><span id="gluebind.analysis.provider.wham_units--source--__span-0-44"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-44" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-44"></a>        <span class="k">return</span> <span class="n">centre</span><span class="p">,</span> <span class="n">force_constant</span>

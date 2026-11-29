@@ -3371,7 +3371,7 @@
     <div class="doc doc-contents first">
 
         <p>Per-window compute: the single-window entry point and steered MD.</p>
-<p>:func:<code>gluebind.simulation.window.run_window</code> is <em>the</em> compute unit — it runs one
+<p>:func:<code>gluebind.simulation.window.run_window</code> is <em>the</em> compute unit - it runs one
 umbrella-sampling window from a self-contained :class:<code>WindowSpec</code> in a working
 directory, knowing nothing about the scheduler, SLURM, S3 or environment
 variables. A SLURM/local backend invokes it via a <code>python -c</code> command; a
@@ -3605,7 +3605,7 @@ lazily inside the functions, so importing this subpackage does not require it.</
         <p>Everything one equilibration stage needs to run, self-contained.</p>
 <p>Serialisable to <code>prep_stage.json</code>; the worker needs nothing but this file
 and the input structures it points at. The protocol parameters are carried in
-the spec so the BioSimSpace protocol is rebuilt on the compute node — the
+the spec so the BioSimSpace protocol is rebuilt on the compute node - the
 driver never needs BioSimSpace to plan the stages.</p>
 
 
@@ -3868,7 +3868,7 @@ topology (<code>output_solute.prm7</code>), holding these leading atoms.</p>
 <p>Carries the restraint geometry (interface groups, Boresch anchors, the RMSD
 regions to hold rigid), the Boresch equilibrium values determined by the
 upstream Boresch stages, the target window centres to snapshot, and the MD
-parameters — so the compute node needs nothing but this file and the
+parameters - so the compute node needs nothing but this file and the
 referenced structures.</p>
 
 
@@ -4139,9 +4139,9 @@ measured starting separation, before pulling outward.</p>
         <p>Everything one umbrella-sampling window needs to run, self-contained.</p>
 <p>Serialisable and shareable across the replicates of a window (only
 <code>replicate</code> differs), analogous to openfe's <code>transformation.json</code>. The
-<code>restraints</code> mapping carries the resolved restraint context — the Boresch
+<code>restraints</code> mapping carries the resolved restraint context - the Boresch
 equilibrium values, the RMSD CV region atom selections, and any always-on
-restraints — so the worker needs nothing but this file and the referenced
+restraints - so the worker needs nothing but this file and the referenced
 structures.</p>
 
 
@@ -4237,7 +4237,7 @@ structures.</p>
               (<code><span title="int">int</span> | None</code>)
           –
           <div class="doc-md-description">
-            <p>When set, the DCD holds only these leading atoms — the solute of whichever</p>
+            <p>When set, the DCD holds only these leading atoms - the solute of whichever</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -4412,7 +4412,7 @@ builder from <code>sampling.trajectory_replicates</code>.</p>
 
     <div class="doc doc-contents ">
 
-        <p>When set, the DCD holds only these leading atoms — the solute of whichever
+        <p>When set, the DCD holds only these leading atoms - the solute of whichever
 topology this window runs in, read with that topology's <code>*_solute.prm7</code>.</p>
 
     </div>
@@ -4442,12 +4442,12 @@ topology this window runs in, read with that topology's <code>*_solute.prm7</cod
 topology by the runner). Recognised keys:</p>
 <ul>
 <li><code>rmsd</code>: list of <code>{name, atoms, reference_atoms, force_constant,
-  centre|None, sampled}</code> — every RMSD restraint on the system; the one with
+  centre|None, sampled}</code> - every RMSD restraint on the system; the one with
   <code>sampled=True</code> is the window's biased CV (for <code>cv_type == "rmsd"</code>).
   <code>reference_atoms</code> are the <code>atoms</code>' indices in <code>reference_coordinates</code>.</li>
 <li><code>boresch</code>: <code>{rec_group, lig_group, anchors:{b,c,B,C}, force_constant,
-  fixed:{dof: eq_value}}</code> — groups/anchors and the DoFs held fixed.</li>
-<li><code>separation</code>: <code>{rec_group, lig_group}</code> — the interface groups whose
+  fixed:{dof: eq_value}}</code> - groups/anchors and the DoFs held fixed.</li>
+<li><code>separation</code>: <code>{rec_group, lig_group}</code> - the interface groups whose
   distance is biased (for <code>cv_type == "separation"</code>).</li>
 </ul>
 
@@ -4484,7 +4484,7 @@ topology by the runner). Recognised keys:</p>
 
         <p>The command a backend runs (inside the stage work dir) to execute it.</p>
 <p>Reads <code>prep_stage.json</code> from the current directory and runs the stage there,
-so a backend only has to set the job's working directory — the same <code>python
+so a backend only has to set the job's working directory - the same <code>python
 -c</code> seam used for windows, keeping v1 free of any CLI.</p>
 
 
@@ -4504,7 +4504,7 @@ so a backend only has to set the job's working directory — the same <code>pyth
 </span><span id="gluebind.simulation.prep_stage_launch_command--source--__span-0-84"><a id="gluebind.simulation.prep_stage_launch_command--source--__codelineno-0-84" name="gluebind.simulation.prep_stage_launch_command--source--__codelineno-0-84"></a><span class="w">    </span><span class="sd">"""The command a backend runs (inside the stage work dir) to execute it.</span>
 </span><span id="gluebind.simulation.prep_stage_launch_command--source--__span-0-85"><a id="gluebind.simulation.prep_stage_launch_command--source--__codelineno-0-85" name="gluebind.simulation.prep_stage_launch_command--source--__codelineno-0-85"></a>
 </span><span id="gluebind.simulation.prep_stage_launch_command--source--__span-0-86"><a id="gluebind.simulation.prep_stage_launch_command--source--__codelineno-0-86" name="gluebind.simulation.prep_stage_launch_command--source--__codelineno-0-86"></a><span class="sd">    Reads ``prep_stage.json`` from the current directory and runs the stage there,</span>
-</span><span id="gluebind.simulation.prep_stage_launch_command--source--__span-0-87"><a id="gluebind.simulation.prep_stage_launch_command--source--__codelineno-0-87" name="gluebind.simulation.prep_stage_launch_command--source--__codelineno-0-87"></a><span class="sd">    so a backend only has to set the job's working directory — the same ``python</span>
+</span><span id="gluebind.simulation.prep_stage_launch_command--source--__span-0-87"><a id="gluebind.simulation.prep_stage_launch_command--source--__codelineno-0-87" name="gluebind.simulation.prep_stage_launch_command--source--__codelineno-0-87"></a><span class="sd">    so a backend only has to set the job's working directory - the same ``python</span>
 </span><span id="gluebind.simulation.prep_stage_launch_command--source--__span-0-88"><a id="gluebind.simulation.prep_stage_launch_command--source--__codelineno-0-88" name="gluebind.simulation.prep_stage_launch_command--source--__codelineno-0-88"></a><span class="sd">    -c`` seam used for windows, keeping v1 free of any CLI.</span>
 </span><span id="gluebind.simulation.prep_stage_launch_command--source--__span-0-89"><a id="gluebind.simulation.prep_stage_launch_command--source--__codelineno-0-89" name="gluebind.simulation.prep_stage_launch_command--source--__codelineno-0-89"></a><span class="sd">    """</span>
 </span><span id="gluebind.simulation.prep_stage_launch_command--source--__span-0-90"><a id="gluebind.simulation.prep_stage_launch_command--source--__codelineno-0-90" name="gluebind.simulation.prep_stage_launch_command--source--__codelineno-0-90"></a>    <span class="n">code</span> <span class="o">=</span> <span class="p">(</span>
@@ -5378,7 +5378,7 @@ periodic image (:func:<code>closest_periodic_image</code>).</p>
 </span><span id="gluebind.simulation.run_steered_md--source--__span-0-510"><a id="gluebind.simulation.run_steered_md--source--__codelineno-0-510" name="gluebind.simulation.run_steered_md--source--__codelineno-0-510"></a>
 </span><span id="gluebind.simulation.run_steered_md--source--__span-0-511"><a id="gluebind.simulation.run_steered_md--source--__codelineno-0-511" name="gluebind.simulation.run_steered_md--source--__codelineno-0-511"></a>    <span class="c1"># Fixed RMSD + Boresch restraints reference the equilibrated *input* structure and</span>
 </span><span id="gluebind.simulation.run_steered_md--source--__span-0-512"><a id="gluebind.simulation.run_steered_md--source--__codelineno-0-512" name="gluebind.simulation.run_steered_md--source--__codelineno-0-512"></a>    <span class="c1"># are applied BEFORE minimisation/heating, so the regions are held rigid throughout</span>
-</span><span id="gluebind.simulation.run_steered_md--source--__span-0-513"><a id="gluebind.simulation.run_steered_md--source--__codelineno-0-513" name="gluebind.simulation.run_steered_md--source--__codelineno-0-513"></a>    <span class="c1"># — rather than referencing a post-heat snapshot the structure has already drifted</span>
+</span><span id="gluebind.simulation.run_steered_md--source--__span-0-513"><a id="gluebind.simulation.run_steered_md--source--__codelineno-0-513" name="gluebind.simulation.run_steered_md--source--__codelineno-0-513"></a>    <span class="c1"># - rather than referencing a post-heat snapshot the structure has already drifted</span>
 </span><span id="gluebind.simulation.run_steered_md--source--__span-0-514"><a id="gluebind.simulation.run_steered_md--source--__codelineno-0-514" name="gluebind.simulation.run_steered_md--source--__codelineno-0-514"></a>    <span class="c1"># into (matches run_window and the production run).</span>
 </span><span id="gluebind.simulation.run_steered_md--source--__span-0-515"><a id="gluebind.simulation.run_steered_md--source--__codelineno-0-515" name="gluebind.simulation.run_steered_md--source--__codelineno-0-515"></a>    <span class="n">reference</span> <span class="o">=</span> <span class="n">positions</span>
 </span><span id="gluebind.simulation.run_steered_md--source--__span-0-516"><a id="gluebind.simulation.run_steered_md--source--__codelineno-0-516" name="gluebind.simulation.run_steered_md--source--__codelineno-0-516"></a>    <span class="k">for</span> <span class="n">region</span><span class="p">,</span> <span class="n">atoms</span> <span class="ow">in</span> <span class="n">rmsd_atoms_bound</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
@@ -6026,7 +6026,7 @@ for this window's <code>cv_type</code>, samples, and writes <code>cv_timeseries.
 
         <p>The command a backend runs (inside the window's work dir) to execute it.</p>
 <p>Reads <code>window.json</code> from the current directory and runs the window there,
-so a backend only has to set the job's working directory — no arguments to
+so a backend only has to set the job's working directory - no arguments to
 thread through. This is the <code>python -c</code> seam that keeps v1 free of any CLI.</p>
 
 
@@ -6044,7 +6044,7 @@ thread through. This is the <code>python -c</code> seam that keeps v1 free of an
 </span><span id="gluebind.simulation.window_launch_command--source--__span-0-118"><a id="gluebind.simulation.window_launch_command--source--__codelineno-0-118" name="gluebind.simulation.window_launch_command--source--__codelineno-0-118"></a><span class="w">    </span><span class="sd">"""The command a backend runs (inside the window's work dir) to execute it.</span>
 </span><span id="gluebind.simulation.window_launch_command--source--__span-0-119"><a id="gluebind.simulation.window_launch_command--source--__codelineno-0-119" name="gluebind.simulation.window_launch_command--source--__codelineno-0-119"></a>
 </span><span id="gluebind.simulation.window_launch_command--source--__span-0-120"><a id="gluebind.simulation.window_launch_command--source--__codelineno-0-120" name="gluebind.simulation.window_launch_command--source--__codelineno-0-120"></a><span class="sd">    Reads ``window.json`` from the current directory and runs the window there,</span>
-</span><span id="gluebind.simulation.window_launch_command--source--__span-0-121"><a id="gluebind.simulation.window_launch_command--source--__codelineno-0-121" name="gluebind.simulation.window_launch_command--source--__codelineno-0-121"></a><span class="sd">    so a backend only has to set the job's working directory — no arguments to</span>
+</span><span id="gluebind.simulation.window_launch_command--source--__span-0-121"><a id="gluebind.simulation.window_launch_command--source--__codelineno-0-121" name="gluebind.simulation.window_launch_command--source--__codelineno-0-121"></a><span class="sd">    so a backend only has to set the job's working directory - no arguments to</span>
 </span><span id="gluebind.simulation.window_launch_command--source--__span-0-122"><a id="gluebind.simulation.window_launch_command--source--__codelineno-0-122" name="gluebind.simulation.window_launch_command--source--__codelineno-0-122"></a><span class="sd">    thread through. This is the ``python -c`` seam that keeps v1 free of any CLI.</span>
 </span><span id="gluebind.simulation.window_launch_command--source--__span-0-123"><a id="gluebind.simulation.window_launch_command--source--__codelineno-0-123" name="gluebind.simulation.window_launch_command--source--__codelineno-0-123"></a><span class="sd">    """</span>
 </span><span id="gluebind.simulation.window_launch_command--source--__span-0-124"><a id="gluebind.simulation.window_launch_command--source--__codelineno-0-124" name="gluebind.simulation.window_launch_command--source--__codelineno-0-124"></a>    <span class="n">code</span> <span class="o">=</span> <span class="s2">"from gluebind.simulation.window import run_window; run_window('.')"</span>

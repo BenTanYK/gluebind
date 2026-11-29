@@ -3003,15 +3003,15 @@
 
     <div class="doc doc-contents first">
 
-        <p>OpenMM restraint/CV force builders — the single source of the geometry.</p>
+        <p>OpenMM restraint/CV force builders - the single source of the geometry.</p>
 <p>The three template <code>run_window.py</code> scripts each rebuilt (and copy-pasted) the
 Boresch/RMSD/distance forces inline; here they live once:</p>
 <ul>
-<li>:mod:<code>gluebind.restraints.boresch</code> — the 5-DoF Boresch geometry, fixed
+<li>:mod:<code>gluebind.restraints.boresch</code> - the 5-DoF Boresch geometry, fixed
   restraints, and biased CVs;</li>
-<li>:mod:<code>gluebind.restraints.rmsd</code> — harmonic RMSD restraints (fixed or moving);</li>
-<li>:mod:<code>gluebind.restraints.separation</code> — the interface-CoM distance CV + bias;</li>
-<li>:mod:<code>gluebind.restraints.system_builder</code> — shared system setup, heating and
+<li>:mod:<code>gluebind.restraints.rmsd</code> - harmonic RMSD restraints (fixed or moving);</li>
+<li>:mod:<code>gluebind.restraints.separation</code> - the interface-CoM distance CV + bias;</li>
+<li>:mod:<code>gluebind.restraints.system_builder</code> - shared system setup, heating and
   the CV sampling loop.</li>
 </ul>
 <p>OpenMM is imported when these modules load, so import them explicitly (they are

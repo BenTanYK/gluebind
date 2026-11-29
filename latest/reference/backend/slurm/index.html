@@ -3114,11 +3114,11 @@
 
     <div class="doc doc-contents first">
 
-        <p>SLURM backend — the v1 execution path.</p>
+        <p>SLURM backend - the v1 execution path.</p>
 <p>Scaffolds one umbrella-sampling window into one sbatch job and submits it. Many
 such jobs are submitted independently and SLURM spreads them across the nodes of
 the configured partition (targeting specific nodes is done with a <code>nodelist</code>
-entry in :attr:<code>SlurmConfig.extra_options</code>). Submitted jobs are <em>detached</em> — they
+entry in :attr:<code>SlurmConfig.extra_options</code>). Submitted jobs are <em>detached</em> - they
 outlive the driver. A resumed driver polls the recorded handles against
 <code>squeue</code> and refuses to start while any are still queued or running.</p>
 
@@ -3286,7 +3286,7 @@ outlive the driver. A resumed driver polls the recorded handles against
 FAILED; PENDING is PENDING; every other listed state is RUNNING. Whether a
 job actually succeeded is decided by the caller from its output files.</p>
 <p>Ended jobs drop out of <code>squeue</code> after a while, so a job no longer listed
-is FINISHED — except one submitted by this process that has never been
+is FINISHED - except one submitted by this process that has never been
 seen, which is held RUNNING for <code>job_submission_wait</code> seconds so a
 not-yet-visible job is not mistaken for finished. Handles not submitted by
 this process (a resumed run) have no grace basis, so absence means FINISHED.</p>
@@ -3336,7 +3336,7 @@ this process (a resumed run) have no grace basis, so absence means FINISHED.</p>
 </span><span id="gluebind.backend.slurm.SlurmBackend.poll--source--__span-0-108"><a id="gluebind.backend.slurm.SlurmBackend.poll--source--__codelineno-0-108" name="gluebind.backend.slurm.SlurmBackend.poll--source--__codelineno-0-108"></a><span class="sd">    job actually succeeded is decided by the caller from its output files.</span>
 </span><span id="gluebind.backend.slurm.SlurmBackend.poll--source--__span-0-109"><a id="gluebind.backend.slurm.SlurmBackend.poll--source--__codelineno-0-109" name="gluebind.backend.slurm.SlurmBackend.poll--source--__codelineno-0-109"></a>
 </span><span id="gluebind.backend.slurm.SlurmBackend.poll--source--__span-0-110"><a id="gluebind.backend.slurm.SlurmBackend.poll--source--__codelineno-0-110" name="gluebind.backend.slurm.SlurmBackend.poll--source--__codelineno-0-110"></a><span class="sd">    Ended jobs drop out of ``squeue`` after a while, so a job no longer listed</span>
-</span><span id="gluebind.backend.slurm.SlurmBackend.poll--source--__span-0-111"><a id="gluebind.backend.slurm.SlurmBackend.poll--source--__codelineno-0-111" name="gluebind.backend.slurm.SlurmBackend.poll--source--__codelineno-0-111"></a><span class="sd">    is FINISHED — except one submitted by this process that has never been</span>
+</span><span id="gluebind.backend.slurm.SlurmBackend.poll--source--__span-0-111"><a id="gluebind.backend.slurm.SlurmBackend.poll--source--__codelineno-0-111" name="gluebind.backend.slurm.SlurmBackend.poll--source--__codelineno-0-111"></a><span class="sd">    is FINISHED - except one submitted by this process that has never been</span>
 </span><span id="gluebind.backend.slurm.SlurmBackend.poll--source--__span-0-112"><a id="gluebind.backend.slurm.SlurmBackend.poll--source--__codelineno-0-112" name="gluebind.backend.slurm.SlurmBackend.poll--source--__codelineno-0-112"></a><span class="sd">    seen, which is held RUNNING for ``job_submission_wait`` seconds so a</span>
 </span><span id="gluebind.backend.slurm.SlurmBackend.poll--source--__span-0-113"><a id="gluebind.backend.slurm.SlurmBackend.poll--source--__codelineno-0-113" name="gluebind.backend.slurm.SlurmBackend.poll--source--__codelineno-0-113"></a><span class="sd">    not-yet-visible job is not mistaken for finished. Handles not submitted by</span>
 </span><span id="gluebind.backend.slurm.SlurmBackend.poll--source--__span-0-114"><a id="gluebind.backend.slurm.SlurmBackend.poll--source--__codelineno-0-114" name="gluebind.backend.slurm.SlurmBackend.poll--source--__codelineno-0-114"></a><span class="sd">    this process (a resumed run) have no grace basis, so absence means FINISHED.</span>
