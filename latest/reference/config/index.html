@@ -5602,10 +5602,10 @@ default to automatic selection from RMSF minima.</p>
       &lt;small class=&quot;doc doc-label doc-label-class-attribute&quot;&gt;&lt;code&gt;class-attribute&lt;/code&gt;&lt;/small&gt;
       &lt;small class=&quot;doc doc-label doc-label-instance-attribute&quot;&gt;&lt;code&gt;instance-attribute&lt;/code&gt;&lt;/small&gt;
   &lt;/span&gt; (&lt;code&gt;gluebind.config.BoreschSpec.anchors&lt;/code&gt;)" href="#gluebind.config.BoreschSpec.anchors">anchors</a></code></b>
-              (<code><span title="dict">dict</span>[<span title="str">str</span>, <span title="int">int</span>] | <span title="typing.Literal">Literal</span>[&#39;auto&#39;]</code>)
+              (<code><span title="dict">dict</span>[<span title="str">str</span>, <span title="int">int</span>] | <span title="typing.Literal">Literal</span>[&#39;auto&#39;, &#39;auto_shared&#39;]</code>)
           –
           <div class="doc-md-description">
-            <p>Either <code>"auto"</code> or an explicit mapping with keys <code>b</code>, <code>c</code>, <code>B</code>,</p>
+            <p>Where the four non-bonded anchors come from.</p>
           </div>
         </li>
     </ul>
@@ -5635,16 +5635,29 @@ default to automatic selection from RMSF minima.</p>
   </span>
 
 <a href="#gluebind.config.BoreschSpec.anchors" class="headerlink" title="Permanent link">#</a></h3>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">anchors</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="int">int</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="typing.Literal">Literal</span></span><span class="p">[</span><span class="s1">'auto'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'auto'</span>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">anchors</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="int">int</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="typing.Literal">Literal</span></span><span class="p">[</span><span class="s2">"auto"</span><span class="p">,</span> <span class="s2">"auto_shared"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="s2">"auto"</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span>
 </span></code></pre></div>
 
     <div class="doc doc-contents ">
 
-        <p>Either <code>"auto"</code> or an explicit mapping with keys <code>b</code>, <code>c</code>, <code>B</code>,
-<code>C</code> to 1-based residue IDs from the corresponding input topology.</p>
-<p><code>b</code> and <code>c</code> refer to receptor residues; <code>B</code> and <code>C</code> refer to target
-residues. Each residue must contain exactly one CA atom. The resolved
-complex atom indices are stored internally in the run state.</p>
+        <p>Where the four non-bonded anchors come from.</p>
+<p><code>"auto"</code> selects them from RMSF minima, per equilibration replicate - so
+under <code>ensemble_from: equilibration</code> the replicates may pick different
+anchors, and the spread of their binding free energies then includes the
+anchor choice.</p>
+<p><code>"auto_shared"</code> selects them once, from replicate 1, and reuses them for
+every replicate. Each replicate still resolves its own interface groups,
+window centres and Boresch equilibrium values from its own trajectory; only
+the four anchor atoms are held fixed, so the replicates differ in sampling
+rather than in protocol. Outside ensemble equilibration there is a single
+resolution and this behaves exactly like <code>"auto"</code>.</p>
+<p>An explicit mapping names <code>b</code>, <code>c</code>, <code>B</code>, <code>C</code> as 1-based residue IDs
+from the corresponding input topology, and applies to every replicate as
+<code>"auto_shared"</code> does. <code>b</code> and <code>c</code> refer to receptor residues; <code>B</code> and
+<code>C</code> to target residues. Each residue must contain exactly one CA atom. The
+resolved complex atom indices are stored internally in the run state.</p>
 
     </div>
 
