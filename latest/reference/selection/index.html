@@ -3115,7 +3115,7 @@
 picked anchors by eye from RMSF plots with a manual collinearity check. Here that
 is automated:</p>
 <ul>
-<li>:mod:<code>gluebind.selection.rmsf</code> - Cα RMSF over the equilibration trajectory and
+<li>:mod:<code>gluebind.selection.rmsf</code> - CA RMSF over the equilibration trajectory and
   the local-minimum candidate pool;</li>
 <li>:mod:<code>gluebind.selection.dssp</code> - MDAnalysis DSSP filter (keep α-helix/β-sheet);</li>
 <li>:mod:<code>gluebind.selection.geometry</code> - angle/dihedral/collinearity/circular
@@ -3233,7 +3233,7 @@ is automated:</p>
             <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;interface_residues&lt;/span&gt; (&lt;code&gt;gluebind.selection.interface_residues&lt;/code&gt;)" href="#gluebind.selection.interface_residues">interface_residues</a></code></b>
             –
             <div class="doc-md-description">
-              <p>Indices (into each input array) of residues with a Cα-Cα pair within <code>cutoff</code>.</p>
+              <p>Indices (into each input array) of residues with a CA-CA pair within <code>cutoff</code>.</p>
             </div>
           </li>
           <li class="doc-section-item field-body">
@@ -3613,7 +3613,7 @@ collinearity - but let them proceed.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Indices (into each input array) of residues with a Cα-Cα pair within <code>cutoff</code>.</p>
+        <p>Indices (into each input array) of residues with a CA-CA pair within <code>cutoff</code>.</p>
 <p>Returns <code>(rec_indices, lig_indices)</code> - sorted lists of positions in
 <code>rec_ca_coords</code> / <code>lig_ca_coords</code> respectively (Å).</p>
 
@@ -3635,7 +3635,7 @@ collinearity - but let them proceed.</p>
 <span class="normal"><a href="#gluebind.selection.interface_residues--source--__codelineno-0-27">27</a></span>
 <span class="normal"><a href="#gluebind.selection.interface_residues--source--__codelineno-0-28">28</a></span>
 <span class="normal"><a href="#gluebind.selection.interface_residues--source--__codelineno-0-29">29</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.selection.interface_residues--source--__span-0-15"><a id="gluebind.selection.interface_residues--source--__codelineno-0-15" name="gluebind.selection.interface_residues--source--__codelineno-0-15"></a><span class="k">def</span><span class="w"> </span><span class="nf">interface_residues</span><span class="p">(</span><span class="n">rec_ca_coords</span><span class="p">,</span> <span class="n">lig_ca_coords</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">12.0</span><span class="p">):</span>
-</span><span id="gluebind.selection.interface_residues--source--__span-0-16"><a id="gluebind.selection.interface_residues--source--__codelineno-0-16" name="gluebind.selection.interface_residues--source--__codelineno-0-16"></a><span class="w">    </span><span class="sd">"""Indices (into each input array) of residues with a Cα-Cα pair within ``cutoff``.</span>
+</span><span id="gluebind.selection.interface_residues--source--__span-0-16"><a id="gluebind.selection.interface_residues--source--__codelineno-0-16" name="gluebind.selection.interface_residues--source--__codelineno-0-16"></a><span class="w">    </span><span class="sd">"""Indices (into each input array) of residues with a CA-CA pair within ``cutoff``.</span>
 </span><span id="gluebind.selection.interface_residues--source--__span-0-17"><a id="gluebind.selection.interface_residues--source--__codelineno-0-17" name="gluebind.selection.interface_residues--source--__codelineno-0-17"></a>
 </span><span id="gluebind.selection.interface_residues--source--__span-0-18"><a id="gluebind.selection.interface_residues--source--__codelineno-0-18" name="gluebind.selection.interface_residues--source--__codelineno-0-18"></a><span class="sd">    Returns ``(rec_indices, lig_indices)`` - sorted lists of positions in</span>
 </span><span id="gluebind.selection.interface_residues--source--__span-0-19"><a id="gluebind.selection.interface_residues--source--__codelineno-0-19" name="gluebind.selection.interface_residues--source--__codelineno-0-19"></a><span class="sd">    ``rec_ca_coords`` / ``lig_ca_coords`` respectively (Å).</span>
