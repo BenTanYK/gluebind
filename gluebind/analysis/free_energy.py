@@ -1,7 +1,6 @@
 """Geometric-route free-energy contributions from umbrella-sampling PMFs.
 
-Ported from the ``US_protocol_template`` analysis - *not* a3fe's alchemical
-MBAR/TI. gluebind is a geometric-route + umbrella-sampling method, so each stage
+Within the geometric-route + umbrella-sampling method, each stage
 yields a PMF (via WHAM) which is turned into a free-energy contribution by the
 integrals below. The standard-state binding free energy is their sum:
 
@@ -230,12 +229,15 @@ def contribution_converged(
 ) -> bool:
     """Whether a stage's contribution integrand is bracketed by its windows.
 
-    Applies the paper's convergence criterion (SI): the integrand(s) must decay to
+    Applies Tan et al.'s convergence criterion [1]: the integrand(s) must decay to
     ``< tol`` (1%) of their maximum at both CV extremes, so ``> 98 %`` of the
     contribution is captured. For RMSD/Boresch this checks the numerator
     ``exp(-b W)`` and denominator ``exp(-b (W + ½k(η-η₀)²))``; for separation, the
     ``exp(-b (W(r)-W(r*)))`` integrand up to ``r_star``. Poor decay means windows
     should be added at the offending extreme.
+
+    [1] B. Tan, A. Ciulli and J. Michel, J. Chem. Theory Comput.,
+    (2026), 22(21), 11662-11675.
     """
     beta = _beta(temperature)
     cv = np.asarray(cv, dtype=float)

@@ -37,8 +37,8 @@ def wham_units(
     """Convert a window centre + force constant to WHAM units (nm / rad).
 
     * Boresch - rad and kcal/mol/rad² (no conversion).
-    * RMSD - centre Å→nm (×0.1), k Å⁻²→nm⁻² (×100).
-    * Separation - centre already nm, k Å⁻²→nm⁻² (×100).
+    * RMSD - centre Å→nm (x0.1), k Å⁻²→nm⁻² (x100).
+    * Separation - centre already nm, k Å⁻²→nm⁻² (x100).
     """
     if cv_type == "boresch":
         return centre, force_constant
