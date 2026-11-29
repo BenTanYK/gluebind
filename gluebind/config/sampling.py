@@ -39,11 +39,17 @@ class WindowSampling(pydantic.BaseModel):
     apply_red: bool = True
     """Whether RED detects and removes this CV's equilibration at analysis.
 
+    ``False`` passes the complete recorded timeseries to WHAM: no detection, and
+    no ``red_fallback_ns`` discard either, since that fallback only covers RED
+    failing or being unavailable while it is switched on. Off for Boresch by
+    default, which uses the fixed ``equil_discard_ns`` instead.
+
     Independent of ``equil_discard_ns``, which discards before recording even
-    begins: with both set, a window drops its first ``equil_discard_ns`` and RED
-    then truncates what was recorded. Off for Boresch by default, where the
-    fixed discard is used instead. With RED unavailable, the first
-    ``red_fallback_ns`` of the window is dropped instead."""
+    begins, so the two stack rather than being alternatives: with both set, a
+    window drops its first ``equil_discard_ns`` and RED then truncates what was
+    recorded. Preferring this one keeps the choice reversible - the raw file
+    stays on disk and the truncation is re-derived on every ``analyse()``,
+    whereas a sampling-time discard is gone for good."""
     window_spacing: float | None = None
     """Spacing between window centres. ``None`` when ``centres`` is given, or
     when the range is derived at runtime (e.g. Boresch from the unrestrained-MD
