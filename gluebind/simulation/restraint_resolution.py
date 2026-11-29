@@ -150,13 +150,13 @@ def write_rmsf_report(
 ) -> dict[str, str]:
     """Write the per-protein RMSF reports from an equilibration DCD.
 
-    For each protein, ``rmsf_<protein>.dat`` lists the Cα RMSF per residue and
+    For each protein, ``rmsf_<protein>.dat`` lists the CA RMSF per residue and
     ``rmsf_<protein>.png`` plots it. Residues are given in both numberings: the
     protein's input topology (what ``restraints.boresch.anchors`` and the RMSD
     selections use) and the assembled complex (the equilibrated ``.prm7``), and so
-    are the Cα atom indices (0-based).
+    are the CA atom indices (0-based).
 
-    ``anchors`` are the Boresch anchors as complex Cα atom indices (``b``/``c`` in
+    ``anchors`` are the Boresch anchors as complex CA atom indices (``b``/``c`` in
     the receptor, ``B``/``C`` in the target), marked on the plots. Without them,
     manually configured anchors are shown if they resolve. The plot is a
     convenience: if it cannot be drawn, a warning is printed and the report is

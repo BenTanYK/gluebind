@@ -61,7 +61,7 @@ class GlueInput(pydantic.BaseModel):
 
     ``assign_to`` records which protein's RMSD CV the glue heavy atoms join
     (chosen by whichever protein the glue binds more strongly). It also drives
-    the all-Cα default: the assigned protein's default CV includes the glue.
+    the all-CA default: the assigned protein's default CV includes the glue.
 
     Requirement: the glue residue must be named ``MOL`` in the input file. gluebind
     resolves the glue's heavy atoms by that residue name throughout (matching the

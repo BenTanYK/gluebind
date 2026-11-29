@@ -2,7 +2,7 @@
 
 The five Boresch DoFs as ordered anchor-point sequences, where ``a``/``A`` are the
 receptor/ligand interface centroids and ``b``,``c``/``B``,``C`` are the
-receptor/ligand Cα anchors:
+receptor/ligand CA anchors:
 
     thetaA = angle(b, a, A)        phiA = dihedral(c, b, a, A)
     thetaB = angle(a, A, B)        phiB = dihedral(b, a, A, B)

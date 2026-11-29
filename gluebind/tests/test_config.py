@@ -295,7 +295,7 @@ def test_always_on_requires_explicit_rmsd_cvs():
         protein="receptor", selection="resid 116-158", force_constant=100.0
     )
     with pytest.raises(ValueError, match="always_on restraints require"):
-        RestraintsConfig(always_on=[ao])  # all-Cα default + always_on unsupported
+        RestraintsConfig(always_on=[ao])  # all-CA default + always_on unsupported
     # with explicit rmsd_cvs it is fine
     RestraintsConfig(
         rmsd_cvs=[RmsdCVSpec(name="R", protein="receptor", selection="resid 1")],

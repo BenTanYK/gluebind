@@ -1,7 +1,7 @@
 """Interface detection between two proteins (pure numpy).
 
-Given the Cα coordinates of the two proteins, find the residues that form the
-interface (any Cα-Cα pair within a cutoff). Used to build the Boresch bonded
+Given the CA coordinates of the two proteins, find the residues that form the
+interface (any CA-CA pair within a cutoff). Used to build the Boresch bonded
 anchors (interface centroids) and, by default, to focus restraints on the
 interface. Kept pure so it is unit-tested; the MDAnalysis coordinate/index
 extraction lives in the resolver.
@@ -13,7 +13,7 @@ import numpy as np
 
 
 def interface_residues(rec_ca_coords, lig_ca_coords, *, cutoff: float = 12.0):
-    """Indices (into each input array) of residues with a Cα-Cα pair within ``cutoff``.
+    """Indices (into each input array) of residues with a CA-CA pair within ``cutoff``.
 
     Returns ``(rec_indices, lig_indices)`` - sorted lists of positions in
     ``rec_ca_coords`` / ``lig_ca_coords`` respectively (Å).

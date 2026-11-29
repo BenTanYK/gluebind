@@ -1,7 +1,7 @@
 """Integration tier: BioSimSpace prep + restraint-context resolution on 1FAP.
 
 Needs BioSimSpace + a GPU (real parameterise/solvate/equilibrate + bulk extraction).
-Runs ``prepare()`` with tiny runtimes on the 1FAP fixture (all-Cα default; dry and
+Runs ``prepare()`` with tiny runtimes on the 1FAP fixture (all-CA default; dry and
 wet), then resolves ``build_restraint_context`` - the real exercise of the BSS /
 MDAnalysis layer the unit suite can only mock, including the input->complex atom map
 on the real ``TER`` split and (for the wet case) crystal waters via ``inputs.waters``.
@@ -86,9 +86,9 @@ def test_prepare_produces_manifest_and_context(
 
     # context resolves against the real topologies via the verified atom map
     ctx = build_restraint_context(prepared, cfg)
-    assert ctx.rec_group and ctx.lig_group  # interface Cα groups detected
+    assert ctx.rec_group and ctx.lig_group  # interface CA groups detected
     assert set(ctx.anchors) == {"b", "c", "B", "C"}  # four Boresch anchors selected
-    assert set(ctx.rmsd_order) == {"receptor", "target"}  # all-Cα default regions
+    assert set(ctx.rmsd_order) == {"receptor", "target"}  # all-CA default regions
     assert set(ctx.rmsd_bulk) == {"receptor", "target"}  # bulk targets for both
 
     # The complex keeps the crystal waters, if any, and nothing solvation added.

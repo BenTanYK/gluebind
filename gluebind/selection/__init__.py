@@ -4,7 +4,7 @@ Unlike the other layers, this has no template to port - the original workflow
 picked anchors by eye from RMSF plots with a manual collinearity check. Here that
 is automated:
 
-* :mod:`gluebind.selection.rmsf` - Cα RMSF over the equilibration trajectory and
+* :mod:`gluebind.selection.rmsf` - CA RMSF over the equilibration trajectory and
   the local-minimum candidate pool;
 * :mod:`gluebind.selection.dssp` - MDAnalysis DSSP filter (keep α-helix/β-sheet);
 * :mod:`gluebind.selection.geometry` - angle/dihedral/collinearity/circular

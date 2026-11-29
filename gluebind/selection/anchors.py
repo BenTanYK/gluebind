@@ -1,6 +1,6 @@
 """Automated Boresch anchor selection.
 
-Given candidate receptor/ligand Cα atoms (RMSF minima, secondary-structure
+Given candidate receptor/ligand CA atoms (RMSF minima, secondary-structure
 filtered) and their coordinates over the equilibration trajectory, enumerate the
 non-bonded anchor sets (b, c from the receptor; B, C from the ligand), reject any
 with a near-collinear triple, and pick the set whose five Boresch DoFs have the

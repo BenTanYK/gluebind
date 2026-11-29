@@ -5,7 +5,7 @@ The six anchor points are:
 * ``a`` - receptor interface centroid (a multi-atom group), ``A`` - ligand
   interface centroid (multi-atom group); these are the bonded pair also used as
   the separation CV endpoints.
-* ``b``, ``c`` - receptor Cα anchors; ``B``, ``C`` - ligand Cα anchors.
+* ``b``, ``c`` - receptor CA anchors; ``B``, ``C`` - ligand CA anchors.
 
 The five restrained degrees of freedom, as ordered anchor sequences, are the
 single source of truth (the template repeats these across three scripts):
