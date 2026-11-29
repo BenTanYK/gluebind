@@ -3873,9 +3873,15 @@ change what a run <em>writes</em>, never what it samples:</p>
   <code>sampling.strip_solvent</code>, <code>sampling.trajectory_interval_steps</code> and
   <code>sampling.production_trajectory_interval_steps</code>. Hashing these would
   mean that noticing a disk is filling up, and turning trajectories off,
-  abandons the run - which is precisely when the setting is wanted.</li>
+  abandons the run - which is precisely when the setting is wanted;</li>
+<li>each schedule's <code>apply_red</code>, which chooses how a <em>finished</em> window's
+  equilibration is removed at analysis. Re-analysing a complete run with
+  it on or off is exactly the comparison it exists for, and hashing it
+  would abort that.</li>
 </ul>
-<p>Everything a window actually samples stays in the hash.</p>
+<p>Everything a window actually samples stays in the hash. Note that an
+<code>apply_red</code> set through <code>overrides</code> is not reachable by this
+exclusion and does enter the hash.</p>
 
     </div>
 
