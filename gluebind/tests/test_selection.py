@@ -17,8 +17,8 @@ from gluebind.selection import (
     total_dof_variance,
     validate_manual_anchors,
 )
-from gluebind.selection.geometry import angle, circular_variance, dihedral, is_collinear
 from gluebind.selection.equilibration import detect_interface_equilibration
+from gluebind.selection.geometry import angle, circular_variance, dihedral, is_collinear
 
 # ---- geometry --------------------------------------------------------------
 
@@ -64,7 +64,7 @@ def test_secondary_structure_and_structured_residues_use_first_dssp_frame(monkey
     class FakeDSSP:
         def __init__(self, universe):
             self.universe = universe
-            self.results = types.SimpleNamespace(dssp=[['H', 'T', 'E']])
+            self.results = types.SimpleNamespace(dssp=[["H", "T", "E"]])
 
         def run(self):
             return self

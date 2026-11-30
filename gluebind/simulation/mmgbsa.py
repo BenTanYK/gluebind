@@ -58,8 +58,12 @@ def aggregate_replicates(results: Mapping[int, dict]) -> dict:
         for k in order
     }
     if len(ordered) == 1:
-        return {**shared, "n_replicates": 1, "sem_source": "blocks",
-                "per_replicate": per_replicate}
+        return {
+            **shared,
+            "n_replicates": 1,
+            "sem_source": "blocks",
+            "per_replicate": per_replicate,
+        }
 
     def mean_and_sem(values: list[float]) -> tuple[float, float]:
         return statistics.fmean(values), statistics.stdev(values) / math.sqrt(
@@ -84,6 +88,8 @@ def aggregate_replicates(results: Mapping[int, dict]) -> dict:
         "saltcon_M": shared["saltcon_M"],
         "settings": shared["settings"],
     }
+
+
 EXECUTABLES = ("ante-MMPBSA.py", "cpptraj", "MMPBSA.py")
 CONTACT_CUTOFF_A = 5.0
 """A scored frame must have a receptor-target heavy-atom pair within this distance."""

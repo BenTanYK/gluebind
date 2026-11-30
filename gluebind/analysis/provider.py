@@ -5,7 +5,7 @@ writes a WHAM metadata file per replicate, runs the Grossfield ``wham`` binary
 (locally on the driver, or as a submitted SLURM job - resolved question 1), loads
 the per-replicate PMFs, and averages them. The returned callable is exactly the
 ``pmf_provider`` the runner uses for the Boresch equilibrium-value feedback and
-that :meth:`Calculation.analyse` uses for the final contributions.
+that :meth:`Calculation.free_energy` uses for the final contributions.
 
 Unit handling is centralised in :func:`wham_units`: CV timeseries are recorded in
 nm (RMSD/separation) or rad (Boresch), so window centres (Å for RMSD, nm for
@@ -17,7 +17,9 @@ from __future__ import annotations
 
 import pathlib
 import shutil
+import warnings
 
+from gluebind.analysis.context import WindowSeries
 from gluebind.analysis.pmf import average_pmfs
 from gluebind.analysis.wham import (
     build_wham_command,
@@ -92,6 +94,16 @@ class WhamPmfProvider:
         self.numpad = numpad
         self.hist_margin = hist_margin
         self.red_fallback_ns = red_fallback_ns
+        self._fallbacks: set[tuple[str, str]] = set()
+        """``(stage, method)`` pairs already warned about, so a stage of 200
+        windows warns once rather than 200 times."""
+        self.series: dict[tuple[str, int], list[WindowSeries]] = {}
+        """``(stage name, replicate) -> windows``, recorded as WHAM consumed them.
+
+        The downstream QC steps read this instead of walking the run directory or
+        re-parsing the metafiles, so they see exactly the files that produced the
+        PMF. Populated on every call; a stage analysed twice keeps the latest.
+        """
 
     def __call__(self, stage):
         schedule = self.config.sampling.for_cv(stage.cv_type, stage.name)
@@ -115,10 +127,26 @@ class WhamPmfProvider:
         replicate_pmfs = []
         for replicate in stage.replicates:
             entries = []
+            recorded: list[WindowSeries] = []
             for window in stage.windows_for(replicate):
-                timeseries = self._resolve_timeseries(stage, window)
+                raw, used, method = self._resolve_timeseries(stage, window)
                 centre, k_wham = wham_units(stage.cv_type, window.centre, k)
-                entries.append((timeseries, centre, k_wham))
+                entries.append((str(used), centre, k_wham))
+                recorded.append(
+                    WindowSeries(
+                        stage_name=stage.name,
+                        cv_type=stage.cv_type,
+                        dof=stage.dof,
+                        replicate=replicate,
+                        label=window.label,
+                        centre=window.centre,
+                        force_constant=k,
+                        raw_path=raw,
+                        used_path=used,
+                        red_method=method,
+                    )
+                )
+            self.series[(stage.name, replicate)] = recorded
             metafile = write_metafile(
                 entries, stage.base_dir / f"metafile_run{replicate:02d}.txt"
             )
@@ -127,8 +155,8 @@ class WhamPmfProvider:
             replicate_pmfs.append(load_pmf(pmf_out))
 
         cv, mean, _sem = average_pmfs(replicate_pmfs)
-        # Return the per-replicate free energies too, so analyse() can propagate the
-        # spread across independent repeats into a ΔG uncertainty.
+        # Return the per-replicate free energies too, so free_energy() can propagate
+        # the spread across independent repeats into a ΔG uncertainty.
         return cv, mean, [fe for _, fe in replicate_pmfs]
 
     def _num_bins(self, cv_type: str) -> int:
@@ -140,8 +168,57 @@ class WhamPmfProvider:
             return self.num_bins.get(cv_type, self._DEFAULT_NUM_BINS[cv_type])
         return self.num_bins
 
-    def _resolve_timeseries(self, stage, window) -> str:
-        """Path to the CV timeseries WHAM should read for this window.
+    def _warn_once(self, stage, method: str) -> None:
+        """Warn the first time a stage falls back, at the point it happens.
+
+        ``report_red_times`` reports this too, but only ``analyse()`` runs it.
+        A bare ``free_energy()`` - which is what :class:`CalcSet` calls for
+        every system - would otherwise truncate windows on a guess and say
+        nothing.
+        """
+        key = (stage.name, method)
+        if key in self._fallbacks:
+            return
+        self._fallbacks.add(key)
+        if method == "unavailable":
+            warnings.warn(
+                "the 'red' package is not installed, so no equilibration "
+                f"detection ran for stage {stage.name!r}: every window instead "
+                f"discards its first {self.red_fallback_ns} ns. Install red, or "
+                "set apply_red=false for this CV to use equil_discard_ns "
+                "deliberately.",
+                stacklevel=2,
+            )
+        else:
+            warnings.warn(
+                f"RED found no equilibration in at least one window of stage "
+                f"{stage.name!r}, which instead discards its first "
+                f"{self.red_fallback_ns} ns - a fixed guess, not a measured "
+                "equilibration time. See analysis/red_times.csv (red_method).",
+                stacklevel=2,
+            )
+
+    def _fallback_index(self, stage, n_samples: int) -> int:
+        """Samples to discard when RED produced no answer for this window.
+
+        The first ``red_fallback_ns`` of the window's sampling time, clamped to
+        0.9 of it, matching the reference us_analysis.py.
+        """
+        schedule = self.config.sampling.for_cv(stage.cv_type, stage.name)
+        frac = min(self.red_fallback_ns / schedule.sampling_time_ns, 0.9)
+        return int(frac * n_samples)
+
+    def _resolve_timeseries(
+        self, stage, window
+    ) -> tuple[pathlib.Path, pathlib.Path, str]:
+        """``(raw, used, method)`` for this window's CV timeseries.
+
+        ``used`` is what WHAM reads; ``raw`` is the untruncated file, kept so
+        that the QC steps can recover how much RED discarded by differencing the
+        two without the sampling path having to record it. ``method`` is how the
+        cut was chosen - ``"none"``, ``"detected"`` or ``"fallback"`` - which the
+        discard alone cannot distinguish: a fallback truncation looks exactly
+        like a detection of the same length.
 
         A timeseries is RED-truncated (equilibration removed) into a ``RED/``
         subdirectory when its schedule sets ``apply_red`` - the default for RMSD
@@ -156,26 +233,35 @@ class WhamPmfProvider:
 
         raw = window.base_dir / CV_TIMESERIES_FILENAME
         if not self.config.sampling.for_cv(stage.cv_type, stage.name).apply_red:
-            return str(raw)
+            return raw, raw, "none"
 
         data = np.loadtxt(raw)
         if data.ndim != 2 or data.shape[0] < 2:
-            return str(raw)  # too short to truncate
+            return raw, raw, "none"  # too short to truncate
 
         try:
             from gluebind.analysis.pmf import detect_equilibration
 
             idx = detect_equilibration(data[:, 1])
-        except Exception:  # noqa: BLE001 - RED found no equilibration or is unavailable
-            schedule = self.config.sampling.for_cv(stage.cv_type, stage.name)
-            frac = min(self.red_fallback_ns / schedule.sampling_time_ns, 0.9)
-            idx = int(frac * data.shape[0])
+            method = "detected"
+        except ImportError:
+            # Distinct from RED failing on this window: the package is absent,
+            # so every window will fall back. Reporting that as "no
+            # equilibration found" would send the reader to their sampling
+            # instead of their environment.
+            idx = self._fallback_index(stage, data.shape[0])
+            method = "unavailable"
+        except Exception:  # noqa: BLE001 - RED found no equilibration here
+            idx = self._fallback_index(stage, data.shape[0])
+            method = "fallback"
+        if method != "detected":
+            self._warn_once(stage, method)
         idx = max(0, min(idx, data.shape[0] - 1))
 
         out = raw.parent / "RED" / raw.name
         out.parent.mkdir(parents=True, exist_ok=True)
         np.savetxt(out, data[idx:])
-        return str(out)
+        return raw, out, method
 
     def _run_wham(self, metafile, pmf_out, params) -> None:
         if self.location == "local":

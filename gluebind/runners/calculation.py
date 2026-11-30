@@ -12,7 +12,7 @@ Two seams are injected because they belong to other phases:
 * ``spec_builder`` - produces a fully-resolved :class:`WindowSpec` for a window
   (topology, coordinates, resolved restraint atom indices). Phase 3 (BioSimSpace
   prep) + Phase 4 (selection) supply the real one; tests supply a trivial one.
-* ``pmf_provider`` (to :meth:`analyse`) - returns ``(cv, pmf)`` for a stage,
+* ``pmf_provider`` (to :meth:`free_energy`) - returns ``(cv, pmf)`` for a stage,
   normally by running WHAM over the stage's windows and averaging replicates.
 
 The Boresch stages are sequential (each DoF's equilibrium value is the previous
@@ -32,6 +32,13 @@ import tempfile
 import warnings
 from collections.abc import Callable, Generator, Iterator, Mapping, Sequence
 
+from gluebind.analysis.context import (
+    ANALYSIS_DIRNAME,
+    AnalysisContext,
+    StagePmf,
+    best_effort,
+    clear_plots,
+)
 from gluebind.analysis.free_energy import (
     binding_free_energy,
     boresch_contribution,
@@ -41,8 +48,13 @@ from gluebind.analysis.free_energy import (
     separation_plateau_reached,
     standard_state_correction,
 )
+from gluebind.analysis.gpu_hours import report_gpu_hours as _report_gpu_hours
 from gluebind.analysis.mmgbsa import MmgbsaSettings
+from gluebind.analysis.overlap import report_cv_overlap as _report_cv_overlap
+from gluebind.analysis.plots import plot_pmfs as _plot_pmfs
 from gluebind.analysis.pmf import pmf_minimum
+from gluebind.analysis.red_times import report_red_times as _report_red_times
+from gluebind.analysis.smd import report_smd as _report_smd
 from gluebind.backend.base import Backend, JobSpec, JobState
 from gluebind.backend.scheduler import Scheduler, SlotPool
 from gluebind.boresch_geometry import DOFS as BORESCH_DOFS
@@ -67,6 +79,7 @@ from gluebind.stop import StopController, StopRequested
 # Force constants live in the config in Å^-2, but the WHAM PMFs (and hence the
 # free-energy integrals) work in nm. 1 Å^-2 = 100 nm^-2.
 _A2_TO_NM2 = 100.0
+# Relative to the run's analysis/ directory, not its root.
 ANALYSIS_RESULT_FILENAME = "analysis.json"
 # The default r* sits this far inside the outermost separation window centre, so
 # W(r*) is always read from a grid point within the sampled windows rather than
@@ -89,11 +102,19 @@ def _sem(values) -> float:
 
 
 def _write_analysis_result(run_dir: pathlib.Path, result: dict) -> pathlib.Path:
-    """Atomically persist the calculation-level analysis result."""
-    run_dir.mkdir(parents=True, exist_ok=True)
-    path = run_dir / ANALYSIS_RESULT_FILENAME
+    """Atomically persist the calculation-level analysis result.
+
+    Written into ``analysis/`` alongside everything else the analysis produces,
+    so one directory holds the whole of it and ``clear_plotting()`` has a single
+    tree to work within.
+    """
+    out_dir = run_dir / ANALYSIS_DIRNAME
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / ANALYSIS_RESULT_FILENAME
     payload = json.dumps(result, indent=2, allow_nan=False)
-    fd, tmp = tempfile.mkstemp(dir=run_dir, prefix=".analysis.", suffix=".tmp")
+    # Staged in the same directory as the target: os.replace is only atomic
+    # within one filesystem.
+    fd, tmp = tempfile.mkstemp(dir=out_dir, prefix=".analysis.", suffix=".tmp")
     try:
         with os.fdopen(fd, "w") as handle:
             handle.write(payload)
@@ -203,6 +224,9 @@ class Calculation(SimulationRunner):
         # spec_builder supplied directly (tests / advanced use) the tree is built now.
         self.groups = self._build_groups() if spec_builder is not None else []
         self.sub_runners = list(self.groups)
+        # Published by free_energy(); the QC steps read it through
+        # _analysis_context(), which computes one on demand.
+        self._analysis: AnalysisContext | None = None
 
     @classmethod
     def from_config(
@@ -419,8 +443,7 @@ class Calculation(SimulationRunner):
             )
             if job_state is not JobState.FINISHED or not result_path.exists():
                 raise RuntimeError(
-                    "RMSF-report job did not produce its result; inspect "
-                    f"{work_dir}"
+                    f"RMSF-report job did not produce its result; inspect {work_dir}"
                 )
         return json.loads(result_path.read_text())
 
@@ -628,7 +651,7 @@ class Calculation(SimulationRunner):
         the single shared one - so the rest of the driver never branches on
         ``ensemble_from``. Resolution is always loaded from the compute-node
         artifact, so trajectory analysis never runs in the driver. Shared by
-        :meth:`prepare` and the re-wiring :meth:`analyse` does in a fresh
+        :meth:`prepare` and the re-wiring :meth:`free_energy` does in a fresh
         process."""
         from gluebind.restraint_context import context_from_data
         from gluebind.spec_builder import SpecBuilder
@@ -1011,9 +1034,7 @@ class Calculation(SimulationRunner):
             queue_len_lim=self.scheduler_config.queue_len_lim
             if self.scheduler_config
             else 2000,
-            poll_interval=(
-                self._effective_poll_interval
-            ),
+            poll_interval=(self._effective_poll_interval),
             slots=job_slots,
             submission_guard=self._stop.submission_permit,
         )
@@ -1381,7 +1402,7 @@ class Calculation(SimulationRunner):
 
     # ---- analyse -----------------------------------------------------------
 
-    def analyse(
+    def free_energy(
         self,
         pmf_provider: PmfProvider | None = None,
         *,
@@ -1390,6 +1411,10 @@ class Calculation(SimulationRunner):
         theta_b_min: float | None = None,
     ) -> dict:
         """Aggregate per-stage PMFs into the standard-state binding free energy.
+
+        This is the free energy on its own, with no plots and no QC reports:
+        cheap, repeatable and safe to call per system from :class:`CalcSet`.
+        :meth:`analyse` wraps it with the rest of the analysis pipeline.
 
         Each replicate is analysed as a complete calculation of its own - its own
         legs, its own ``r*`` and its own analytical correction - because
@@ -1493,9 +1518,7 @@ class Calculation(SimulationRunner):
                 return rmsd_contribution(
                     cv, fe, k_rmsd, unbound=stage.is_bulk, temperature=temp
                 )
-            return separation_contribution(
-                cv, fe, r_star(replicate), temperature=temp
-            )
+            return separation_contribution(cv, fe, r_star(replicate), temperature=temp)
 
         # Every leg is computed per replicate, because a replicate that
         # equilibrated independently has its own anchors (so its own thetaA/thetaB
@@ -1505,6 +1528,10 @@ class Calculation(SimulationRunner):
         legs: dict[int, dict[str, float]] = {}
         # stage name -> (cv_type, [contribution per replicate]) - convergence only
         per_repeat: dict[str, tuple[str, list[float]]] = {}
+        # Kept for the QC steps, which then plot exactly the PMFs that produced
+        # ΔG° rather than re-reading pmf_runNN.txt (which a custom provider need
+        # not have written at all).
+        stage_pmfs: dict[str, StagePmf] = {}
 
         for group, stage in self._iter_stages():
             cv, pmf, *rest = pmf_provider(stage)
@@ -1521,6 +1548,16 @@ class Calculation(SimulationRunner):
                 )
             else:
                 pairs = list(zip(stage.replicates, replicate_pmfs, strict=True))
+
+            stage_pmfs[stage.name] = StagePmf(
+                stage_name=stage.name,
+                cv_type=group.cv_type,
+                dof=stage.dof,
+                cv=cv,
+                mean=pmf,
+                replicates=[replicate for replicate, _fe in pairs],
+                per_replicate=[fe for _replicate, fe in pairs],
+            )
 
             if group.cv_type == "boresch":
                 # Convergence is judged once per stage, on the mean PMF.
@@ -1581,8 +1618,7 @@ class Calculation(SimulationRunner):
 
         if not legs:
             raise RuntimeError(
-                "cannot analyse: no stages produced a PMF; run() the calculation "
-                "first"
+                "cannot analyse: no stages produced a PMF; run() the calculation first"
             )
         # Keyed by the on-disk run name, so analysis.json round-trips through JSON
         # and reads the way the directories do.
@@ -1646,8 +1682,174 @@ class Calculation(SimulationRunner):
             # and is a ranking estimate, not a rigorous standard-state ΔG_bind°.
             "rmsd_included": self._group("rmsd") is not None,
         }
+        # Published only once the free energy is complete, so a failed analysis
+        # cannot leave the QC steps reading a half-built record.
+        self._analysis = AnalysisContext(
+            self.base_dir,
+            self.config,
+            list(self._iter_stages()),
+            series=getattr(pmf_provider, "series", None),
+            pmfs=stage_pmfs,
+        )
         _write_analysis_result(self.base_dir, result)
         return result
+
+    def _analysis_context(self) -> AnalysisContext:
+        """The context from the last :meth:`free_energy`, computing one if needed.
+
+        A QC step called on its own resolves its inputs the same way
+        :meth:`run` auto-calls :meth:`prepare`, so ``calc.plot_pmfs()`` works in
+        a fresh process without the caller having to know what it depends on.
+        """
+        if self._analysis is None:
+            self.free_energy()
+        context = self._analysis
+        if context is None:
+            # free_energy() publishes the context or raises, so reaching here
+            # means it was replaced by something that does neither.
+            raise RuntimeError(
+                "no analysis context was published; free_energy() must either "
+                "publish one or raise"
+            )
+        return context
+
+    def plot_pmfs(self) -> list[pathlib.Path]:
+        """Plot every stage's PMF into ``analysis/pmfs/``, one file per stage.
+
+        Each replicate is drawn individually with their mean over the top: the
+        spread between independent repeats is the most informative convergence
+        diagnostic available here, so it is shown rather than averaged away.
+        """
+        written = _plot_pmfs(self._analysis_context())
+        self._log.info(
+            "plot_pmfs %s: wrote %d figure(s)", self.base_dir.name, len(written)
+        )
+        return written
+
+    def report_red_times(self) -> dict:
+        """Report how much equilibration each window shed, into ``analysis/``.
+
+        Writes ``red_times.csv`` and a histogram of RED's discarded time per CV
+        type. The fixed ``equil_discard_ns`` and RED's truncation are reported
+        in separate columns because they stack: a window drops the fixed amount
+        before recording begins, and RED then truncates what was recorded.
+        """
+        report = _report_red_times(self._analysis_context())
+        self._log.info(
+            "report_red_times %s: %d window(s)",
+            self.base_dir.name,
+            len(report["rows"]),
+        )
+        return report
+
+    def plot_cv_histograms(self) -> dict:
+        """Histogram each stage's CV samples and check its coverage.
+
+        Writes one figure per stage and replicate to ``analysis/cv_histograms/``
+        plus ``overlap_quality.csv``, and warns when a stage leaves a stretch of
+        its CV axis unsampled - the one condition where WHAM extrapolates the
+        PMF rather than measuring it.
+        """
+        report = _report_cv_overlap(self._analysis_context())
+        gaps = [s for s in report["summaries"] if s["gap_warned"]]
+        self._log.info(
+            "plot_cv_histograms %s: %d stage(s), %d with a coverage gap",
+            self.base_dir.name,
+            len(report["summaries"]),
+            len(gaps),
+        )
+        return report
+
+    def report_smd(self) -> dict:
+        """Trace how the complex behaved while it was pulled apart.
+
+        Writes one figure per pull to ``analysis/smd/`` plus ``smd_trace.csv``:
+        the separation achieved against the separation aimed at, and the
+        per-protein and glue RMSDs. The SMD frames are the structures that seed
+        the separation windows, so an instability here is an instability in the
+        umbrella sampling that follows.
+        """
+        report = _report_smd(self._analysis_context())
+        self._log.info(
+            "report_smd %s: %d pull(s), %d frame(s)",
+            self.base_dir.name,
+            len(report["summaries"]),
+            len(report["rows"]),
+        )
+        return report
+
+    def report_gpu_hours(self) -> dict:
+        """Break down GPU time per stage, into ``analysis/``.
+
+        Recovered from the speed each MD worker already reports, so it needs no
+        new instrumentation and works on runs that are already finished. Queue
+        time is excluded and minimisation contributes nothing, having no speed
+        to report; one GPU per job is assumed.
+        """
+        report = _report_gpu_hours(self._analysis_context())
+        self._log.info(
+            "report_gpu_hours %s: %.1f GPU h over %d job(s)",
+            self.base_dir.name,
+            report["total_gpu_hours"],
+            len(report["rows"]),
+        )
+        return report
+
+    def analyse(
+        self,
+        pmf_provider: PmfProvider | None = None,
+        *,
+        r_star_nm: float | None = None,
+        theta_a_min: float | None = None,
+        theta_b_min: float | None = None,
+    ) -> dict:
+        """Run the analysis pipeline and return the binding free energy.
+
+        :meth:`free_energy` computes ΔG° and writes ``analysis/analysis.json``; the QC
+        steps that follow write their plots and reports under ``analysis/``.
+        The return value is :meth:`free_energy`'s, unchanged, so this stays a
+        drop-in for callers that only want the number.
+
+        Each QC step runs best-effort: one that cannot read its inputs warns and
+        is skipped rather than taking the free energy down with it. Use
+        :meth:`free_energy` directly to skip them altogether, which is what
+        :meth:`CalcSet.analyse` does so that a benchmark does not regenerate
+        every system's plots on each re-analysis.
+        """
+        result = self.free_energy(
+            pmf_provider,
+            r_star_nm=r_star_nm,
+            theta_a_min=theta_a_min,
+            theta_b_min=theta_b_min,
+        )
+        with best_effort("plot_pmfs"):
+            self.plot_pmfs()
+        with best_effort("report_red_times"):
+            self.report_red_times()
+        with best_effort("plot_cv_histograms"):
+            self.plot_cv_histograms()
+        with best_effort("report_smd"):
+            self.report_smd()
+        with best_effort("report_gpu_hours"):
+            self.report_gpu_hours()
+        return result
+
+    def clear_plotting(self) -> list[pathlib.Path]:
+        """Delete the figures the analysis produced, returning what was removed.
+
+        The analysis writes a lot of plots, and they are cheap to regenerate by
+        re-running :meth:`analyse`. The reports they accompany are not deleted:
+        ``analysis/analysis.json`` and the QC tables stay.
+
+        Only ``analysis/`` is touched. The RMSF reports and Boresch distribution
+        figures under ``prep/`` are preparation artefacts that no re-analysis
+        would put back, so they are left alone.
+        """
+        removed = clear_plots(self.base_dir / ANALYSIS_DIRNAME)
+        self._log.info(
+            "clear_plotting %s: removed %d plot(s)", self.base_dir.name, len(removed)
+        )
+        return removed
 
     def mmgbsa(
         self,

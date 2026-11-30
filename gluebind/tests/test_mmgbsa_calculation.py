@@ -45,21 +45,20 @@ def _prepare(base_dir, *, glue=False, production_files=True):
     PreparedSystem(
         replicates={
             1: PreparedReplicate(
-            complex_prm7=f"{ELSEWHERE}/output.prm7",
-            complex_rst7=f"{ELSEWHERE}/output.rst7",
-            complex_trajectory=f"{ELSEWHERE}/output.dcd",
-            target_bulk_prm7="t.prm7",
-            target_bulk_rst7="t.rst7",
-            receptor_bulk_prm7="r.prm7",
-            receptor_bulk_rst7="r.rst7",
-            complex_solute_atoms=100,
-            target_bulk_solute_atoms=40,
-            receptor_bulk_solute_atoms=60,
-            glue_assign_to="target" if glue else None,
-            receptor_molecules=[1, 2] if glue else [0, 1],
-            target_molecules=[3] if glue else [2],
-            glue_molecule=0 if glue else None,
-
+                complex_prm7=f"{ELSEWHERE}/output.prm7",
+                complex_rst7=f"{ELSEWHERE}/output.rst7",
+                complex_trajectory=f"{ELSEWHERE}/output.dcd",
+                target_bulk_prm7="t.prm7",
+                target_bulk_rst7="t.rst7",
+                receptor_bulk_prm7="r.prm7",
+                receptor_bulk_rst7="r.rst7",
+                complex_solute_atoms=100,
+                target_bulk_solute_atoms=40,
+                receptor_bulk_solute_atoms=60,
+                glue_assign_to="target" if glue else None,
+                receptor_molecules=[1, 2] if glue else [0, 1],
+                target_molecules=[3] if glue else [2],
+                glue_molecule=0 if glue else None,
             )
         }
     ).dump(base_dir / "prep")

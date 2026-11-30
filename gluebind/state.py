@@ -51,9 +51,7 @@ class RunState(pydantic.BaseModel):
     stage_status: dict[str, str] = pydantic.Field(default_factory=dict)
 
     # Opaque backend job handles: stage name -> replicate -> window label -> id.
-    handles: dict[str, dict[int, dict[str, str]]] = pydantic.Field(
-        default_factory=dict
-    )
+    handles: dict[str, dict[int, dict[str, str]]] = pydantic.Field(default_factory=dict)
     # Non-window jobs (prep, restraint resolution, steered MD, MM/GBSA), by label.
     auxiliary_handles: dict[str, list[str]] = pydantic.Field(default_factory=dict)
     # Handles replaced by a re-submission, kept only so kill() can still reach
@@ -144,6 +142,8 @@ class RunState(pydantic.BaseModel):
                 "from an incompatible schema that was never migrated - delete it and "
                 f"resubmit, or inspect it by hand.\n\nUnderlying error:\n{e}"
             ) from e
+
+
 def now_utc_iso() -> str:
     """Current UTC time as an ISO-8601 string (seconds resolution)."""
     return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")

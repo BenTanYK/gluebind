@@ -48,8 +48,27 @@ def pmf_minimum(cv, pmf) -> float:
     return float(cv[int(np.argmin(pmf))])
 
 
+RED_MAX_SAMPLES = 20000
+"""Samples of a window RED examines, which caps how much it can discard.
+
+The cap is deliberate. Discarding more than this would throw away most of a
+window's data, and a window that genuinely needs longer than this to
+equilibrate is better fixed than truncated: consistently reaching the cap
+points at poorly equilibrated starting configurations, or at RED itself
+misbehaving, rather than at a limit worth raising.
+
+``red_times.csv`` flags windows whose cut lands against it so that pattern is
+visible.
+"""
+RED_SUBSAMPLE = 2
+
+
 def detect_equilibration(
-    timeseries, *, subsample: int = 2, max_samples: int = 20000, method: str = "min_sse"
+    timeseries,
+    *,
+    subsample: int = RED_SUBSAMPLE,
+    max_samples: int = RED_MAX_SAMPLES,
+    method: str = "min_sse",
 ) -> int:
     """Return the index at which ``timeseries`` becomes equilibrated, via RED.
 

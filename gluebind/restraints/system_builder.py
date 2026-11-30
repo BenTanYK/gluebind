@@ -180,7 +180,10 @@ def minimise_and_set_temperature(
 
 
 def minimise_and_heat(
-    simulation, integrator, *, target_temperature_K: float,
+    simulation,
+    integrator,
+    *,
+    target_temperature_K: float,
     heating_steps: int = HEATING_INCREMENTS * HEATING_STEPS_PER_INCREMENT,
 ) -> None:
     """Minimise, then ramp the temperature to ``target_temperature_K``.

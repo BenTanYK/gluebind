@@ -22,8 +22,8 @@ from gluebind.simulation.bulk_build import (
     bulk_build_launch_command,
 )
 from gluebind.simulation.prep_stage import (
-    PREP_STAGE_SPEC_FILENAME,
     PREP_STAGE_RESULT_FILENAME,
+    PREP_STAGE_SPEC_FILENAME,
     PrepStageSpec,
     prep_stage_launch_command,
 )
@@ -290,8 +290,9 @@ def test_run_bulk_build_extracts_and_solvates_component(tmp_path, monkeypatch):
             generateBoxParameters=lambda box_type, edge: ([edge],)
         ),
         Solvent=types.SimpleNamespace(
-            solvate=lambda model, **kwargs: solvent.append((model, kwargs))
-            or "solvated"
+            solvate=lambda model, **kwargs: (
+                solvent.append((model, kwargs)) or "solvated"
+            )
         ),
     )
     monkeypatch.setitem(sys.modules, "BioSimSpace", fake_bss)

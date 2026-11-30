@@ -18,7 +18,7 @@ WHAM_REPO ?= https://github.com/agrossfield/wham.git
 WHAM_REF  ?= v2.1.1
 WHAM_SRC  ?=
 
-.PHONY: env wham lint typecheck format test test-integration docs docs-deploy
+.PHONY: env wham lint typecheck format format-check test test-integration docs docs-deploy
 
 env:
 	mamba create     --name $(PACKAGE_NAME)
@@ -68,6 +68,14 @@ typecheck:
 format:
 	$(CONDA_ENV_RUN) ruff format $(PACKAGE_DIR)
 	$(CONDA_ENV_RUN) ruff check --fix --select I $(PACKAGE_DIR)
+
+# The read-only mirror of `format`, run by CI. Both halves are needed: `lint`
+# does not select I, so import order is otherwise unchecked, and ruff's
+# blank-line rules are preview-only, so `ruff check` never sees those either.
+# Run `make format` to fix whatever this reports.
+format-check:
+	$(CONDA_ENV_RUN) ruff format --check $(PACKAGE_DIR)
+	$(CONDA_ENV_RUN) ruff check --select I $(PACKAGE_DIR)
 
 test:
 	$(CONDA_ENV_RUN) pytest -v $(TEST_ARGS) $(PACKAGE_DIR)/tests/

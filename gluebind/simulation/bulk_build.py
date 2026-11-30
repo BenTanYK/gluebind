@@ -64,8 +64,7 @@ class BulkBuildResult(pydantic.BaseModel):
 def bulk_build_launch_command(python: str = "python") -> list[str]:
     """Return the backend command for :func:`run_bulk_build`."""
     code = (
-        "from gluebind.simulation.bulk_build import run_bulk_build; "
-        "run_bulk_build('.')"
+        "from gluebind.simulation.bulk_build import run_bulk_build; run_bulk_build('.')"
     )
     return [python, "-c", code]
 
