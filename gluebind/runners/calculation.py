@@ -32,6 +32,7 @@ import tempfile
 import warnings
 from collections.abc import Callable, Generator, Iterator, Mapping, Sequence
 
+from gluebind.analysis.context import ANALYSIS_DIRNAME
 from gluebind.analysis.free_energy import (
     binding_free_energy,
     boresch_contribution,
@@ -67,6 +68,7 @@ from gluebind.stop import StopController, StopRequested
 # Force constants live in the config in Å^-2, but the WHAM PMFs (and hence the
 # free-energy integrals) work in nm. 1 Å^-2 = 100 nm^-2.
 _A2_TO_NM2 = 100.0
+# Relative to the run's analysis/ directory, not its root.
 ANALYSIS_RESULT_FILENAME = "analysis.json"
 # The default r* sits this far inside the outermost separation window centre, so
 # W(r*) is always read from a grid point within the sampled windows rather than
@@ -89,11 +91,19 @@ def _sem(values) -> float:
 
 
 def _write_analysis_result(run_dir: pathlib.Path, result: dict) -> pathlib.Path:
-    """Atomically persist the calculation-level analysis result."""
-    run_dir.mkdir(parents=True, exist_ok=True)
-    path = run_dir / ANALYSIS_RESULT_FILENAME
+    """Atomically persist the calculation-level analysis result.
+
+    Written into ``analysis/`` alongside everything else the analysis produces,
+    so one directory holds the whole of it and ``clear_plotting()`` has a single
+    tree to work within.
+    """
+    out_dir = run_dir / ANALYSIS_DIRNAME
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / ANALYSIS_RESULT_FILENAME
     payload = json.dumps(result, indent=2, allow_nan=False)
-    fd, tmp = tempfile.mkstemp(dir=run_dir, prefix=".analysis.", suffix=".tmp")
+    # Staged in the same directory as the target: os.replace is only atomic
+    # within one filesystem.
+    fd, tmp = tempfile.mkstemp(dir=out_dir, prefix=".analysis.", suffix=".tmp")
     try:
         with os.fdopen(fd, "w") as handle:
             handle.write(payload)
@@ -1657,7 +1667,7 @@ class Calculation(SimulationRunner):
     ) -> dict:
         """Run the analysis pipeline and return the binding free energy.
 
-        :meth:`free_energy` computes ΔG° and writes ``analysis.json``; the QC
+        :meth:`free_energy` computes ΔG° and writes ``analysis/analysis.json``; the QC
         steps that follow write their plots and reports under ``analysis/``.
         The return value is :meth:`free_energy`'s, unchanged, so this stays a
         drop-in for callers that only want the number.

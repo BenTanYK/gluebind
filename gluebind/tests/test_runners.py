@@ -853,7 +853,19 @@ def test_analyse_aggregates(tmp_path):
     assert result["dg_bind"] == pytest.approx(
         result["dg_rmsd"] + result["dg_boresch"] + result["dg_sep"] + result["dg_corr"]
     )
-    assert json.loads((tmp_path / "analysis.json").read_text()) == result
+    assert json.loads((tmp_path / "analysis" / "analysis.json").read_text()) == result
+
+
+def test_analysis_json_lives_under_the_analysis_dir(tmp_path):
+    """Everything the analysis writes goes to analysis/, which is what keeps
+    clear_plotting() confined to one tree."""
+    calc = _calc(tmp_path)
+    calc.free_energy(_fake_pmf, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0)
+
+    assert (tmp_path / "analysis" / "analysis.json").is_file()
+    assert not (tmp_path / "analysis.json").exists()
+    # the atomic-write staging file is cleaned up, not left beside the result
+    assert [p.name for p in (tmp_path / "analysis").iterdir()] == ["analysis.json"]
 
 
 def test_analyse_replaces_analysis_json(tmp_path):
@@ -868,7 +880,7 @@ def test_analyse_replaces_analysis_json(tmp_path):
         shifted_pmf, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0
     )
     assert second != first
-    assert json.loads((tmp_path / "analysis.json").read_text()) == second
+    assert json.loads((tmp_path / "analysis" / "analysis.json").read_text()) == second
 
 
 def test_analyse_does_not_write_analysis_json_on_provider_failure(tmp_path):
@@ -881,6 +893,8 @@ def test_analyse_does_not_write_analysis_json_on_provider_failure(tmp_path):
         calc.free_energy(
             failing_provider, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0
         )
+    assert not (tmp_path / "analysis" / "analysis.json").exists()
+    # and nothing is left at the old top-level location either
     assert not (tmp_path / "analysis.json").exists()
 
 
