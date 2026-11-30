@@ -12,7 +12,7 @@ Two seams are injected because they belong to other phases:
 * ``spec_builder`` - produces a fully-resolved :class:`WindowSpec` for a window
   (topology, coordinates, resolved restraint atom indices). Phase 3 (BioSimSpace
   prep) + Phase 4 (selection) supply the real one; tests supply a trivial one.
-* ``pmf_provider`` (to :meth:`analyse`) - returns ``(cv, pmf)`` for a stage,
+* ``pmf_provider`` (to :meth:`free_energy`) - returns ``(cv, pmf)`` for a stage,
   normally by running WHAM over the stage's windows and averaging replicates.
 
 The Boresch stages are sequential (each DoF's equilibrium value is the previous
@@ -628,7 +628,7 @@ class Calculation(SimulationRunner):
         the single shared one - so the rest of the driver never branches on
         ``ensemble_from``. Resolution is always loaded from the compute-node
         artifact, so trajectory analysis never runs in the driver. Shared by
-        :meth:`prepare` and the re-wiring :meth:`analyse` does in a fresh
+        :meth:`prepare` and the re-wiring :meth:`free_energy` does in a fresh
         process."""
         from gluebind.restraint_context import context_from_data
         from gluebind.spec_builder import SpecBuilder
@@ -1381,7 +1381,7 @@ class Calculation(SimulationRunner):
 
     # ---- analyse -----------------------------------------------------------
 
-    def analyse(
+    def free_energy(
         self,
         pmf_provider: PmfProvider | None = None,
         *,
@@ -1390,6 +1390,10 @@ class Calculation(SimulationRunner):
         theta_b_min: float | None = None,
     ) -> dict:
         """Aggregate per-stage PMFs into the standard-state binding free energy.
+
+        This is the free energy on its own, with no plots and no QC reports:
+        cheap, repeatable and safe to call per system from :class:`CalcSet`.
+        :meth:`analyse` wraps it with the rest of the analysis pipeline.
 
         Each replicate is analysed as a complete calculation of its own - its own
         legs, its own ``r*`` and its own analytical correction - because
@@ -1648,6 +1652,34 @@ class Calculation(SimulationRunner):
         }
         _write_analysis_result(self.base_dir, result)
         return result
+
+    def analyse(
+        self,
+        pmf_provider: PmfProvider | None = None,
+        *,
+        r_star_nm: float | None = None,
+        theta_a_min: float | None = None,
+        theta_b_min: float | None = None,
+    ) -> dict:
+        """Run the analysis pipeline and return the binding free energy.
+
+        :meth:`free_energy` computes ΔG° and writes ``analysis.json``; the QC
+        steps that follow write their plots and reports under ``analysis/``.
+        The return value is :meth:`free_energy`'s, unchanged, so this stays a
+        drop-in for callers that only want the number.
+
+        Each QC step runs best-effort: one that cannot read its inputs warns and
+        is skipped rather than taking the free energy down with it. Use
+        :meth:`free_energy` directly to skip them altogether, which is what
+        :meth:`CalcSet.analyse` does so that a benchmark does not regenerate
+        every system's plots on each re-analysis.
+        """
+        return self.free_energy(
+            pmf_provider,
+            r_star_nm=r_star_nm,
+            theta_a_min=theta_a_min,
+            theta_b_min=theta_b_min,
+        )
 
     def mmgbsa(
         self,

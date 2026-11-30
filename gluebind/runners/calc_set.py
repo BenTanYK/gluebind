@@ -253,9 +253,12 @@ class CalcSet(SimulationRunner):
         """
         rows: list[dict] = []
         for name, calc in self.calcs.items():
+            # free_energy() rather than analyse(): a benchmark would otherwise
+            # regenerate every system's QC plots on each re-analysis, and
+            # re-analysis is routine (a different r*, or apply_red toggled).
             # Keep only scalar fields in the CSV row (drop e.g. the stage_sems dict).
             result = {
-                k: v for k, v in calc.analyse().items() if not isinstance(v, dict)
+                k: v for k, v in calc.free_energy().items() if not isinstance(v, dict)
             }
             row = {"system": name, **result}
             if name in self.experimental:

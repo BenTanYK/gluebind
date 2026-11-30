@@ -817,6 +817,18 @@ def test_steered_md_reruns_when_a_window_frame_is_missing(tmp_path):
 # ---- analysis --------------------------------------------------------------
 
 
+def test_analyse_returns_the_free_energy_and_passes_its_arguments(tmp_path):
+    """analyse() is the full pipeline; its return value stays free_energy()'s."""
+    calc = _calc(tmp_path)
+
+    def fake_pmf(stage):
+        x = np.linspace(0.0, 1.0, 11)
+        return x, np.zeros_like(x)
+
+    kwargs = {"r_star_nm": 0.8, "theta_a_min": 1.2, "theta_b_min": 1.4}
+    assert calc.analyse(fake_pmf, **kwargs) == calc.free_energy(fake_pmf, **kwargs)
+
+
 def test_analyse_aggregates(tmp_path):
     calc = _calc(tmp_path)
 
@@ -824,7 +836,7 @@ def test_analyse_aggregates(tmp_path):
         x = np.linspace(0.0, 1.0, 11)
         return x, np.zeros_like(x)
 
-    result = calc.analyse(fake_pmf, r_star_nm=0.8, theta_a_min=1.2, theta_b_min=1.4)
+    result = calc.free_energy(fake_pmf, r_star_nm=0.8, theta_a_min=1.2, theta_b_min=1.4)
     assert set(result) == {
         "dg_bind",
         "dg_bind_sem",
@@ -846,15 +858,13 @@ def test_analyse_aggregates(tmp_path):
 
 def test_analyse_replaces_analysis_json(tmp_path):
     calc = _calc(tmp_path)
-    first = calc.analyse(
-        _fake_pmf, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0
-    )
+    first = calc.free_energy(_fake_pmf, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0)
 
     def shifted_pmf(stage):
         x = np.linspace(0.0, 2.0, 21)
         return x, 2.0 * (x - 1.0) ** 2
 
-    second = calc.analyse(
+    second = calc.free_energy(
         shifted_pmf, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0
     )
     assert second != first
@@ -868,7 +878,7 @@ def test_analyse_does_not_write_analysis_json_on_provider_failure(tmp_path):
         raise RuntimeError("provider failed")
 
     with pytest.raises(RuntimeError, match="provider failed"):
-        calc.analyse(
+        calc.free_energy(
             failing_provider, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0
         )
     assert not (tmp_path / "analysis.json").exists()
@@ -889,7 +899,7 @@ def test_analyse_reports_sem_over_repeats(tmp_path):
         # cancels in the free-energy ratio, so it would leave the SEM at zero.
         return x, mean, [0.8 * mean, 1.2 * mean]
 
-    result = calc.analyse(
+    result = calc.free_energy(
         provider_with_repeats, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0
     )
     assert result["dg_bind_sem"] is not None and result["dg_bind_sem"] > 0
@@ -925,7 +935,7 @@ def test_analyse_gives_each_replicate_its_own_r_star_and_correction(tmp_path):
         scheduler=Scheduler(calc.backend, poll_interval=0.01),
         pmf_provider=per_replicate_pmf,
     )
-    result = calc.analyse(per_replicate_pmf)  # no overrides: resolved per replicate
+    result = calc.free_energy(per_replicate_pmf)  # no overrides: resolved per replicate
 
     from gluebind.runners import calculation as calc_mod
 
@@ -938,7 +948,9 @@ def test_analyse_gives_each_replicate_its_own_r_star_and_correction(tmp_path):
     )
     for values in (first, second):
         assert values["dg_bind"] == pytest.approx(
-            values["rmsd"] + values["boresch"] + values["separation"]
+            values["rmsd"]
+            + values["boresch"]
+            + values["separation"]
             + values["dg_corr"]
         )
 
@@ -946,7 +958,9 @@ def test_analyse_gives_each_replicate_its_own_r_star_and_correction(tmp_path):
 def test_analyse_sem_none_without_repeats(tmp_path):
     # A 2-tuple provider describes one calculation: no spread to report.
     calc = _calc(tmp_path)
-    result = calc.analyse(_fake_pmf, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0)
+    result = calc.free_energy(
+        _fake_pmf, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0
+    )
     assert result["dg_bind_sem"] is None
     assert set(result["dg_per_replicate"]) == {"run_01"}
     assert set(result["stage_sems"].values()) == {0.0}
@@ -962,7 +976,7 @@ def test_analyse_rejects_a_provider_that_disagrees_on_replicates(tmp_path):
         return x, mean, [0.8 * mean, 1.2 * mean]
 
     with pytest.raises(RuntimeError, match="correspond one to one"):
-        calc.analyse(two_pmfs, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0)
+        calc.free_energy(two_pmfs, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0)
 
 
 def test_analyse_threads_sampling_temperature(tmp_path):
@@ -974,8 +988,8 @@ def test_analyse_threads_sampling_temperature(tmp_path):
     cfg350 = _config()
     cfg350.sampling.temperature_K = 350.0
     kw = {"r_star_nm": 1.5, "theta_a_min": 1.0, "theta_b_min": 1.0}
-    r300 = _calc(tmp_path / "t300", config=cfg300).analyse(_fake_pmf, **kw)
-    r350 = _calc(tmp_path / "t350", config=cfg350).analyse(_fake_pmf, **kw)
+    r300 = _calc(tmp_path / "t300", config=cfg300).free_energy(_fake_pmf, **kw)
+    r350 = _calc(tmp_path / "t350", config=cfg350).free_energy(_fake_pmf, **kw)
     assert r300["dg_bind"] != pytest.approx(r350["dg_bind"])
 
 
@@ -1042,7 +1056,7 @@ def test_analyse_derives_theta_and_r_star_from_state(tmp_path):
 
     calc_mod.standard_state_correction = spy
     try:
-        result = calc.analyse(_fake_pmf)
+        result = calc.free_energy(_fake_pmf)
     finally:
         calc_mod.standard_state_correction = real_correction
     assert seen["r_star"] == pytest.approx(1.5 - calc_mod.R_STAR_BUFFER_NM)
@@ -1291,7 +1305,7 @@ def test_analyse_auto_wires_from_prepared_in_fresh_process(tmp_path):
         calc.sub_runners = list(calc.groups)
 
     calc._wire = fake_wire
-    result = calc.analyse(_fake_pmf, theta_a_min=1.0, theta_b_min=1.0)
+    result = calc.free_energy(_fake_pmf, theta_a_min=1.0, theta_b_min=1.0)
 
     assert calc.spec_builders and len(calc.groups) > 0  # re-wired, tree rebuilt
     assert set(result) == {
@@ -1312,7 +1326,7 @@ def test_analyse_auto_wires_from_prepared_in_fresh_process(tmp_path):
 def test_analyse_raises_when_not_prepared(tmp_path):
     calc = Calculation.from_config(_config(), LocalBackend(), base_dir=tmp_path)
     with pytest.raises(RuntimeError, match="not prepared"):
-        calc.analyse(_fake_pmf, theta_a_min=1.0, theta_b_min=1.0)
+        calc.free_energy(_fake_pmf, theta_a_min=1.0, theta_b_min=1.0)
 
 
 def test_from_config_defaults_base_dir_to_cwd_outputs(tmp_path, monkeypatch):
@@ -1339,7 +1353,7 @@ def test_analyse_r_star_falls_back_to_config(tmp_path):
         stage_centres={1: {"thetaA": [1.0], "separation": [1.5]}},
     )
     calc.stage_centres = {}  # groups already built at construction; centres now gone
-    result = calc.analyse(_fake_pmf, theta_a_min=1.0, theta_b_min=1.0)
+    result = calc.free_energy(_fake_pmf, theta_a_min=1.0, theta_b_min=1.0)
     assert math.isfinite(result["dg_bind"])
 
 
@@ -1357,7 +1371,9 @@ def test_separation_only_mode_skips_rmsd_stages(tmp_path):
     calc.run(
         scheduler=Scheduler(calc.backend, poll_interval=0.01), pmf_provider=_fake_pmf
     )
-    result = calc.analyse(_fake_pmf, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0)
+    result = calc.free_energy(
+        _fake_pmf, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0
+    )
 
     assert result["rmsd_included"] is False
     assert result["dg_rmsd"] == pytest.approx(0.0)
@@ -1384,11 +1400,11 @@ def test_boresch_only_mode_skips_rmsd_smd_and_separation(tmp_path):
     assert not (tmp_path / "smd").exists()
 
     with pytest.raises(ValueError, match="separation umbrella sampling is disabled"):
-        calc.analyse(_fake_pmf)
+        calc.free_energy(_fake_pmf)
 
 
 def test_rmsd_included_true_by_default(tmp_path):
-    result = _calc(tmp_path).analyse(
+    result = _calc(tmp_path).free_energy(
         _fake_pmf, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0
     )
     assert result["rmsd_included"] is True
@@ -1413,7 +1429,9 @@ def test_upgrade_separation_only_to_full_rmsd(tmp_path):
     )
     for window in calc._iter_windows():
         assert window.is_complete()  # RMSD windows completed on the upgrade
-    result = calc.analyse(_fake_pmf, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0)
+    result = calc.free_energy(
+        _fake_pmf, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0
+    )
     assert result["rmsd_included"] is True
 
 

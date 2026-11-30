@@ -46,6 +46,10 @@ def _system(base, name, config_yaml):
     return d
 
 
+def _should_not_be_called(*args, **kwargs):
+    raise AssertionError("the set aggregates free_energy(), not the full analyse()")
+
+
 # ---- config path resolution (the self-contained-dir enabler) ---------------
 
 
@@ -206,7 +210,10 @@ def test_analyse_aggregates_and_writes_csv(tmp_path):
         },
     }
     for name, calc in cset.calcs.items():
-        calc.analyse = (lambda result: lambda *a, **k: result)(fake[name])
+        # free_energy(), not analyse(): a set must not regenerate every system's
+        # QC plots, so stubbing the cheap path is what the aggregation uses.
+        calc.free_energy = (lambda result: lambda *a, **k: result)(fake[name])
+        calc.analyse = _should_not_be_called
 
     out = cset.analyse()
 

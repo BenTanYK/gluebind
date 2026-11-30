@@ -5,7 +5,7 @@ writes a WHAM metadata file per replicate, runs the Grossfield ``wham`` binary
 (locally on the driver, or as a submitted SLURM job - resolved question 1), loads
 the per-replicate PMFs, and averages them. The returned callable is exactly the
 ``pmf_provider`` the runner uses for the Boresch equilibrium-value feedback and
-that :meth:`Calculation.analyse` uses for the final contributions.
+that :meth:`Calculation.free_energy` uses for the final contributions.
 
 Unit handling is centralised in :func:`wham_units`: CV timeseries are recorded in
 nm (RMSD/separation) or rad (Boresch), so window centres (Å for RMSD, nm for
@@ -150,8 +150,8 @@ class WhamPmfProvider:
             replicate_pmfs.append(load_pmf(pmf_out))
 
         cv, mean, _sem = average_pmfs(replicate_pmfs)
-        # Return the per-replicate free energies too, so analyse() can propagate the
-        # spread across independent repeats into a ΔG uncertainty.
+        # Return the per-replicate free energies too, so free_energy() can propagate
+        # the spread across independent repeats into a ΔG uncertainty.
         return cv, mean, [fe for _, fe in replicate_pmfs]
 
     def _num_bins(self, cv_type: str) -> int:
