@@ -125,7 +125,7 @@ class WhamPmfProvider:
             entries = []
             recorded: list[WindowSeries] = []
             for window in stage.windows_for(replicate):
-                raw, used = self._resolve_timeseries(stage, window)
+                raw, used, method = self._resolve_timeseries(stage, window)
                 centre, k_wham = wham_units(stage.cv_type, window.centre, k)
                 entries.append((str(used), centre, k_wham))
                 recorded.append(
@@ -139,6 +139,7 @@ class WhamPmfProvider:
                         force_constant=k,
                         raw_path=raw,
                         used_path=used,
+                        red_method=method,
                     )
                 )
             self.series[(stage.name, replicate)] = recorded
@@ -163,12 +164,17 @@ class WhamPmfProvider:
             return self.num_bins.get(cv_type, self._DEFAULT_NUM_BINS[cv_type])
         return self.num_bins
 
-    def _resolve_timeseries(self, stage, window) -> tuple[pathlib.Path, pathlib.Path]:
-        """``(raw, used)`` CV timeseries paths for this window.
+    def _resolve_timeseries(
+        self, stage, window
+    ) -> tuple[pathlib.Path, pathlib.Path, str]:
+        """``(raw, used, method)`` for this window's CV timeseries.
 
         ``used`` is what WHAM reads; ``raw`` is the untruncated file, kept so
         that the QC steps can recover how much RED discarded by differencing the
-        two without the sampling path having to record it.
+        two without the sampling path having to record it. ``method`` is how the
+        cut was chosen - ``"none"``, ``"detected"`` or ``"fallback"`` - which the
+        discard alone cannot distinguish: a fallback truncation looks exactly
+        like a detection of the same length.
 
         A timeseries is RED-truncated (equilibration removed) into a ``RED/``
         subdirectory when its schedule sets ``apply_red`` - the default for RMSD
@@ -183,26 +189,28 @@ class WhamPmfProvider:
 
         raw = window.base_dir / CV_TIMESERIES_FILENAME
         if not self.config.sampling.for_cv(stage.cv_type, stage.name).apply_red:
-            return raw, raw
+            return raw, raw, "none"
 
         data = np.loadtxt(raw)
         if data.ndim != 2 or data.shape[0] < 2:
-            return raw, raw  # too short to truncate
+            return raw, raw, "none"  # too short to truncate
 
         try:
             from gluebind.analysis.pmf import detect_equilibration
 
             idx = detect_equilibration(data[:, 1])
+            method = "detected"
         except Exception:  # noqa: BLE001 - RED found no equilibration or is unavailable
             schedule = self.config.sampling.for_cv(stage.cv_type, stage.name)
             frac = min(self.red_fallback_ns / schedule.sampling_time_ns, 0.9)
             idx = int(frac * data.shape[0])
+            method = "fallback"
         idx = max(0, min(idx, data.shape[0] - 1))
 
         out = raw.parent / "RED" / raw.name
         out.parent.mkdir(parents=True, exist_ok=True)
         np.savetxt(out, data[idx:])
-        return raw, out
+        return raw, out, method
 
     def _run_wham(self, metafile, pmf_out, params) -> None:
         if self.location == "local":

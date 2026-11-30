@@ -6,11 +6,14 @@ so its first index is the number of samples dropped.
 """
 
 import csv
+import dataclasses
+import warnings
 
 import numpy as np
 import pytest
 
 from gluebind.analysis.context import AnalysisContext, WindowSeries
+from gluebind.analysis.pmf import RED_MAX_SAMPLES
 from gluebind.analysis.red_times import (
     RED_TIMES_FILENAME,
     count_samples,
@@ -48,11 +51,12 @@ def _series(tmp_path, *, cv_type="rmsd", stage="receptor_bound", recorded=100, c
     base = tmp_path / stage / "run_01" / "0A"
     raw = _timeseries(base / "cv_timeseries.dat", recorded)
     if cut is None:
-        used = raw
+        used, method = raw, "none"
     else:
         used = _timeseries(
             base / "RED" / "cv_timeseries.dat", recorded - cut, start=cut
         )
+        method = "detected"
     return WindowSeries(
         stage_name=stage,
         cv_type=cv_type,
@@ -63,6 +67,7 @@ def _series(tmp_path, *, cv_type="rmsd", stage="receptor_bound", recorded=100, c
         force_constant=5.0,
         raw_path=raw,
         used_path=used,
+        red_method=method,
     )
 
 
@@ -133,6 +138,70 @@ def test_a_window_without_red_reports_no_red_discard(tmp_path):
     assert row["samples_discarded"] == 0
     assert row["red_discard_ns"] == 0.0
     assert row["samples_used"] == row["samples_recorded"]
+
+
+def test_red_method_distinguishes_a_fallback_from_a_detection(tmp_path):
+    """Both truncate; only one is a measured equilibration time."""
+    detected = _series(tmp_path, stage="receptor_bound", cut=30)
+    fallback = dataclasses.replace(
+        _series(tmp_path, stage="target_bulk", cut=30), red_method="fallback"
+    )
+
+    rows = {
+        r["stage"]: r
+        for r in red_discard_rows(_context(tmp_path, [detected, fallback]))
+    }
+
+    # identical discards, different meaning
+    assert rows["receptor_bound"]["red_discard_ns"] == pytest.approx(
+        rows["target_bulk"]["red_discard_ns"]
+    )
+    assert rows["receptor_bound"]["red_method"] == "detected"
+    assert rows["target_bulk"]["red_method"] == "fallback"
+
+
+def test_a_detection_against_reds_search_limit_is_flagged(tmp_path):
+    """RED examines only the first RED_MAX_SAMPLES, so a cut landing there may
+    be an underestimate rather than a converged answer."""
+    at_limit = _series(
+        tmp_path, stage="slow", recorded=RED_MAX_SAMPLES + 5000, cut=RED_MAX_SAMPLES
+    )
+    (row,) = red_discard_rows(_context(tmp_path, [at_limit]))
+
+    assert row["red_saturated"] is True
+
+
+def test_an_ordinary_detection_is_not_flagged_as_saturated(tmp_path):
+    (row,) = red_discard_rows(_context(tmp_path, [_series(tmp_path, cut=30)]))
+    assert row["red_saturated"] is False
+
+
+def test_a_fallback_is_never_flagged_as_saturated(tmp_path):
+    """Saturation describes how far RED looked; a fallback never looked."""
+    series = dataclasses.replace(
+        _series(tmp_path, recorded=RED_MAX_SAMPLES + 5000, cut=RED_MAX_SAMPLES),
+        red_method="fallback",
+    )
+    (row,) = red_discard_rows(_context(tmp_path, [series]))
+    assert row["red_saturated"] is False
+
+
+def test_report_warns_about_fallbacks(tmp_path):
+    series = dataclasses.replace(_series(tmp_path), red_method="fallback")
+    with pytest.warns(UserWarning, match="found no equilibration"):
+        report_red_times(_context(tmp_path, [series]))
+
+
+def test_report_warns_about_saturated_detections(tmp_path):
+    series = _series(tmp_path, recorded=RED_MAX_SAMPLES + 5000, cut=RED_MAX_SAMPLES)
+    with pytest.warns(UserWarning, match="as long as RED can see"):
+        report_red_times(_context(tmp_path, [series]))
+
+
+def test_report_is_quiet_when_every_window_was_detected_cleanly(tmp_path):
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        report_red_times(_context(tmp_path, [_series(tmp_path, cut=30)]))
 
 
 def test_write_red_times_round_trips(tmp_path):

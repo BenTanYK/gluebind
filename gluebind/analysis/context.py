@@ -93,6 +93,13 @@ class WindowSeries:
     """The window's full CV timeseries, before any RED truncation."""
     used_path: pathlib.Path
     """What WHAM read: the RED-truncated copy, or ``raw_path`` when RED is off."""
+    red_method: str = "none"
+    """How the cut was chosen: ``"none"``, ``"detected"`` or ``"fallback"``.
+
+    The discard alone cannot tell these apart - a fallback truncation looks
+    exactly like a detection of the same length - and they mean very different
+    things about the window.
+    """
 
     @property
     def red_applied(self) -> bool:

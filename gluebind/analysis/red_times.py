@@ -20,6 +20,9 @@ from __future__ import annotations
 
 import csv
 import pathlib
+import warnings
+
+from gluebind.analysis.pmf import RED_MAX_SAMPLES, RED_SUBSAMPLE
 
 RED_TIMES_FILENAME = "red_times.csv"
 RED_TIMES_PLOT_FILENAME = "red_times.png"
@@ -32,6 +35,8 @@ FIELDNAMES = (
     "window",
     "centre",
     "red_applied",
+    "red_method",
+    "red_saturated",
     "samples_recorded",
     "samples_discarded",
     "samples_used",
@@ -92,6 +97,17 @@ def red_discard_rows(context) -> list[dict]:
                 "window": series.label,
                 "centre": series.centre,
                 "red_applied": series.red_applied,
+                # A fallback truncation is indistinguishable from a detection of
+                # the same length, and means something quite different: RED found
+                # no equilibration at all and a fixed fraction was dropped.
+                "red_method": series.red_method,
+                # RED only examines the first RED_MAX_SAMPLES of a window, so a
+                # cut landing against that limit may be an underestimate: the
+                # window could need longer than RED is able to see.
+                "red_saturated": (
+                    series.red_method == "detected"
+                    and discarded >= RED_MAX_SAMPLES - RED_SUBSAMPLE
+                ),
                 "samples_recorded": recorded,
                 "samples_discarded": discarded,
                 "samples_used": recorded - discarded,
@@ -116,16 +132,40 @@ def write_red_times(rows, path: str | pathlib.Path) -> pathlib.Path:
     return path
 
 
+DETECTED_COLOUR = "tab:blue"
+FALLBACK_COLOUR = "tab:red"
+
+
 def draw_red_times(axes, rows) -> None:
-    """Histogram RED's discarded time onto ``axes``, one per CV type."""
-    by_cv: dict[str, list[float]] = {}
+    """Histogram RED's discarded time onto ``axes``, one per CV type.
+
+    Detections and fallbacks are stacked in different colours. A fallback is not
+    a measurement of equilibration - RED found none and a fixed fraction was
+    dropped - so showing them in one undifferentiated distribution would read as
+    agreement where there is none.
+    """
+    by_cv: dict[str, dict[str, list[float]]] = {}
     for row in rows:
         if row["red_applied"]:
-            by_cv.setdefault(row["cv_type"], []).append(row["red_discard_ns"])
+            group = by_cv.setdefault(row["cv_type"], {"detected": [], "fallback": []})
+            group.setdefault(row["red_method"], []).append(row["red_discard_ns"])
 
-    for ax, (cv_type, values) in zip(axes, sorted(by_cv.items()), strict=False):
-        ax.hist(values, bins=min(20, max(5, len(values) // 2)), color="tab:blue")
-        ax.set_title(f"{cv_type} ({len(values)} windows)")
+    for ax, (cv_type, group) in zip(axes, sorted(by_cv.items()), strict=False):
+        detected, fallback = group["detected"], group["fallback"]
+        values = detected + fallback
+        bins = min(20, max(5, len(values) // 2))
+        ax.hist(
+            [detected, fallback],
+            bins=bins,
+            stacked=True,
+            color=[DETECTED_COLOUR, FALLBACK_COLOUR],
+            label=["detected", "fallback"],
+        )
+        title = f"{cv_type} ({len(values)} windows)"
+        if fallback:
+            title += f" - {len(fallback)} fallback"
+            ax.legend(frameon=False, fontsize=9)
+        ax.set_title(title)
         ax.set_xlabel("RED discard (ns)")
         ax.set_ylabel("windows")
 
@@ -150,10 +190,32 @@ def plot_red_times(rows, path: str | pathlib.Path) -> pathlib.Path | None:
     return path
 
 
+def warn_about_red_quality(rows) -> None:
+    """Warn for windows where RED's cut is not a measured equilibration time."""
+    fallbacks = [r for r in rows if r["red_method"] == "fallback"]
+    saturated = [r for r in rows if r["red_saturated"]]
+    if fallbacks:
+        warnings.warn(
+            f"RED found no equilibration in {len(fallbacks)} window(s), which "
+            "fell back to a fixed discard; those truncations are not measured "
+            "equilibration times. See red_times.csv (red_method=fallback).",
+            stacklevel=2,
+        )
+    if saturated:
+        warnings.warn(
+            f"{len(saturated)} window(s) equilibrated for as long as RED can "
+            f"see (it examines the first {RED_MAX_SAMPLES} samples), so their "
+            "discards may be underestimates and production data may still "
+            "contain equilibration. See red_times.csv (red_saturated).",
+            stacklevel=2,
+        )
+
+
 def report_red_times(context, output_dir: str | pathlib.Path | None = None) -> dict:
     """Write ``red_times.csv`` and its histogram; return what was produced."""
     out = pathlib.Path(output_dir) if output_dir is not None else context.analysis_dir
     rows = red_discard_rows(context)
+    warn_about_red_quality(rows)
     return {
         "rows": rows,
         "csv": write_red_times(rows, out / RED_TIMES_FILENAME),
@@ -170,6 +232,7 @@ __all__ = [
     "count_samples",
     "red_discard_rows",
     "write_red_times",
+    "warn_about_red_quality",
     "draw_red_times",
     "plot_red_times",
     "report_red_times",

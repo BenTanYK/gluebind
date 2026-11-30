@@ -48,8 +48,23 @@ def pmf_minimum(cv, pmf) -> float:
     return float(cv[int(np.argmin(pmf))])
 
 
+RED_MAX_SAMPLES = 20000
+"""Samples of a window RED examines. It cannot report equilibration beyond this.
+
+Detection therefore saturates: a window needing longer than
+``RED_MAX_SAMPLES`` worth of equilibration is truncated at this limit and the
+rest is passed to WHAM as production. ``red_times.csv`` flags windows whose cut
+lands against it.
+"""
+RED_SUBSAMPLE = 2
+
+
 def detect_equilibration(
-    timeseries, *, subsample: int = 2, max_samples: int = 20000, method: str = "min_sse"
+    timeseries,
+    *,
+    subsample: int = RED_SUBSAMPLE,
+    max_samples: int = RED_MAX_SAMPLES,
+    method: str = "min_sse",
 ) -> int:
     """Return the index at which ``timeseries`` becomes equilibrated, via RED.
 

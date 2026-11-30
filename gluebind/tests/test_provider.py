@@ -177,8 +177,9 @@ def test_resolve_timeseries_red_truncates_rmsd(tmp_path):
 
     assert cfg.sampling.rmsd.apply_red  # the RMSD default
     provider = WhamPmfProvider(cfg, wham_binary=str(_fake_wham(tmp_path)))
-    raw, used = provider._resolve_timeseries(stage, window)
+    raw, used, method = provider._resolve_timeseries(stage, window)
 
+    assert method in {"detected", "fallback"}
     assert used.as_posix().endswith("RED/cv_timeseries.dat")
     assert (run_dir / "RED" / "cv_timeseries.dat").exists()
     assert np.loadtxt(used).shape[0] <= 100  # truncated (RED or the fixed fallback)
@@ -209,16 +210,50 @@ def test_resolve_timeseries_uses_raw_when_the_schedule_disables_red(tmp_path):
     np.savetxt(ts, np.column_stack([np.arange(10), np.linspace(1.0, 1.1, 10)]))
 
     provider = WhamPmfProvider(cfg, wham_binary=str(_fake_wham(tmp_path)))
-    raw, used = provider._resolve_timeseries(stage, window)
+    raw, used, method = provider._resolve_timeseries(stage, window)
 
     assert used == ts
     assert raw == used  # no truncation, so the two coincide
+    assert method == "none"
     assert not (run_dir / "RED").exists()
 
     # and turning it on for Boresch is now possible, which it was not before
     cfg.sampling.boresch.apply_red = True
-    _raw, used = provider._resolve_timeseries(stage, window)
+    _raw, used, method = provider._resolve_timeseries(stage, window)
     assert used.as_posix().endswith("RED/cv_timeseries.dat")
+    assert method != "none"
+
+
+def test_resolve_timeseries_records_a_fallback_as_such(tmp_path, monkeypatch):
+    """A fallback truncation looks exactly like a detection of the same length,
+    so the method has to be recorded rather than inferred from the discard."""
+    import gluebind.analysis.pmf as pmf_mod
+
+    cfg = CalculationConfig.model_validate({"inputs": INPUTS})
+    stage = Stage(
+        tmp_path / "rmsd" / "receptor_bound",
+        cv_type="rmsd",
+        name="receptor_bound",
+        dof=None,
+        centres={1: [0.0]},
+        spec_builders={1: lambda **kwargs: None},
+    )
+    window = stage.windows_for(1)[0]
+    window.base_dir.mkdir(parents=True)
+    np.savetxt(
+        window.base_dir / "cv_timeseries.dat",
+        np.column_stack([np.arange(100), np.linspace(0, 1, 100)]),
+    )
+
+    def no_equilibration(*args, **kwargs):
+        raise RuntimeError("RED found no equilibration")
+
+    monkeypatch.setattr(pmf_mod, "detect_equilibration", no_equilibration)
+    provider = WhamPmfProvider(cfg, wham_binary=str(_fake_wham(tmp_path)))
+    _raw, used, method = provider._resolve_timeseries(stage, window)
+
+    assert method == "fallback"
+    assert used.parent.name == "RED"  # still truncated, just not by detection
 
 
 def test_provider_metafile_has_converted_units(tmp_path):
