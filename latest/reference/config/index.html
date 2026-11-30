@@ -698,6 +698,18 @@
       
         
       
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -759,6 +771,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../analysis/context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    context
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../analysis/free_energy/" class="md-nav__link">
         
   
@@ -787,6 +827,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../analysis/gpu_hours/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    gpu_hours
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../analysis/mmgbsa/" class="md-nav__link">
         
   
@@ -795,6 +863,62 @@
     
   
     mmgbsa
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../analysis/overlap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    overlap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../analysis/plots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    plots
   
 
     
@@ -851,6 +975,62 @@
     
   
     provider
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../analysis/red_times/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    red_times
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../analysis/smd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    smd
   
 
     
@@ -7662,8 +7842,7 @@ silent no-op.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>gluebind/config/slurm.py</code></summary>
-              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.config.SlurmConfig.render_script--source--__codelineno-0-69">69</a></span>
-<span class="normal"><a href="#gluebind.config.SlurmConfig.render_script--source--__codelineno-0-70">70</a></span>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.config.SlurmConfig.render_script--source--__codelineno-0-70">70</a></span>
 <span class="normal"><a href="#gluebind.config.SlurmConfig.render_script--source--__codelineno-0-71">71</a></span>
 <span class="normal"><a href="#gluebind.config.SlurmConfig.render_script--source--__codelineno-0-72">72</a></span>
 <span class="normal"><a href="#gluebind.config.SlurmConfig.render_script--source--__codelineno-0-73">73</a></span>
@@ -7678,23 +7857,24 @@ silent no-op.</p>
 <span class="normal"><a href="#gluebind.config.SlurmConfig.render_script--source--__codelineno-0-82">82</a></span>
 <span class="normal"><a href="#gluebind.config.SlurmConfig.render_script--source--__codelineno-0-83">83</a></span>
 <span class="normal"><a href="#gluebind.config.SlurmConfig.render_script--source--__codelineno-0-84">84</a></span>
-<span class="normal"><a href="#gluebind.config.SlurmConfig.render_script--source--__codelineno-0-85">85</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-69"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-69" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-69"></a><span class="k">def</span><span class="w"> </span><span class="nf">render_script</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cmd</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">job_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"gluebind"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-70"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-70" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-70"></a><span class="w">    </span><span class="sd">"""Render an sbatch script body for ``cmd`` and ``job_name``."""</span>
-</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-71"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-71" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-71"></a>    <span class="n">_validate_job_name</span><span class="p">(</span><span class="n">job_name</span><span class="p">)</span>
-</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-72"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-72" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-72"></a>    <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span>
-</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-73"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-73" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-73"></a>        <span class="s2">"#!/bin/bash"</span><span class="p">,</span>
-</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-74"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-74" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-74"></a>        <span class="sa">f</span><span class="s2">"#SBATCH --job-name=</span><span class="si">{</span><span class="n">job_name</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-75"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-75" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-75"></a>        <span class="sa">f</span><span class="s2">"#SBATCH --partition=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">partition</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-76"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-76" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-76"></a>        <span class="sa">f</span><span class="s2">"#SBATCH --time=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">time</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-77"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-77" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-77"></a>        <span class="o">*</span><span class="p">([</span><span class="sa">f</span><span class="s2">"#SBATCH --mem=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">memory</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">memory</span> <span class="k">else</span> <span class="p">[]),</span>
-</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-78"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-78" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-78"></a>        <span class="sa">f</span><span class="s2">"#SBATCH --gres=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">gres</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-79"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-79" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-79"></a>        <span class="sa">f</span><span class="s2">"#SBATCH --nodes=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-80"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-80" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-80"></a>        <span class="sa">f</span><span class="s2">"#SBATCH --ntasks-per-node=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">ntasks_per_node</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-81"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-81" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-81"></a>        <span class="sa">f</span><span class="s2">"#SBATCH --output=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">output</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-82"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-82" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-82"></a>    <span class="p">]</span>
-</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-83"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-83" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-83"></a>    <span class="n">lines</span> <span class="o">+=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"#SBATCH --</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">=</span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">extra_options</span><span class="o">.</span><span class="n">items</span><span class="p">()]</span>
-</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-84"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-84" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-84"></a>    <span class="n">lines</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="n">cmd</span><span class="p">,</span> <span class="s2">""</span><span class="p">]</span>
-</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-85"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-85" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-85"></a>    <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span>
+<span class="normal"><a href="#gluebind.config.SlurmConfig.render_script--source--__codelineno-0-85">85</a></span>
+<span class="normal"><a href="#gluebind.config.SlurmConfig.render_script--source--__codelineno-0-86">86</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-70"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-70" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-70"></a><span class="k">def</span><span class="w"> </span><span class="nf">render_script</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cmd</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">job_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"gluebind"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-71"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-71" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-71"></a><span class="w">    </span><span class="sd">"""Render an sbatch script body for ``cmd`` and ``job_name``."""</span>
+</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-72"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-72" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-72"></a>    <span class="n">_validate_job_name</span><span class="p">(</span><span class="n">job_name</span><span class="p">)</span>
+</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-73"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-73" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-73"></a>    <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-74"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-74" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-74"></a>        <span class="s2">"#!/bin/bash"</span><span class="p">,</span>
+</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-75"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-75" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-75"></a>        <span class="sa">f</span><span class="s2">"#SBATCH --job-name=</span><span class="si">{</span><span class="n">job_name</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-76"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-76" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-76"></a>        <span class="sa">f</span><span class="s2">"#SBATCH --partition=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">partition</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-77"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-77" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-77"></a>        <span class="sa">f</span><span class="s2">"#SBATCH --time=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">time</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-78"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-78" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-78"></a>        <span class="o">*</span><span class="p">([</span><span class="sa">f</span><span class="s2">"#SBATCH --mem=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">memory</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">memory</span> <span class="k">else</span> <span class="p">[]),</span>
+</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-79"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-79" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-79"></a>        <span class="sa">f</span><span class="s2">"#SBATCH --gres=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">gres</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-80"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-80" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-80"></a>        <span class="sa">f</span><span class="s2">"#SBATCH --nodes=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-81"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-81" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-81"></a>        <span class="sa">f</span><span class="s2">"#SBATCH --ntasks-per-node=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">ntasks_per_node</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-82"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-82" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-82"></a>        <span class="sa">f</span><span class="s2">"#SBATCH --output=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">output</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-83"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-83" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-83"></a>    <span class="p">]</span>
+</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-84"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-84" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-84"></a>    <span class="n">lines</span> <span class="o">+=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"#SBATCH --</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">=</span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">extra_options</span><span class="o">.</span><span class="n">items</span><span class="p">()]</span>
+</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-85"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-85" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-85"></a>    <span class="n">lines</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="n">cmd</span><span class="p">,</span> <span class="s2">""</span><span class="p">]</span>
+</span><span id="gluebind.config.SlurmConfig.render_script--source--__span-0-86"><a id="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-86" name="gluebind.config.SlurmConfig.render_script--source--__codelineno-0-86"></a>    <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -7723,8 +7903,7 @@ silent no-op.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>gluebind/config/slurm.py</code></summary>
-              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-87">87</a></span>
-<span class="normal"><a href="#gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-88">88</a></span>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-88">88</a></span>
 <span class="normal"><a href="#gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-89">89</a></span>
 <span class="normal"><a href="#gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-90">90</a></span>
 <span class="normal"><a href="#gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-91">91</a></span>
@@ -7732,16 +7911,17 @@ silent no-op.</p>
 <span class="normal"><a href="#gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-93">93</a></span>
 <span class="normal"><a href="#gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-94">94</a></span>
 <span class="normal"><a href="#gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-95">95</a></span>
-<span class="normal"><a href="#gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-96">96</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.config.SlurmConfig.write_submission_script--source--__span-0-87"><a id="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-87" name="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-87"></a><span class="k">def</span><span class="w"> </span><span class="nf">write_submission_script</span><span class="p">(</span>
-</span><span id="gluebind.config.SlurmConfig.write_submission_script--source--__span-0-88"><a id="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-88" name="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-88"></a>    <span class="bp">self</span><span class="p">,</span> <span class="n">cmd</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">run_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">,</span> <span class="n">job_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"gluebind"</span>
-</span><span id="gluebind.config.SlurmConfig.write_submission_script--source--__span-0-89"><a id="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-89" name="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-89"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">:</span>
-</span><span id="gluebind.config.SlurmConfig.write_submission_script--source--__span-0-90"><a id="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-90" name="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-90"></a><span class="w">    </span><span class="sd">"""Write the sbatch script into ``run_dir`` and return its path."""</span>
-</span><span id="gluebind.config.SlurmConfig.write_submission_script--source--__span-0-91"><a id="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-91" name="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-91"></a>    <span class="n">_validate_job_name</span><span class="p">(</span><span class="n">job_name</span><span class="p">)</span>
-</span><span id="gluebind.config.SlurmConfig.write_submission_script--source--__span-0-92"><a id="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-92" name="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-92"></a>    <span class="n">run_dir</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">run_dir</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
-</span><span id="gluebind.config.SlurmConfig.write_submission_script--source--__span-0-93"><a id="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-93" name="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-93"></a>    <span class="n">run_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="gluebind.config.SlurmConfig.write_submission_script--source--__span-0-94"><a id="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-94" name="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-94"></a>    <span class="n">script_path</span> <span class="o">=</span> <span class="n">run_dir</span> <span class="o">/</span> <span class="n">SUBMISSION_SCRIPT_FILENAME</span>
-</span><span id="gluebind.config.SlurmConfig.write_submission_script--source--__span-0-95"><a id="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-95" name="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-95"></a>    <span class="n">script_path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">render_script</span><span class="p">(</span><span class="n">cmd</span><span class="p">,</span> <span class="n">job_name</span><span class="o">=</span><span class="n">job_name</span><span class="p">))</span>
-</span><span id="gluebind.config.SlurmConfig.write_submission_script--source--__span-0-96"><a id="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-96" name="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-96"></a>    <span class="k">return</span> <span class="n">script_path</span>
+<span class="normal"><a href="#gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-96">96</a></span>
+<span class="normal"><a href="#gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-97">97</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.config.SlurmConfig.write_submission_script--source--__span-0-88"><a id="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-88" name="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-88"></a><span class="k">def</span><span class="w"> </span><span class="nf">write_submission_script</span><span class="p">(</span>
+</span><span id="gluebind.config.SlurmConfig.write_submission_script--source--__span-0-89"><a id="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-89" name="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-89"></a>    <span class="bp">self</span><span class="p">,</span> <span class="n">cmd</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">run_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">,</span> <span class="n">job_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"gluebind"</span>
+</span><span id="gluebind.config.SlurmConfig.write_submission_script--source--__span-0-90"><a id="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-90" name="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-90"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">:</span>
+</span><span id="gluebind.config.SlurmConfig.write_submission_script--source--__span-0-91"><a id="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-91" name="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-91"></a><span class="w">    </span><span class="sd">"""Write the sbatch script into ``run_dir`` and return its path."""</span>
+</span><span id="gluebind.config.SlurmConfig.write_submission_script--source--__span-0-92"><a id="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-92" name="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-92"></a>    <span class="n">_validate_job_name</span><span class="p">(</span><span class="n">job_name</span><span class="p">)</span>
+</span><span id="gluebind.config.SlurmConfig.write_submission_script--source--__span-0-93"><a id="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-93" name="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-93"></a>    <span class="n">run_dir</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">run_dir</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
+</span><span id="gluebind.config.SlurmConfig.write_submission_script--source--__span-0-94"><a id="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-94" name="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-94"></a>    <span class="n">run_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="gluebind.config.SlurmConfig.write_submission_script--source--__span-0-95"><a id="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-95" name="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-95"></a>    <span class="n">script_path</span> <span class="o">=</span> <span class="n">run_dir</span> <span class="o">/</span> <span class="n">SUBMISSION_SCRIPT_FILENAME</span>
+</span><span id="gluebind.config.SlurmConfig.write_submission_script--source--__span-0-96"><a id="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-96" name="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-96"></a>    <span class="n">script_path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">render_script</span><span class="p">(</span><span class="n">cmd</span><span class="p">,</span> <span class="n">job_name</span><span class="o">=</span><span class="n">job_name</span><span class="p">))</span>
+</span><span id="gluebind.config.SlurmConfig.write_submission_script--source--__span-0-97"><a id="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-97" name="gluebind.config.SlurmConfig.write_submission_script--source--__codelineno-0-97"></a>    <span class="k">return</span> <span class="n">script_path</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -7772,8 +7952,7 @@ on multi-cluster sites), so the job id is read unambiguously.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>gluebind/config/slurm.py</code></summary>
-              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-98"> 98</a></span>
-<span class="normal"><a href="#gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-99"> 99</a></span>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-99"> 99</a></span>
 <span class="normal"><a href="#gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-100">100</a></span>
 <span class="normal"><a href="#gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-101">101</a></span>
 <span class="normal"><a href="#gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-102">102</a></span>
@@ -7786,21 +7965,22 @@ on multi-cluster sites), so the job id is read unambiguously.</p>
 <span class="normal"><a href="#gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-109">109</a></span>
 <span class="normal"><a href="#gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-110">110</a></span>
 <span class="normal"><a href="#gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-111">111</a></span>
-<span class="normal"><a href="#gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-112">112</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-98"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-98" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-98"></a><span class="k">def</span><span class="w"> </span><span class="nf">get_submission_cmds</span><span class="p">(</span>
-</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-99"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-99" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-99"></a>    <span class="bp">self</span><span class="p">,</span> <span class="n">cmd</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">run_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">,</span> <span class="n">job_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"gluebind"</span>
-</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-100"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-100" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-100"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-101"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-101" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-101"></a><span class="w">    </span><span class="sd">"""Write the script and return the ``sbatch`` command list.</span>
-</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-102"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-102" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-102"></a>
-</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-103"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-103" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-103"></a><span class="sd">    ``--parsable`` makes sbatch print only ``&lt;jobid&gt;`` (or ``&lt;jobid&gt;;&lt;cluster&gt;``</span>
-</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-104"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-104" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-104"></a><span class="sd">    on multi-cluster sites), so the job id is read unambiguously.</span>
-</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-105"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-105" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-105"></a><span class="sd">    """</span>
-</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-106"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-106" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-106"></a>    <span class="n">script_path</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">write_submission_script</span><span class="p">(</span><span class="n">cmd</span><span class="p">,</span> <span class="n">run_dir</span><span class="p">,</span> <span class="n">job_name</span><span class="p">)</span>
-</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-107"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-107" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-107"></a>    <span class="k">return</span> <span class="p">[</span>
-</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-108"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-108" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-108"></a>        <span class="s2">"sbatch"</span><span class="p">,</span>
-</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-109"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-109" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-109"></a>        <span class="s2">"--parsable"</span><span class="p">,</span>
-</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-110"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-110" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-110"></a>        <span class="sa">f</span><span class="s2">"--chdir=</span><span class="si">{</span><span class="n">script_path</span><span class="o">.</span><span class="n">parent</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-111"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-111" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-111"></a>        <span class="nb">str</span><span class="p">(</span><span class="n">script_path</span><span class="p">),</span>
-</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-112"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-112" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-112"></a>    <span class="p">]</span>
+<span class="normal"><a href="#gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-112">112</a></span>
+<span class="normal"><a href="#gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-113">113</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-99"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-99" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-99"></a><span class="k">def</span><span class="w"> </span><span class="nf">get_submission_cmds</span><span class="p">(</span>
+</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-100"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-100" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-100"></a>    <span class="bp">self</span><span class="p">,</span> <span class="n">cmd</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">run_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">,</span> <span class="n">job_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"gluebind"</span>
+</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-101"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-101" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-101"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-102"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-102" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-102"></a><span class="w">    </span><span class="sd">"""Write the script and return the ``sbatch`` command list.</span>
+</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-103"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-103" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-103"></a>
+</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-104"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-104" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-104"></a><span class="sd">    ``--parsable`` makes sbatch print only ``&lt;jobid&gt;`` (or ``&lt;jobid&gt;;&lt;cluster&gt;``</span>
+</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-105"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-105" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-105"></a><span class="sd">    on multi-cluster sites), so the job id is read unambiguously.</span>
+</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-106"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-106" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-106"></a><span class="sd">    """</span>
+</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-107"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-107" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-107"></a>    <span class="n">script_path</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">write_submission_script</span><span class="p">(</span><span class="n">cmd</span><span class="p">,</span> <span class="n">run_dir</span><span class="p">,</span> <span class="n">job_name</span><span class="p">)</span>
+</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-108"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-108" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-108"></a>    <span class="k">return</span> <span class="p">[</span>
+</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-109"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-109" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-109"></a>        <span class="s2">"sbatch"</span><span class="p">,</span>
+</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-110"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-110" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-110"></a>        <span class="s2">"--parsable"</span><span class="p">,</span>
+</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-111"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-111" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-111"></a>        <span class="sa">f</span><span class="s2">"--chdir=</span><span class="si">{</span><span class="n">script_path</span><span class="o">.</span><span class="n">parent</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-112"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-112" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-112"></a>        <span class="nb">str</span><span class="p">(</span><span class="n">script_path</span><span class="p">),</span>
+</span><span id="gluebind.config.SlurmConfig.get_submission_cmds--source--__span-0-113"><a id="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-113" name="gluebind.config.SlurmConfig.get_submission_cmds--source--__codelineno-0-113"></a>    <span class="p">]</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -7825,13 +8005,13 @@ on multi-cluster sites), so the job id is read unambiguously.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>gluebind/config/slurm.py</code></summary>
-              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.config.SlurmConfig.slurm_output_glob--source--__codelineno-0-114">114</a></span>
-<span class="normal"><a href="#gluebind.config.SlurmConfig.slurm_output_glob--source--__codelineno-0-115">115</a></span>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.config.SlurmConfig.slurm_output_glob--source--__codelineno-0-115">115</a></span>
 <span class="normal"><a href="#gluebind.config.SlurmConfig.slurm_output_glob--source--__codelineno-0-116">116</a></span>
-<span class="normal"><a href="#gluebind.config.SlurmConfig.slurm_output_glob--source--__codelineno-0-117">117</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.config.SlurmConfig.slurm_output_glob--source--__span-0-114"><a id="gluebind.config.SlurmConfig.slurm_output_glob--source--__codelineno-0-114" name="gluebind.config.SlurmConfig.slurm_output_glob--source--__codelineno-0-114"></a><span class="k">def</span><span class="w"> </span><span class="nf">slurm_output_glob</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">run_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="gluebind.config.SlurmConfig.slurm_output_glob--source--__span-0-115"><a id="gluebind.config.SlurmConfig.slurm_output_glob--source--__codelineno-0-115" name="gluebind.config.SlurmConfig.slurm_output_glob--source--__codelineno-0-115"></a><span class="w">    </span><span class="sd">"""Glob matching a job's SLURM ``.out`` file(s) in ``run_dir``."""</span>
-</span><span id="gluebind.config.SlurmConfig.slurm_output_glob--source--__span-0-116"><a id="gluebind.config.SlurmConfig.slurm_output_glob--source--__codelineno-0-116" name="gluebind.config.SlurmConfig.slurm_output_glob--source--__codelineno-0-116"></a>    <span class="n">base</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">output</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"%"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-</span><span id="gluebind.config.SlurmConfig.slurm_output_glob--source--__span-0-117"><a id="gluebind.config.SlurmConfig.slurm_output_glob--source--__codelineno-0-117" name="gluebind.config.SlurmConfig.slurm_output_glob--source--__codelineno-0-117"></a>    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">run_dir</span><span class="p">)</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s2">*"</span><span class="p">)</span>
+<span class="normal"><a href="#gluebind.config.SlurmConfig.slurm_output_glob--source--__codelineno-0-117">117</a></span>
+<span class="normal"><a href="#gluebind.config.SlurmConfig.slurm_output_glob--source--__codelineno-0-118">118</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.config.SlurmConfig.slurm_output_glob--source--__span-0-115"><a id="gluebind.config.SlurmConfig.slurm_output_glob--source--__codelineno-0-115" name="gluebind.config.SlurmConfig.slurm_output_glob--source--__codelineno-0-115"></a><span class="k">def</span><span class="w"> </span><span class="nf">slurm_output_glob</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">run_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="gluebind.config.SlurmConfig.slurm_output_glob--source--__span-0-116"><a id="gluebind.config.SlurmConfig.slurm_output_glob--source--__codelineno-0-116" name="gluebind.config.SlurmConfig.slurm_output_glob--source--__codelineno-0-116"></a><span class="w">    </span><span class="sd">"""Glob matching a job's SLURM ``.out`` file(s) in ``run_dir``."""</span>
+</span><span id="gluebind.config.SlurmConfig.slurm_output_glob--source--__span-0-117"><a id="gluebind.config.SlurmConfig.slurm_output_glob--source--__codelineno-0-117" name="gluebind.config.SlurmConfig.slurm_output_glob--source--__codelineno-0-117"></a>    <span class="n">base</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">output</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"%"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+</span><span id="gluebind.config.SlurmConfig.slurm_output_glob--source--__span-0-118"><a id="gluebind.config.SlurmConfig.slurm_output_glob--source--__codelineno-0-118" name="gluebind.config.SlurmConfig.slurm_output_glob--source--__codelineno-0-118"></a>    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">run_dir</span><span class="p">)</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s2">*"</span><span class="p">)</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>

@@ -16,7 +16,7 @@
         <link rel="prev" href="../pmf/">
       
       
-        <link rel="next" href="../wham/">
+        <link rel="next" href="../red_times/">
       
       
         
@@ -700,6 +700,18 @@
       
         
       
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -761,6 +773,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    context
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../free_energy/" class="md-nav__link">
         
   
@@ -789,6 +829,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../gpu_hours/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    gpu_hours
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../mmgbsa/" class="md-nav__link">
         
   
@@ -797,6 +865,62 @@
     
   
     mmgbsa
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../overlap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    overlap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    plots
   
 
     
@@ -913,6 +1037,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label=" WhamPmfProvider">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#gluebind.analysis.provider.WhamPmfProvider.series" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;series
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -930,6 +1071,62 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../red_times/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    red_times
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../smd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    smd
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -3057,6 +3254,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label=" WhamPmfProvider">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#gluebind.analysis.provider.WhamPmfProvider.series" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;series
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3108,7 +3322,7 @@ writes a WHAM metadata file per replicate, runs the Grossfield <code>wham</code>
 (locally on the driver, or as a submitted SLURM job - resolved question 1), loads
 the per-replicate PMFs, and averages them. The returned callable is exactly the
 <code>pmf_provider</code> the runner uses for the Boresch equilibrium-value feedback and
-that :meth:<code>Calculation.analyse</code> uses for the final contributions.</p>
+that :meth:<code>Calculation.free_energy</code> uses for the final contributions.</p>
 <p>Unit handling is centralised in :func:<code>wham_units</code>: CV timeseries are recorded in
 nm (RMSD/separation) or rad (Boresch), so window centres (Å for RMSD, nm for
 separation, rad for Boresch) and force constants (kcal/mol/Å² or /rad²) are
@@ -3203,77 +3417,120 @@ converted to match - the config remains the single source of truth for <code>k</
 
 
 
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-attribute&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;series&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-instance-attribute&quot;&gt;&lt;code&gt;instance-attribute&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;gluebind.analysis.provider.WhamPmfProvider.series&lt;/code&gt;)" href="#gluebind.analysis.provider.WhamPmfProvider.series">series</a></code></b>
+              (<code><span title="dict">dict</span>[<span title="tuple">tuple</span>[<span title="str">str</span>, <span title="int">int</span>], <span title="list">list</span>[<a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;WindowSeries&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-dataclass&quot;&gt;&lt;code&gt;dataclass&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;gluebind.analysis.context.WindowSeries&lt;/code&gt;)" href="../context/#gluebind.analysis.context.WindowSeries">WindowSeries</a>]]</code>)
+          –
+          <div class="doc-md-description">
+            <p><code>(stage name, replicate) -&gt; windows</code>, recorded as WHAM consumed them.</p>
+          </div>
+        </li>
+    </ul>
+
                   <details class="mkdocstrings-source">
                     <summary>Source code in <code>gluebind/analysis/provider.py</code></summary>
-                    <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-60">60</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-61">61</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-62">62</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-63">63</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-64">64</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-65">65</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-66">66</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-67">67</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-68">68</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-69">69</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-70">70</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-71">71</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-72">72</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-73">73</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-74">74</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-75">75</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-76">76</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-77">77</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-78">78</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-79">79</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-80">80</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-81">81</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-82">82</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-83">83</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-84">84</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-85">85</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-86">86</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-87">87</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-88">88</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-89">89</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-90">90</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-91">91</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-92">92</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-93">93</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-94">94</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-60"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-60" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-60"></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-61"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-61" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-61"></a>    <span class="bp">self</span><span class="p">,</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-62"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-62" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-62"></a>    <span class="n">config</span><span class="p">:</span> <span class="n">CalculationConfig</span><span class="p">,</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-63"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-63" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-63"></a>    <span class="o">*</span><span class="p">,</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-64"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-64" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-64"></a>    <span class="n">wham_binary</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span> <span class="o">=</span> <span class="s2">"wham"</span><span class="p">,</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-65"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-65" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-65"></a>    <span class="n">location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"local"</span><span class="p">,</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-66"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-66" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-66"></a>    <span class="n">backend</span><span class="p">:</span> <span class="n">Backend</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-67"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-67" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-67"></a>    <span class="n">num_bins</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-68"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-68" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-68"></a>    <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-6</span><span class="p">,</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-69"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-69" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-69"></a>    <span class="n">numpad</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-70"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-70" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-70"></a>    <span class="n">hist_margin</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.1</span><span class="p">,</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-71"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-71" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-71"></a>    <span class="n">red_fallback_ns</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">3.5</span><span class="p">,</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-72"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-72" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-72"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-73"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-73" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-73"></a>    <span class="k">if</span> <span class="n">location</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"slurm"</span><span class="p">):</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-74"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-74" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-74"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"location must be 'local' or 'slurm'"</span><span class="p">)</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-75"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-75" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-75"></a>    <span class="k">if</span> <span class="n">location</span> <span class="o">==</span> <span class="s2">"slurm"</span> <span class="ow">and</span> <span class="n">backend</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-76"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-76" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-76"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"a backend is required for location='slurm'"</span><span class="p">)</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-77"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-77" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-77"></a>    <span class="n">resolved</span> <span class="o">=</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">wham_binary</span><span class="p">))</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-78"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-78" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-78"></a>    <span class="k">if</span> <span class="n">resolved</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-79"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-79" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-79"></a>        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-80"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-80" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-80"></a>            <span class="sa">f</span><span class="s2">"WHAM binary </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">wham_binary</span><span class="p">)</span><span class="si">!r}</span><span class="s2"> was not found on PATH. Install it "</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-81"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-81" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-81"></a>            <span class="s2">"with `make wham` from the gluebind repo (this compiles Grossfield "</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-82"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-82" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-82"></a>            <span class="s2">"WHAM into the active conda environment), or compile it yourself and "</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-83"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-83" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-83"></a>            <span class="s2">"put the `wham` binary on your PATH. See the README for the fallback "</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-84"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-84" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-84"></a>            <span class="s2">"options if the download URL has changed."</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-85"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-85" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-85"></a>        <span class="p">)</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-86"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-86" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-86"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">config</span> <span class="o">=</span> <span class="n">config</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-87"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-87" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-87"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">wham_binary</span> <span class="o">=</span> <span class="n">resolved</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-88"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-88" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-88"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">location</span> <span class="o">=</span> <span class="n">location</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-89"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-89" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-89"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">backend</span> <span class="o">=</span> <span class="n">backend</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-90"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-90" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-90"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">num_bins</span> <span class="o">=</span> <span class="n">num_bins</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-91"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-91" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-91"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">tol</span> <span class="o">=</span> <span class="n">tol</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-92"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-92" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-92"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">numpad</span> <span class="o">=</span> <span class="n">numpad</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-93"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-93" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-93"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">hist_margin</span> <span class="o">=</span> <span class="n">hist_margin</span>
-</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-94"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-94" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-94"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">red_fallback_ns</span> <span class="o">=</span> <span class="n">red_fallback_ns</span>
+                    <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-62"> 62</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-63"> 63</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-64"> 64</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-65"> 65</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-66"> 66</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-67"> 67</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-68"> 68</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-69"> 69</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-70"> 70</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-71"> 71</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-72"> 72</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-73"> 73</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-74"> 74</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-75"> 75</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-76"> 76</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-77"> 77</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-78"> 78</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-79"> 79</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-80"> 80</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-81"> 81</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-82"> 82</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-83"> 83</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-84"> 84</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-85"> 85</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-86"> 86</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-87"> 87</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-88"> 88</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-89"> 89</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-90"> 90</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-91"> 91</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-92"> 92</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-93"> 93</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-94"> 94</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-95"> 95</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-96"> 96</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-97"> 97</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-98"> 98</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-99"> 99</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-100">100</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-101">101</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-102">102</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-103">103</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-104">104</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-105">105</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-106">106</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-62"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-62" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-62"></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-63"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-63" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-63"></a>    <span class="bp">self</span><span class="p">,</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-64"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-64" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-64"></a>    <span class="n">config</span><span class="p">:</span> <span class="n">CalculationConfig</span><span class="p">,</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-65"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-65" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-65"></a>    <span class="o">*</span><span class="p">,</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-66"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-66" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-66"></a>    <span class="n">wham_binary</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span> <span class="o">=</span> <span class="s2">"wham"</span><span class="p">,</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-67"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-67" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-67"></a>    <span class="n">location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"local"</span><span class="p">,</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-68"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-68" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-68"></a>    <span class="n">backend</span><span class="p">:</span> <span class="n">Backend</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-69"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-69" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-69"></a>    <span class="n">num_bins</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-70"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-70" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-70"></a>    <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-6</span><span class="p">,</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-71"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-71" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-71"></a>    <span class="n">numpad</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-72"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-72" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-72"></a>    <span class="n">hist_margin</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.1</span><span class="p">,</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-73"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-73" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-73"></a>    <span class="n">red_fallback_ns</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">3.5</span><span class="p">,</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-74"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-74" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-74"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-75"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-75" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-75"></a>    <span class="k">if</span> <span class="n">location</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"slurm"</span><span class="p">):</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-76"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-76" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-76"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"location must be 'local' or 'slurm'"</span><span class="p">)</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-77"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-77" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-77"></a>    <span class="k">if</span> <span class="n">location</span> <span class="o">==</span> <span class="s2">"slurm"</span> <span class="ow">and</span> <span class="n">backend</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-78"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-78" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-78"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"a backend is required for location='slurm'"</span><span class="p">)</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-79"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-79" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-79"></a>    <span class="n">resolved</span> <span class="o">=</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">wham_binary</span><span class="p">))</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-80"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-80" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-80"></a>    <span class="k">if</span> <span class="n">resolved</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-81"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-81" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-81"></a>        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-82"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-82" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-82"></a>            <span class="sa">f</span><span class="s2">"WHAM binary </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">wham_binary</span><span class="p">)</span><span class="si">!r}</span><span class="s2"> was not found on PATH. Install it "</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-83"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-83" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-83"></a>            <span class="s2">"with `make wham` from the gluebind repo (this compiles Grossfield "</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-84"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-84" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-84"></a>            <span class="s2">"WHAM into the active conda environment), or compile it yourself and "</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-85"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-85" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-85"></a>            <span class="s2">"put the `wham` binary on your PATH. See the README for the fallback "</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-86"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-86" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-86"></a>            <span class="s2">"options if the download URL has changed."</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-87"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-87" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-87"></a>        <span class="p">)</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-88"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-88" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-88"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">config</span> <span class="o">=</span> <span class="n">config</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-89"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-89" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-89"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">wham_binary</span> <span class="o">=</span> <span class="n">resolved</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-90"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-90" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-90"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">location</span> <span class="o">=</span> <span class="n">location</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-91"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-91" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-91"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">backend</span> <span class="o">=</span> <span class="n">backend</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-92"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-92" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-92"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">num_bins</span> <span class="o">=</span> <span class="n">num_bins</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-93"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-93" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-93"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">tol</span> <span class="o">=</span> <span class="n">tol</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-94"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-94" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-94"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">numpad</span> <span class="o">=</span> <span class="n">numpad</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-95"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-95" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-95"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">hist_margin</span> <span class="o">=</span> <span class="n">hist_margin</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-96"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-96" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-96"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">red_fallback_ns</span> <span class="o">=</span> <span class="n">red_fallback_ns</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-97"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-97" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-97"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">_fallbacks</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-98"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-98" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-98"></a><span class="w">    </span><span class="sd">"""``(stage, method)`` pairs already warned about, so a stage of 200</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-99"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-99" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-99"></a><span class="sd">    windows warns once rather than 200 times."""</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-100"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-100" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-100"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">series</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="n">WindowSeries</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-101"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-101" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-101"></a><span class="w">    </span><span class="sd">"""``(stage name, replicate) -&gt; windows``, recorded as WHAM consumed them.</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-102"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-102" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-102"></a>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-103"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-103" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-103"></a><span class="sd">    The downstream QC steps read this instead of walking the run directory or</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-104"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-104" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-104"></a><span class="sd">    re-parsing the metafiles, so they see exactly the files that produced the</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-105"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-105" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-105"></a><span class="sd">    PMF. Populated on every call; a stage analysed twice keeps the latest.</span>
+</span><span id="gluebind.analysis.provider.WhamPmfProvider--source--__span-0-106"><a id="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-106" name="gluebind.analysis.provider.WhamPmfProvider--source--__codelineno-0-106"></a><span class="sd">    """</span>
 </span></code></pre></div></td></tr></table></div>
                   </details>
 
@@ -3286,6 +3543,38 @@ converted to match - the config remains the single source of truth for <code>k</
 
 
 
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="gluebind.analysis.provider.WhamPmfProvider.series" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">series</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#gluebind.analysis.provider.WhamPmfProvider.series" class="headerlink" title="Permanent link">#</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">series</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="int">int</span></span><span class="p">],</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;WindowSeries&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-dataclass&quot;&gt;&lt;code&gt;dataclass&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;gluebind.analysis.context.WindowSeries&lt;/code&gt;)" href="../context/#gluebind.analysis.context.WindowSeries">WindowSeries</a></span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p><code>(stage name, replicate) -&gt; windows</code>, recorded as WHAM consumed them.</p>
+<p>The downstream QC steps read this instead of walking the run directory or
+re-parsing the metafiles, so they see exactly the files that produced the
+PMF. Populated on every call; a stage analysed twice keeps the latest.</p>
+
+    </div>
+
+</div>
 
 
 
@@ -3324,9 +3613,7 @@ converted to match - the config remains the single source of truth for <code>k</
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>gluebind/analysis/provider.py</code></summary>
-              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.analysis.provider.wham_units--source--__codelineno-0-34">34</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.wham_units--source--__codelineno-0-35">35</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.wham_units--source--__codelineno-0-36">36</a></span>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.analysis.provider.wham_units--source--__codelineno-0-36">36</a></span>
 <span class="normal"><a href="#gluebind.analysis.provider.wham_units--source--__codelineno-0-37">37</a></span>
 <span class="normal"><a href="#gluebind.analysis.provider.wham_units--source--__codelineno-0-38">38</a></span>
 <span class="normal"><a href="#gluebind.analysis.provider.wham_units--source--__codelineno-0-39">39</a></span>
@@ -3339,22 +3626,24 @@ converted to match - the config remains the single source of truth for <code>k</
 <span class="normal"><a href="#gluebind.analysis.provider.wham_units--source--__codelineno-0-46">46</a></span>
 <span class="normal"><a href="#gluebind.analysis.provider.wham_units--source--__codelineno-0-47">47</a></span>
 <span class="normal"><a href="#gluebind.analysis.provider.wham_units--source--__codelineno-0-48">48</a></span>
-<span class="normal"><a href="#gluebind.analysis.provider.wham_units--source--__codelineno-0-49">49</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.analysis.provider.wham_units--source--__span-0-34"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-34" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-34"></a><span class="k">def</span><span class="w"> </span><span class="nf">wham_units</span><span class="p">(</span>
-</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-35"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-35" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-35"></a>    <span class="n">cv_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">centre</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">force_constant</span><span class="p">:</span> <span class="nb">float</span>
-</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-36"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-36" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-36"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
-</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-37"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-37" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-37"></a><span class="w">    </span><span class="sd">"""Convert a window centre + force constant to WHAM units (nm / rad).</span>
-</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-38"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-38" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-38"></a>
-</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-39"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-39" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-39"></a><span class="sd">    * Boresch - rad and kcal/mol/rad² (no conversion).</span>
-</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-40"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-40" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-40"></a><span class="sd">    * RMSD - centre Å→nm (x0.1), k Å⁻²→nm⁻² (x100).</span>
-</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-41"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-41" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-41"></a><span class="sd">    * Separation - centre already nm, k Å⁻²→nm⁻² (x100).</span>
-</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-42"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-42" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-42"></a><span class="sd">    """</span>
-</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-43"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-43" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-43"></a>    <span class="k">if</span> <span class="n">cv_type</span> <span class="o">==</span> <span class="s2">"boresch"</span><span class="p">:</span>
-</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-44"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-44" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-44"></a>        <span class="k">return</span> <span class="n">centre</span><span class="p">,</span> <span class="n">force_constant</span>
-</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-45"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-45" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-45"></a>    <span class="k">if</span> <span class="n">cv_type</span> <span class="o">==</span> <span class="s2">"rmsd"</span><span class="p">:</span>
-</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-46"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-46" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-46"></a>        <span class="k">return</span> <span class="n">centre</span> <span class="o">*</span> <span class="mf">0.1</span><span class="p">,</span> <span class="n">force_constant</span> <span class="o">*</span> <span class="mf">100.0</span>
-</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-47"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-47" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-47"></a>    <span class="k">if</span> <span class="n">cv_type</span> <span class="o">==</span> <span class="s2">"separation"</span><span class="p">:</span>
-</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-48"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-48" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-48"></a>        <span class="k">return</span> <span class="n">centre</span><span class="p">,</span> <span class="n">force_constant</span> <span class="o">*</span> <span class="mf">100.0</span>
-</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-49"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-49" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-49"></a>    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown cv_type </span><span class="si">{</span><span class="n">cv_type</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+<span class="normal"><a href="#gluebind.analysis.provider.wham_units--source--__codelineno-0-49">49</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.wham_units--source--__codelineno-0-50">50</a></span>
+<span class="normal"><a href="#gluebind.analysis.provider.wham_units--source--__codelineno-0-51">51</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.analysis.provider.wham_units--source--__span-0-36"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-36" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-36"></a><span class="k">def</span><span class="w"> </span><span class="nf">wham_units</span><span class="p">(</span>
+</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-37"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-37" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-37"></a>    <span class="n">cv_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">centre</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">force_constant</span><span class="p">:</span> <span class="nb">float</span>
+</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-38"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-38" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-38"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-39"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-39" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-39"></a><span class="w">    </span><span class="sd">"""Convert a window centre + force constant to WHAM units (nm / rad).</span>
+</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-40"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-40" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-40"></a>
+</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-41"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-41" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-41"></a><span class="sd">    * Boresch - rad and kcal/mol/rad² (no conversion).</span>
+</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-42"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-42" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-42"></a><span class="sd">    * RMSD - centre Å→nm (x0.1), k Å⁻²→nm⁻² (x100).</span>
+</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-43"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-43" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-43"></a><span class="sd">    * Separation - centre already nm, k Å⁻²→nm⁻² (x100).</span>
+</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-44"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-44" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-44"></a><span class="sd">    """</span>
+</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-45"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-45" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-45"></a>    <span class="k">if</span> <span class="n">cv_type</span> <span class="o">==</span> <span class="s2">"boresch"</span><span class="p">:</span>
+</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-46"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-46" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-46"></a>        <span class="k">return</span> <span class="n">centre</span><span class="p">,</span> <span class="n">force_constant</span>
+</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-47"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-47" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-47"></a>    <span class="k">if</span> <span class="n">cv_type</span> <span class="o">==</span> <span class="s2">"rmsd"</span><span class="p">:</span>
+</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-48"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-48" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-48"></a>        <span class="k">return</span> <span class="n">centre</span> <span class="o">*</span> <span class="mf">0.1</span><span class="p">,</span> <span class="n">force_constant</span> <span class="o">*</span> <span class="mf">100.0</span>
+</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-49"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-49" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-49"></a>    <span class="k">if</span> <span class="n">cv_type</span> <span class="o">==</span> <span class="s2">"separation"</span><span class="p">:</span>
+</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-50"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-50" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-50"></a>        <span class="k">return</span> <span class="n">centre</span><span class="p">,</span> <span class="n">force_constant</span> <span class="o">*</span> <span class="mf">100.0</span>
+</span><span id="gluebind.analysis.provider.wham_units--source--__span-0-51"><a id="gluebind.analysis.provider.wham_units--source--__codelineno-0-51" name="gluebind.analysis.provider.wham_units--source--__codelineno-0-51"></a>    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown cv_type </span><span class="si">{</span><span class="n">cv_type</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -3420,13 +3709,13 @@ converted to match - the config remains the single source of truth for <code>k</
         
         
           
-          <a href="../wham/" class="md-footer__link md-footer__link--next" aria-label="Next: wham">
+          <a href="../red_times/" class="md-footer__link md-footer__link--next" aria-label="Next: red_times">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                wham
+                red_times
               </div>
             </div>
             <div class="md-footer__button md-icon">

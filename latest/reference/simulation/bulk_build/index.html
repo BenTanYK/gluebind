@@ -698,6 +698,18 @@
       
         
       
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -759,6 +771,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../analysis/context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    context
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../analysis/free_energy/" class="md-nav__link">
         
   
@@ -787,6 +827,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../analysis/gpu_hours/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    gpu_hours
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../analysis/mmgbsa/" class="md-nav__link">
         
   
@@ -795,6 +863,62 @@
     
   
     mmgbsa
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analysis/overlap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    overlap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analysis/plots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    plots
   
 
     
@@ -851,6 +975,62 @@
     
   
     provider
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analysis/red_times/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    red_times
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analysis/smd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    smd
   
 
     
@@ -3422,14 +3602,12 @@ the solvated bulk topology (see <code>SolvatedSystem.solute_atoms</code>).</p>
 <span class="normal"><a href="#gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-66">66</a></span>
 <span class="normal"><a href="#gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-67">67</a></span>
 <span class="normal"><a href="#gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-68">68</a></span>
-<span class="normal"><a href="#gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-69">69</a></span>
-<span class="normal"><a href="#gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-70">70</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__span-0-64"><a id="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-64" name="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-64"></a><span class="k">def</span><span class="w"> </span><span class="nf">bulk_build_launch_command</span><span class="p">(</span><span class="n">python</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"python"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="normal"><a href="#gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-69">69</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__span-0-64"><a id="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-64" name="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-64"></a><span class="k">def</span><span class="w"> </span><span class="nf">bulk_build_launch_command</span><span class="p">(</span><span class="n">python</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"python"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 </span><span id="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__span-0-65"><a id="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-65" name="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-65"></a><span class="w">    </span><span class="sd">"""Return the backend command for :func:`run_bulk_build`."""</span>
 </span><span id="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__span-0-66"><a id="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-66" name="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-66"></a>    <span class="n">code</span> <span class="o">=</span> <span class="p">(</span>
-</span><span id="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__span-0-67"><a id="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-67" name="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-67"></a>        <span class="s2">"from gluebind.simulation.bulk_build import run_bulk_build; "</span>
-</span><span id="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__span-0-68"><a id="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-68" name="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-68"></a>        <span class="s2">"run_bulk_build('.')"</span>
-</span><span id="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__span-0-69"><a id="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-69" name="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-69"></a>    <span class="p">)</span>
-</span><span id="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__span-0-70"><a id="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-70" name="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-70"></a>    <span class="k">return</span> <span class="p">[</span><span class="n">python</span><span class="p">,</span> <span class="s2">"-c"</span><span class="p">,</span> <span class="n">code</span><span class="p">]</span>
+</span><span id="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__span-0-67"><a id="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-67" name="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-67"></a>        <span class="s2">"from gluebind.simulation.bulk_build import run_bulk_build; run_bulk_build('.')"</span>
+</span><span id="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__span-0-68"><a id="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-68" name="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-68"></a>    <span class="p">)</span>
+</span><span id="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__span-0-69"><a id="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-69" name="gluebind.simulation.bulk_build.bulk_build_launch_command--source--__codelineno-0-69"></a>    <span class="k">return</span> <span class="p">[</span><span class="n">python</span><span class="p">,</span> <span class="s2">"-c"</span><span class="p">,</span> <span class="n">code</span><span class="p">]</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -3454,7 +3632,8 @@ the solvated bulk topology (see <code>SolvatedSystem.solute_atoms</code>).</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>gluebind/simulation/bulk_build.py</code></summary>
-              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-73"> 73</a></span>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-72"> 72</a></span>
+<span class="normal"><a href="#gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-73"> 73</a></span>
 <span class="normal"><a href="#gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-74"> 74</a></span>
 <span class="normal"><a href="#gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-75"> 75</a></span>
 <span class="normal"><a href="#gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-76"> 76</a></span>
@@ -3491,46 +3670,45 @@ the solvated bulk topology (see <code>SolvatedSystem.solute_atoms</code>).</p>
 <span class="normal"><a href="#gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-107">107</a></span>
 <span class="normal"><a href="#gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-108">108</a></span>
 <span class="normal"><a href="#gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-109">109</a></span>
-<span class="normal"><a href="#gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-110">110</a></span>
-<span class="normal"><a href="#gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-111">111</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-73"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-73" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-73"></a><span class="k">def</span><span class="w"> </span><span class="nf">run_bulk_build</span><span class="p">(</span><span class="n">work_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-74"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-74" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-74"></a><span class="w">    </span><span class="sd">"""Extract one component from the complex, solvate it, and write a manifest."""</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-75"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-75" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-75"></a>    <span class="kn">import</span><span class="w"> </span><span class="nn">BioSimSpace</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">BSS</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-76"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-76" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-76"></a>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-77"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-77" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-77"></a>    <span class="n">work_dir</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">work_dir</span><span class="p">)</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-78"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-78" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-78"></a>    <span class="n">spec</span> <span class="o">=</span> <span class="n">BulkBuildSpec</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">work_dir</span> <span class="o">/</span> <span class="n">BULK_BUILD_SPEC_FILENAME</span><span class="p">)</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-79"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-79" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-79"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">spec</span><span class="o">.</span><span class="n">molecule_indices</span><span class="p">:</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-80"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-80" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-80"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"bulk build needs at least one molecule index"</span><span class="p">)</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-81"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-81" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-81"></a>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-82"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-82" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-82"></a>    <span class="n">complex_system</span> <span class="o">=</span> <span class="n">BSS</span><span class="o">.</span><span class="n">IO</span><span class="o">.</span><span class="n">readMolecules</span><span class="p">([</span><span class="n">spec</span><span class="o">.</span><span class="n">complex_prm7</span><span class="p">,</span> <span class="n">spec</span><span class="o">.</span><span class="n">complex_rst7</span><span class="p">])</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-83"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-83" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-83"></a>    <span class="n">isolated</span> <span class="o">=</span> <span class="n">complex_system</span><span class="p">[</span><span class="n">spec</span><span class="o">.</span><span class="n">molecule_indices</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-84"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-84" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-84"></a>    <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">spec</span><span class="o">.</span><span class="n">molecule_indices</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-85"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-85" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-85"></a>        <span class="n">isolated</span> <span class="o">=</span> <span class="n">isolated</span> <span class="o">+</span> <span class="n">complex_system</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-86"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-86" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-86"></a>    <span class="c1"># Count per molecule: summing two molecules yields a BSS ``Molecules``</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-87"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-87" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-87"></a>    <span class="c1"># collection, which has no nAtoms() of its own, so ask each molecule.</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-88"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-88" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-88"></a>    <span class="n">solute_atoms</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-89"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-89" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-89"></a>        <span class="n">complex_system</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="o">.</span><span class="n">nAtoms</span><span class="p">()</span> <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">spec</span><span class="o">.</span><span class="n">molecule_indices</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-90"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-90" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-90"></a>    <span class="p">)</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-91"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-91" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-91"></a>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-92"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-92" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-92"></a>    <span class="n">box_min</span><span class="p">,</span> <span class="n">box_max</span> <span class="o">=</span> <span class="n">isolated</span><span class="o">.</span><span class="n">getAxisAlignedBoundingBox</span><span class="p">()</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-93"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-93" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-93"></a>    <span class="n">dimensions</span> <span class="o">=</span> <span class="p">[</span><span class="n">hi</span> <span class="o">-</span> <span class="n">lo</span> <span class="k">for</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">box_min</span><span class="p">,</span> <span class="n">box_max</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">False</span><span class="p">)]</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-94"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-94" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-94"></a>    <span class="n">padding</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">prep</span><span class="o">.</span><span class="n">bulk_box_padding_angstrom</span> <span class="o">*</span> <span class="n">BSS</span><span class="o">.</span><span class="n">Units</span><span class="o">.</span><span class="n">Length</span><span class="o">.</span><span class="n">angstrom</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-95"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-95" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-95"></a>    <span class="n">edge</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">dimensions</span><span class="p">)</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">padding</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-96"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-96" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-96"></a>    <span class="n">solvated</span> <span class="o">=</span> <span class="n">BSS</span><span class="o">.</span><span class="n">Solvent</span><span class="o">.</span><span class="n">solvate</span><span class="p">(</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-97"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-97" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-97"></a>        <span class="n">spec</span><span class="o">.</span><span class="n">prep</span><span class="o">.</span><span class="n">water_model</span><span class="p">,</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-98"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-98" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-98"></a>        <span class="n">molecule</span><span class="o">=</span><span class="n">isolated</span><span class="o">.</span><span class="n">toSystem</span><span class="p">()</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">isolated</span><span class="p">,</span> <span class="s2">"toSystem"</span><span class="p">)</span> <span class="k">else</span> <span class="n">isolated</span><span class="p">,</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-99"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-99" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-99"></a>        <span class="n">box</span><span class="o">=</span><span class="n">BSS</span><span class="o">.</span><span class="n">Box</span><span class="o">.</span><span class="n">generateBoxParameters</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">prep</span><span class="o">.</span><span class="n">box_type</span><span class="p">,</span> <span class="n">edge</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-100"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-100" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-100"></a>        <span class="n">is_neutral</span><span class="o">=</span><span class="n">spec</span><span class="o">.</span><span class="n">prep</span><span class="o">.</span><span class="n">neutralise</span><span class="p">,</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-101"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-101" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-101"></a>        <span class="n">ion_conc</span><span class="o">=</span><span class="n">spec</span><span class="o">.</span><span class="n">prep</span><span class="o">.</span><span class="n">ion_concentration_M</span><span class="p">,</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-102"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-102" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-102"></a>    <span class="p">)</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-103"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-103" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-103"></a>    <span class="n">output_dir</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">output_dir</span><span class="p">)</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-104"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-104" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-104"></a>    <span class="n">output_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-105"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-105" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-105"></a>    <span class="n">prefix</span> <span class="o">=</span> <span class="n">output_dir</span> <span class="o">/</span> <span class="s2">"solvated"</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-106"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-106" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-106"></a>    <span class="n">BSS</span><span class="o">.</span><span class="n">IO</span><span class="o">.</span><span class="n">saveMolecules</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">prefix</span><span class="p">),</span> <span class="n">solvated</span><span class="p">,</span> <span class="p">[</span><span class="s2">"prm7"</span><span class="p">,</span> <span class="s2">"rst7"</span><span class="p">])</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-107"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-107" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-107"></a>    <span class="n">BulkBuildResult</span><span class="p">(</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-108"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-108" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-108"></a>        <span class="n">solvated_prm7</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">prefix</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".prm7"</span><span class="p">)),</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-109"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-109" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-109"></a>        <span class="n">solvated_rst7</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">prefix</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".rst7"</span><span class="p">)),</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-110"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-110" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-110"></a>        <span class="n">solute_atoms</span><span class="o">=</span><span class="n">solute_atoms</span><span class="p">,</span>
-</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-111"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-111" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-111"></a>    <span class="p">)</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">work_dir</span> <span class="o">/</span> <span class="n">BULK_BUILD_RESULT_FILENAME</span><span class="p">)</span>
+<span class="normal"><a href="#gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-110">110</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-72"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-72" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-72"></a><span class="k">def</span><span class="w"> </span><span class="nf">run_bulk_build</span><span class="p">(</span><span class="n">work_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-73"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-73" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-73"></a><span class="w">    </span><span class="sd">"""Extract one component from the complex, solvate it, and write a manifest."""</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-74"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-74" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-74"></a>    <span class="kn">import</span><span class="w"> </span><span class="nn">BioSimSpace</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">BSS</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-75"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-75" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-75"></a>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-76"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-76" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-76"></a>    <span class="n">work_dir</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">work_dir</span><span class="p">)</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-77"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-77" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-77"></a>    <span class="n">spec</span> <span class="o">=</span> <span class="n">BulkBuildSpec</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">work_dir</span> <span class="o">/</span> <span class="n">BULK_BUILD_SPEC_FILENAME</span><span class="p">)</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-78"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-78" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-78"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">spec</span><span class="o">.</span><span class="n">molecule_indices</span><span class="p">:</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-79"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-79" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-79"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"bulk build needs at least one molecule index"</span><span class="p">)</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-80"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-80" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-80"></a>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-81"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-81" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-81"></a>    <span class="n">complex_system</span> <span class="o">=</span> <span class="n">BSS</span><span class="o">.</span><span class="n">IO</span><span class="o">.</span><span class="n">readMolecules</span><span class="p">([</span><span class="n">spec</span><span class="o">.</span><span class="n">complex_prm7</span><span class="p">,</span> <span class="n">spec</span><span class="o">.</span><span class="n">complex_rst7</span><span class="p">])</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-82"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-82" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-82"></a>    <span class="n">isolated</span> <span class="o">=</span> <span class="n">complex_system</span><span class="p">[</span><span class="n">spec</span><span class="o">.</span><span class="n">molecule_indices</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-83"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-83" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-83"></a>    <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">spec</span><span class="o">.</span><span class="n">molecule_indices</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-84"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-84" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-84"></a>        <span class="n">isolated</span> <span class="o">=</span> <span class="n">isolated</span> <span class="o">+</span> <span class="n">complex_system</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-85"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-85" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-85"></a>    <span class="c1"># Count per molecule: summing two molecules yields a BSS ``Molecules``</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-86"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-86" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-86"></a>    <span class="c1"># collection, which has no nAtoms() of its own, so ask each molecule.</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-87"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-87" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-87"></a>    <span class="n">solute_atoms</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-88"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-88" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-88"></a>        <span class="n">complex_system</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="o">.</span><span class="n">nAtoms</span><span class="p">()</span> <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">spec</span><span class="o">.</span><span class="n">molecule_indices</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-89"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-89" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-89"></a>    <span class="p">)</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-90"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-90" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-90"></a>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-91"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-91" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-91"></a>    <span class="n">box_min</span><span class="p">,</span> <span class="n">box_max</span> <span class="o">=</span> <span class="n">isolated</span><span class="o">.</span><span class="n">getAxisAlignedBoundingBox</span><span class="p">()</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-92"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-92" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-92"></a>    <span class="n">dimensions</span> <span class="o">=</span> <span class="p">[</span><span class="n">hi</span> <span class="o">-</span> <span class="n">lo</span> <span class="k">for</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">box_min</span><span class="p">,</span> <span class="n">box_max</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">False</span><span class="p">)]</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-93"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-93" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-93"></a>    <span class="n">padding</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">prep</span><span class="o">.</span><span class="n">bulk_box_padding_angstrom</span> <span class="o">*</span> <span class="n">BSS</span><span class="o">.</span><span class="n">Units</span><span class="o">.</span><span class="n">Length</span><span class="o">.</span><span class="n">angstrom</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-94"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-94" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-94"></a>    <span class="n">edge</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">dimensions</span><span class="p">)</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">padding</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-95"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-95" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-95"></a>    <span class="n">solvated</span> <span class="o">=</span> <span class="n">BSS</span><span class="o">.</span><span class="n">Solvent</span><span class="o">.</span><span class="n">solvate</span><span class="p">(</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-96"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-96" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-96"></a>        <span class="n">spec</span><span class="o">.</span><span class="n">prep</span><span class="o">.</span><span class="n">water_model</span><span class="p">,</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-97"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-97" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-97"></a>        <span class="n">molecule</span><span class="o">=</span><span class="n">isolated</span><span class="o">.</span><span class="n">toSystem</span><span class="p">()</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">isolated</span><span class="p">,</span> <span class="s2">"toSystem"</span><span class="p">)</span> <span class="k">else</span> <span class="n">isolated</span><span class="p">,</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-98"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-98" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-98"></a>        <span class="n">box</span><span class="o">=</span><span class="n">BSS</span><span class="o">.</span><span class="n">Box</span><span class="o">.</span><span class="n">generateBoxParameters</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">prep</span><span class="o">.</span><span class="n">box_type</span><span class="p">,</span> <span class="n">edge</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-99"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-99" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-99"></a>        <span class="n">is_neutral</span><span class="o">=</span><span class="n">spec</span><span class="o">.</span><span class="n">prep</span><span class="o">.</span><span class="n">neutralise</span><span class="p">,</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-100"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-100" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-100"></a>        <span class="n">ion_conc</span><span class="o">=</span><span class="n">spec</span><span class="o">.</span><span class="n">prep</span><span class="o">.</span><span class="n">ion_concentration_M</span><span class="p">,</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-101"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-101" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-101"></a>    <span class="p">)</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-102"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-102" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-102"></a>    <span class="n">output_dir</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">output_dir</span><span class="p">)</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-103"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-103" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-103"></a>    <span class="n">output_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-104"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-104" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-104"></a>    <span class="n">prefix</span> <span class="o">=</span> <span class="n">output_dir</span> <span class="o">/</span> <span class="s2">"solvated"</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-105"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-105" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-105"></a>    <span class="n">BSS</span><span class="o">.</span><span class="n">IO</span><span class="o">.</span><span class="n">saveMolecules</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">prefix</span><span class="p">),</span> <span class="n">solvated</span><span class="p">,</span> <span class="p">[</span><span class="s2">"prm7"</span><span class="p">,</span> <span class="s2">"rst7"</span><span class="p">])</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-106"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-106" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-106"></a>    <span class="n">BulkBuildResult</span><span class="p">(</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-107"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-107" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-107"></a>        <span class="n">solvated_prm7</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">prefix</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".prm7"</span><span class="p">)),</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-108"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-108" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-108"></a>        <span class="n">solvated_rst7</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">prefix</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".rst7"</span><span class="p">)),</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-109"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-109" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-109"></a>        <span class="n">solute_atoms</span><span class="o">=</span><span class="n">solute_atoms</span><span class="p">,</span>
+</span><span id="gluebind.simulation.bulk_build.run_bulk_build--source--__span-0-110"><a id="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-110" name="gluebind.simulation.bulk_build.run_bulk_build--source--__codelineno-0-110"></a>    <span class="p">)</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">work_dir</span> <span class="o">/</span> <span class="n">BULK_BUILD_RESULT_FILENAME</span><span class="p">)</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
