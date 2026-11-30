@@ -32,7 +32,13 @@ import tempfile
 import warnings
 from collections.abc import Callable, Generator, Iterator, Mapping, Sequence
 
-from gluebind.analysis.context import ANALYSIS_DIRNAME, clear_plots
+from gluebind.analysis.context import (
+    ANALYSIS_DIRNAME,
+    AnalysisContext,
+    StagePmf,
+    best_effort,
+    clear_plots,
+)
 from gluebind.analysis.free_energy import (
     binding_free_energy,
     boresch_contribution,
@@ -43,6 +49,7 @@ from gluebind.analysis.free_energy import (
     standard_state_correction,
 )
 from gluebind.analysis.mmgbsa import MmgbsaSettings
+from gluebind.analysis.plots import plot_pmfs as _plot_pmfs
 from gluebind.analysis.pmf import pmf_minimum
 from gluebind.backend.base import Backend, JobSpec, JobState
 from gluebind.backend.scheduler import Scheduler, SlotPool
@@ -213,6 +220,9 @@ class Calculation(SimulationRunner):
         # spec_builder supplied directly (tests / advanced use) the tree is built now.
         self.groups = self._build_groups() if spec_builder is not None else []
         self.sub_runners = list(self.groups)
+        # Published by free_energy(); the QC steps read it through
+        # _analysis_context(), which computes one on demand.
+        self._analysis: AnalysisContext | None = None
 
     @classmethod
     def from_config(
@@ -1514,6 +1524,10 @@ class Calculation(SimulationRunner):
         legs: dict[int, dict[str, float]] = {}
         # stage name -> (cv_type, [contribution per replicate]) - convergence only
         per_repeat: dict[str, tuple[str, list[float]]] = {}
+        # Kept for the QC steps, which then plot exactly the PMFs that produced
+        # ΔG° rather than re-reading pmf_runNN.txt (which a custom provider need
+        # not have written at all).
+        stage_pmfs: dict[str, StagePmf] = {}
 
         for group, stage in self._iter_stages():
             cv, pmf, *rest = pmf_provider(stage)
@@ -1530,6 +1544,16 @@ class Calculation(SimulationRunner):
                 )
             else:
                 pairs = list(zip(stage.replicates, replicate_pmfs, strict=True))
+
+            stage_pmfs[stage.name] = StagePmf(
+                stage_name=stage.name,
+                cv_type=group.cv_type,
+                dof=stage.dof,
+                cv=cv,
+                mean=pmf,
+                replicates=[replicate for replicate, _fe in pairs],
+                per_replicate=[fe for _replicate, fe in pairs],
+            )
 
             if group.cv_type == "boresch":
                 # Convergence is judged once per stage, on the mean PMF.
@@ -1654,8 +1678,42 @@ class Calculation(SimulationRunner):
             # and is a ranking estimate, not a rigorous standard-state ΔG_bind°.
             "rmsd_included": self._group("rmsd") is not None,
         }
+        # Published only once the free energy is complete, so a failed analysis
+        # cannot leave the QC steps reading a half-built record.
+        self._analysis = AnalysisContext(
+            self.base_dir,
+            self.config,
+            list(self._iter_stages()),
+            series=getattr(pmf_provider, "series", None),
+            pmfs=stage_pmfs,
+        )
         _write_analysis_result(self.base_dir, result)
         return result
+
+    def _analysis_context(self) -> AnalysisContext:
+        """The context from the last :meth:`free_energy`, computing one if needed.
+
+        A QC step called on its own resolves its inputs the same way
+        :meth:`run` auto-calls :meth:`prepare`, so ``calc.plot_pmfs()`` works in
+        a fresh process without the caller having to know what it depends on.
+        """
+        if self._analysis is None:
+            self.free_energy()
+        assert self._analysis is not None  # free_energy() publishes it or raises
+        return self._analysis
+
+    def plot_pmfs(self) -> list[pathlib.Path]:
+        """Plot every stage's PMF into ``analysis/pmfs/``, one file per stage.
+
+        Each replicate is drawn individually with their mean over the top: the
+        spread between independent repeats is the most informative convergence
+        diagnostic available here, so it is shown rather than averaged away.
+        """
+        written = _plot_pmfs(self._analysis_context())
+        self._log.info(
+            "plot_pmfs %s: wrote %d figure(s)", self.base_dir.name, len(written)
+        )
+        return written
 
     def analyse(
         self,
@@ -1678,12 +1736,15 @@ class Calculation(SimulationRunner):
         :meth:`CalcSet.analyse` does so that a benchmark does not regenerate
         every system's plots on each re-analysis.
         """
-        return self.free_energy(
+        result = self.free_energy(
             pmf_provider,
             r_star_nm=r_star_nm,
             theta_a_min=theta_a_min,
             theta_b_min=theta_b_min,
         )
+        with best_effort("plot_pmfs"):
+            self.plot_pmfs()
+        return result
 
     def clear_plotting(self) -> list[pathlib.Path]:
         """Delete the figures the analysis produced, returning what was removed.

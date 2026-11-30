@@ -100,6 +100,29 @@ class WindowSeries:
         return self.used_path != self.raw_path
 
 
+@dataclasses.dataclass(frozen=True)
+class StagePmf:
+    """One stage's PMFs, as the free energy was computed from them.
+
+    Recorded in memory while :meth:`Calculation.free_energy` iterates, rather
+    than re-read from ``pmf_runNN.txt`` afterwards: it then works for any PMF
+    provider, including ones that never write a file, and cannot disagree with
+    the numbers that produced ΔG°.
+
+    ``cv`` is in WHAM units - nm for RMSD and separation, rad for Boresch - and
+    the free energies are kcal/mol. ``per_replicate`` is aligned with
+    ``replicates``, and is empty when the provider returned only a mean PMF.
+    """
+
+    stage_name: str
+    cv_type: str
+    dof: str | None
+    cv: Sequence[float]
+    mean: Sequence[float]
+    replicates: Sequence[int]
+    per_replicate: Sequence[Sequence[float]]
+
+
 class AnalysisContext:
     """Everything an analysis step needs, resolved once by the calculation.
 
@@ -115,11 +138,13 @@ class AnalysisContext:
         stages: Sequence[tuple[object, object]] = (),
         *,
         series: dict[tuple[str, int], list[WindowSeries]] | None = None,
+        pmfs: dict[str, StagePmf] | None = None,
     ) -> None:
         self.run_dir = pathlib.Path(run_dir)
         self.config = config
         self.stages = list(stages)
         self.series = series if series is not None else {}
+        self.pmfs = pmfs if pmfs is not None else {}
 
     @property
     def analysis_dir(self) -> pathlib.Path:

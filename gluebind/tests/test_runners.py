@@ -856,6 +856,62 @@ def test_analyse_aggregates(tmp_path):
     assert json.loads((tmp_path / "analysis" / "analysis.json").read_text()) == result
 
 
+def test_analyse_writes_pmf_plots(tmp_path):
+    calc = _calc(tmp_path)
+    calc.analyse(_fake_pmf, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0)
+
+    plots = sorted(p.name for p in (tmp_path / "analysis" / "pmfs").glob("*.png"))
+    assert plots  # one per stage
+    assert all(name.endswith(".png") for name in plots)
+
+
+def test_analyse_keeps_the_free_energy_when_a_plot_step_fails(tmp_path, monkeypatch):
+    """A broken plotting stack must cost the plots, never the result."""
+    calc = _calc(tmp_path)
+
+    def boom(self):
+        raise RuntimeError("no plotting stack")
+
+    monkeypatch.setattr(type(calc), "plot_pmfs", boom)
+
+    with pytest.warns(UserWarning, match="plot_pmfs"):
+        result = calc.analyse(
+            _fake_pmf, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0
+        )
+
+    assert math.isfinite(result["dg_bind"])
+    assert (tmp_path / "analysis" / "analysis.json").is_file()
+
+
+def test_plot_pmfs_resolves_its_own_inputs(tmp_path, monkeypatch):
+    """A QC step called on its own analyses first, as run() prepares first."""
+    calc = _calc(tmp_path)
+    real = calc.free_energy
+    calls = []
+
+    def recording(*args, **kwargs):
+        calls.append(True)
+        return real(_fake_pmf, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0)
+
+    monkeypatch.setattr(calc, "free_energy", recording)
+    written = calc.plot_pmfs()
+
+    assert calls, "plot_pmfs() should analyse when no context has been published"
+    assert written
+
+
+def test_plot_pmfs_reuses_an_existing_analysis(tmp_path, monkeypatch):
+    """Having analysed, plotting must not silently redo the WHAM work."""
+    calc = _calc(tmp_path)
+    calc.free_energy(_fake_pmf, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0)
+
+    def boom(*args, **kwargs):
+        raise AssertionError("free_energy() was re-run for a published context")
+
+    monkeypatch.setattr(calc, "free_energy", boom)
+    assert calc.plot_pmfs()
+
+
 def test_clear_plotting_removes_plots_but_keeps_the_result(tmp_path):
     calc = _calc(tmp_path)
     calc.free_energy(_fake_pmf, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0)
