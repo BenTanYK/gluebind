@@ -912,6 +912,14 @@ def test_plot_pmfs_reuses_an_existing_analysis(tmp_path, monkeypatch):
     assert calc.plot_pmfs()
 
 
+def test_analyse_writes_cv_overlap_quality(tmp_path):
+    calc = _calc(tmp_path)
+    calc.analyse(_fake_pmf, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0)
+
+    overlap = tmp_path / "analysis" / "cv_histograms" / "overlap_quality.csv"
+    assert overlap.is_file()
+
+
 def test_analyse_reports_red_times(tmp_path):
     calc = _calc(tmp_path)
     calc.analyse(_fake_pmf, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0)

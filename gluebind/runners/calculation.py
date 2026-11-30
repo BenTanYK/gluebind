@@ -49,6 +49,7 @@ from gluebind.analysis.free_energy import (
     standard_state_correction,
 )
 from gluebind.analysis.mmgbsa import MmgbsaSettings
+from gluebind.analysis.overlap import report_cv_overlap as _report_cv_overlap
 from gluebind.analysis.plots import plot_pmfs as _plot_pmfs
 from gluebind.analysis.pmf import pmf_minimum
 from gluebind.analysis.red_times import report_red_times as _report_red_times
@@ -1739,6 +1740,24 @@ class Calculation(SimulationRunner):
         )
         return report
 
+    def plot_cv_histograms(self) -> dict:
+        """Histogram each stage's CV samples and check its coverage.
+
+        Writes one figure per stage and replicate to ``analysis/cv_histograms/``
+        plus ``overlap_quality.csv``, and warns when a stage leaves a stretch of
+        its CV axis unsampled - the one condition where WHAM extrapolates the
+        PMF rather than measuring it.
+        """
+        report = _report_cv_overlap(self._analysis_context())
+        gaps = [s for s in report["summaries"] if s["gap_warned"]]
+        self._log.info(
+            "plot_cv_histograms %s: %d stage(s), %d with a coverage gap",
+            self.base_dir.name,
+            len(report["summaries"]),
+            len(gaps),
+        )
+        return report
+
     def analyse(
         self,
         pmf_provider: PmfProvider | None = None,
@@ -1770,6 +1789,8 @@ class Calculation(SimulationRunner):
             self.plot_pmfs()
         with best_effort("report_red_times"):
             self.report_red_times()
+        with best_effort("plot_cv_histograms"):
+            self.plot_cv_histograms()
         return result
 
     def clear_plotting(self) -> list[pathlib.Path]:

@@ -27,6 +27,11 @@ from gluebind.analysis.free_energy import (
     separation_contribution,
     standard_state_correction,
 )
+from gluebind.analysis.overlap import (
+    coverage_gap,
+    overlap_coefficient,
+    report_cv_overlap,
+)
 from gluebind.analysis.pmf import average_pmfs, detect_equilibration, pmf_minimum
 from gluebind.analysis.provider import WhamPmfProvider, wham_units
 from gluebind.analysis.red_times import red_discard_rows, report_red_times
@@ -62,4 +67,7 @@ __all__ = [
     "clear_plots",
     "red_discard_rows",
     "report_red_times",
+    "coverage_gap",
+    "overlap_coefficient",
+    "report_cv_overlap",
 ]
