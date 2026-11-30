@@ -224,7 +224,9 @@ def run_window(work_dir: str | pathlib.Path) -> None:
     heating_steps = int(spec.window_heating_ns / ns_per_step)
     if heating_steps:
         sb.minimise_and_heat(
-            simulation, integrator, target_temperature_K=spec.temperature_K,
+            simulation,
+            integrator,
+            target_temperature_K=spec.temperature_K,
             heating_steps=heating_steps,
         )
     else:

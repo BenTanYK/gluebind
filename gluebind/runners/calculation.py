@@ -419,8 +419,7 @@ class Calculation(SimulationRunner):
             )
             if job_state is not JobState.FINISHED or not result_path.exists():
                 raise RuntimeError(
-                    "RMSF-report job did not produce its result; inspect "
-                    f"{work_dir}"
+                    f"RMSF-report job did not produce its result; inspect {work_dir}"
                 )
         return json.loads(result_path.read_text())
 
@@ -1011,9 +1010,7 @@ class Calculation(SimulationRunner):
             queue_len_lim=self.scheduler_config.queue_len_lim
             if self.scheduler_config
             else 2000,
-            poll_interval=(
-                self._effective_poll_interval
-            ),
+            poll_interval=(self._effective_poll_interval),
             slots=job_slots,
             submission_guard=self._stop.submission_permit,
         )
@@ -1497,9 +1494,7 @@ class Calculation(SimulationRunner):
                 return rmsd_contribution(
                     cv, fe, k_rmsd, unbound=stage.is_bulk, temperature=temp
                 )
-            return separation_contribution(
-                cv, fe, r_star(replicate), temperature=temp
-            )
+            return separation_contribution(cv, fe, r_star(replicate), temperature=temp)
 
         # Every leg is computed per replicate, because a replicate that
         # equilibrated independently has its own anchors (so its own thetaA/thetaB
@@ -1585,8 +1580,7 @@ class Calculation(SimulationRunner):
 
         if not legs:
             raise RuntimeError(
-                "cannot analyse: no stages produced a PMF; run() the calculation "
-                "first"
+                "cannot analyse: no stages produced a PMF; run() the calculation first"
             )
         # Keyed by the on-disk run name, so analysis.json round-trips through JSON
         # and reads the way the directories do.

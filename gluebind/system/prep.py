@@ -32,7 +32,6 @@ import pydantic
 from gluebind.config.calculation import CalculationConfig
 from gluebind.config.prep import PrepConfig
 from gluebind.replicate import equilibration_replicates, replicate_dirname
-from gluebind.system.topology import solute_topology_path
 from gluebind.system.inputs import (
     ComponentLayout,
     compute_layout,
@@ -41,6 +40,7 @@ from gluebind.system.inputs import (
     load_system,
     load_waters,
 )
+from gluebind.system.topology import solute_topology_path
 
 PREPARED_FILENAME = "prepared.json"
 PREPARED_SCHEMA_VERSION = 1

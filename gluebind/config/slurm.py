@@ -66,6 +66,7 @@ class SlurmConfig(SchedulerConfig):
         default_factory=dict,
         description="Additional sbatch options rendered as key-value directives.",
     )
+
     def render_script(self, cmd: str, *, job_name: str = "gluebind") -> str:
         """Render an sbatch script body for ``cmd`` and ``job_name``."""
         _validate_job_name(job_name)

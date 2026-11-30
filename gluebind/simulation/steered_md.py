@@ -343,8 +343,7 @@ def make_steered_md_runner(
         result_path = plan.work_dir / SMD_RESULT_FILENAME
         if not result_path.exists():
             raise RuntimeError(
-                "steered MD produced no result; inspect its job log in "
-                f"{plan.work_dir}"
+                f"steered MD produced no result; inspect its job log in {plan.work_dir}"
             )
         missing = missing_frames(plan.out_dir, plan.window_centres)
         if missing:

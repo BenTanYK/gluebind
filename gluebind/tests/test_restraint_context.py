@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from gluebind.config import CalculationConfig
 from gluebind.backend import LocalBackend
+from gluebind.config import CalculationConfig
 from gluebind.restraint_context import (
     RESTRAINT_CONTEXT_FILENAME,
     ResolvedRestraintContext,
@@ -16,6 +16,7 @@ from gluebind.restraint_context import (
     context_to_data,
     prepared_hash,
 )
+from gluebind.runners import Calculation
 from gluebind.simulation.restraint_resolution import (
     RESTRAINT_RESOLUTION_RESULT_FILENAME,
     RESTRAINT_RESOLUTION_SPEC_FILENAME,
@@ -24,7 +25,6 @@ from gluebind.simulation.restraint_resolution import (
 )
 from gluebind.spec_builder import AlwaysOn, BulkTarget, RestraintContext
 from gluebind.system.prep import PreparedReplicate, PreparedSystem
-from gluebind.runners import Calculation
 
 
 def _prepared(tmp_path: Path) -> PreparedSystem:
@@ -115,9 +115,9 @@ def test_resolution_worker_persists_context_and_centres(tmp_path, monkeypatch):
             }
         }
     )
+    import gluebind.simulation.restraint_resolution as resolution
     import gluebind.spec_builder as spec_builder
     import gluebind.stage_centres as stage_centres
-    import gluebind.simulation.restraint_resolution as resolution
 
     monkeypatch.setattr(
         spec_builder, "build_restraint_context", lambda *a, **k: context
@@ -174,8 +174,8 @@ def test_wire_reuses_context_artifact_without_mdanalysis(tmp_path, monkeypatch):
         stage_centres={"thetaA": [1.0], "separation": [1.5]},
     ).dump(tmp_path / "prep" / "run_01" / RESTRAINT_CONTEXT_FILENAME)
 
-    import gluebind.spec_builder as spec_builder
     import gluebind.simulation.steered_md as steered_md
+    import gluebind.spec_builder as spec_builder
 
     monkeypatch.setattr(
         spec_builder,

@@ -618,9 +618,7 @@ def _validate_persisted_anchors(
     target_ca_indices = {int(atom.index) for atom in target_ca}
     for key in ("b", "c"):
         if result[key] not in receptor_ca_indices:
-            raise ValueError(
-                f"persisted anchor {key!r} must be a receptor CA atom"
-            )
+            raise ValueError(f"persisted anchor {key!r} must be a receptor CA atom")
     for key in ("B", "C"):
         if result[key] not in target_ca_indices:
             raise ValueError(f"persisted anchor {key!r} must be a target CA atom")

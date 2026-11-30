@@ -57,9 +57,7 @@ def periodic_image(values):
     import numpy as np
 
     values = np.asarray(values, dtype=float)
-    reference = math.atan2(
-        float(np.sin(values).mean()), float(np.cos(values).mean())
-    )
+    reference = math.atan2(float(np.sin(values).mean()), float(np.cos(values).mean()))
     return reference + np.arctan2(
         np.sin(values - reference), np.cos(values - reference)
     )
@@ -89,9 +87,7 @@ def boresch_centres_from_series(
         if ordered.size >= 2:
             gaps = np.diff(ordered)
             wrap_gap = (ordered[0] + 2 * math.pi) - ordered[-1]
-            circular_range = 2 * math.pi - max(
-                float(gaps.max()), float(wrap_gap)
-            )
+            circular_range = 2 * math.pi - max(float(gaps.max()), float(wrap_gap))
             if raw_range - circular_range > 1e-3:
                 raise ValueError(
                     "Boresch DoF distribution appears to straddle the ±π branch cut "
@@ -335,9 +331,7 @@ def write_boresch_distributions(
         print(f"Boresch distribution plot not written: {exc!r}", flush=True)
     if metadata:
         info.update(metadata)
-    (output_dir / BORESCH_DISTRIBUTION_METADATA).write_text(
-        json.dumps(info, indent=2)
-    )
+    (output_dir / BORESCH_DISTRIBUTION_METADATA).write_text(json.dumps(info, indent=2))
     return report
 
 

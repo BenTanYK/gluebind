@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import threading
 import subprocess
+import threading
 
 import pytest
 
