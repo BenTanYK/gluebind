@@ -251,22 +251,18 @@ def draw_smd_trace(axes, rows) -> None:
     top.set_ylabel("separation (nm)")
     top.legend(frameon=False, fontsize=9)
 
-    for name, colour in (
-        ("receptor_rmsd_nm", "tab:green"),
-        ("target_rmsd_nm", "tab:purple"),
-        ("glue_rmsd_nm", "tab:orange"),
+    for name, colour, label in (
+        ("receptor_rmsd_nm", "tab:green", "receptor"),
+        ("target_rmsd_nm", "tab:purple", "target"),
+        # Qualified in the legend: the proteins are measured on their restraint
+        # atoms while the glue is measured on all of its heavy atoms.
+        ("glue_rmsd_nm", "tab:orange", "glue (heavy atom)"),
     ):
         values = np.asarray([r[name] for r in rows], dtype=float)
         if np.isfinite(values).any():
-            bottom.plot(
-                targets,
-                values,
-                color=colour,
-                lw=1.2,
-                label=name.replace("_rmsd_nm", ""),
-            )
+            bottom.plot(targets, values, color=colour, lw=1.2, label=label)
     bottom.set_xlabel("pull target (nm)")
-    bottom.set_ylabel("RMSD (nm)")
+    bottom.set_ylabel("Backbone RMSD (nm)")
     bottom.legend(frameon=False, fontsize=9)
 
 
