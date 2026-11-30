@@ -29,6 +29,7 @@ from gluebind.analysis.free_energy import (
 )
 from gluebind.analysis.pmf import average_pmfs, detect_equilibration, pmf_minimum
 from gluebind.analysis.provider import WhamPmfProvider, wham_units
+from gluebind.analysis.red_times import red_discard_rows, report_red_times
 from gluebind.analysis.wham import (
     build_wham_command,
     load_pmf,
@@ -59,4 +60,6 @@ __all__ = [
     "WindowSeries",
     "best_effort",
     "clear_plots",
+    "red_discard_rows",
+    "report_red_times",
 ]

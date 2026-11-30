@@ -51,6 +51,7 @@ from gluebind.analysis.free_energy import (
 from gluebind.analysis.mmgbsa import MmgbsaSettings
 from gluebind.analysis.plots import plot_pmfs as _plot_pmfs
 from gluebind.analysis.pmf import pmf_minimum
+from gluebind.analysis.red_times import report_red_times as _report_red_times
 from gluebind.backend.base import Backend, JobSpec, JobState
 from gluebind.backend.scheduler import Scheduler, SlotPool
 from gluebind.boresch_geometry import DOFS as BORESCH_DOFS
@@ -1699,8 +1700,15 @@ class Calculation(SimulationRunner):
         """
         if self._analysis is None:
             self.free_energy()
-        assert self._analysis is not None  # free_energy() publishes it or raises
-        return self._analysis
+        context = self._analysis
+        if context is None:
+            # free_energy() publishes the context or raises, so reaching here
+            # means it was replaced by something that does neither.
+            raise RuntimeError(
+                "no analysis context was published; free_energy() must either "
+                "publish one or raise"
+            )
+        return context
 
     def plot_pmfs(self) -> list[pathlib.Path]:
         """Plot every stage's PMF into ``analysis/pmfs/``, one file per stage.
@@ -1714,6 +1722,22 @@ class Calculation(SimulationRunner):
             "plot_pmfs %s: wrote %d figure(s)", self.base_dir.name, len(written)
         )
         return written
+
+    def report_red_times(self) -> dict:
+        """Report how much equilibration each window shed, into ``analysis/``.
+
+        Writes ``red_times.csv`` and a histogram of RED's discarded time per CV
+        type. The fixed ``equil_discard_ns`` and RED's truncation are reported
+        in separate columns because they stack: a window drops the fixed amount
+        before recording begins, and RED then truncates what was recorded.
+        """
+        report = _report_red_times(self._analysis_context())
+        self._log.info(
+            "report_red_times %s: %d window(s)",
+            self.base_dir.name,
+            len(report["rows"]),
+        )
+        return report
 
     def analyse(
         self,
@@ -1744,6 +1768,8 @@ class Calculation(SimulationRunner):
         )
         with best_effort("plot_pmfs"):
             self.plot_pmfs()
+        with best_effort("report_red_times"):
+            self.report_red_times()
         return result
 
     def clear_plotting(self) -> list[pathlib.Path]:

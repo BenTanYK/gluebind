@@ -912,6 +912,14 @@ def test_plot_pmfs_reuses_an_existing_analysis(tmp_path, monkeypatch):
     assert calc.plot_pmfs()
 
 
+def test_analyse_reports_red_times(tmp_path):
+    calc = _calc(tmp_path)
+    calc.analyse(_fake_pmf, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0)
+
+    # _fake_pmf never resolves window series, so the report is empty but written
+    assert (tmp_path / "analysis" / "red_times.csv").is_file()
+
+
 def test_clear_plotting_removes_plots_but_keeps_the_result(tmp_path):
     calc = _calc(tmp_path)
     calc.free_energy(_fake_pmf, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0)
