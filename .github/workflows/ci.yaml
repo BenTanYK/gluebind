@@ -24,6 +24,7 @@ jobs:
         make env
 
         make lint
+        make format-check
         make typecheck
         make test
 
