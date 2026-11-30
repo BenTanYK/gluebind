@@ -232,8 +232,22 @@ def draw_smd_trace(axes, rows) -> None:
     measured = np.asarray([r["separation_nm"] for r in rows], dtype=float)
 
     top, bottom = axes
-    top.plot(targets, measured, color="tab:blue", lw=1.5, label="achieved")
-    top.plot(targets, targets, color="0.6", lw=1.0, ls="--", label="aimed")
+    # Markers, not a line: each point is one captured frame, and a frame the
+    # pull never reached shows as a gap here but would be invisible inside a
+    # connecting line. The aimed trace stays a line - it is the continuous
+    # reference the pull was asked to follow.
+    top.plot(targets, targets, color="0.6", lw=1.0, ls="--", label="aimed", zorder=1)
+    top.plot(
+        targets,
+        measured,
+        color="tab:blue",
+        marker="o",
+        ms=4.0,
+        ls="none",
+        alpha=0.8,
+        label="achieved",
+        zorder=2,
+    )
     top.set_ylabel("separation (nm)")
     top.legend(frameon=False, fontsize=9)
 

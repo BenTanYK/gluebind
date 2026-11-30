@@ -216,6 +216,37 @@ def test_trace_reports_deviation_from_the_target(monkeypatch, tmp_path):
     assert rows[1]["deviation_nm"] == pytest.approx(0.0, abs=1e-6)
 
 
+def test_achieved_separation_is_drawn_as_discrete_frames():
+    """Each point is one captured frame. A connecting line would imply
+    interpolation between them, and would hide a frame the pull never reached
+    inside a longer straight segment."""
+    from matplotlib.figure import Figure
+
+    from gluebind.analysis.smd import draw_smd_trace
+
+    rows = [
+        {
+            "target_nm": t,
+            "separation_nm": t + 0.01,
+            "receptor_rmsd_nm": 0.05,
+            "target_rmsd_nm": 0.06,
+            "glue_rmsd_nm": 0.07,
+        }
+        for t in (0.5, 0.55, 0.6)
+    ]
+    axes = Figure().subplots(2, 1)
+    draw_smd_trace(axes, rows)
+
+    achieved = next(
+        line for line in axes[0].get_lines() if line.get_label() == "achieved"
+    )
+    assert achieved.get_linestyle() == "None"
+    assert achieved.get_marker() == "o"
+    # the aimed reference stays a line, being continuous by construction
+    aimed = next(line for line in axes[0].get_lines() if line.get_label() == "aimed")
+    assert aimed.get_linestyle() != "None"
+
+
 def test_write_smd_trace_has_the_declared_columns(tmp_path):
     rows = [
         {
