@@ -53,6 +53,7 @@ from gluebind.analysis.overlap import report_cv_overlap as _report_cv_overlap
 from gluebind.analysis.plots import plot_pmfs as _plot_pmfs
 from gluebind.analysis.pmf import pmf_minimum
 from gluebind.analysis.red_times import report_red_times as _report_red_times
+from gluebind.analysis.smd import report_smd as _report_smd
 from gluebind.backend.base import Backend, JobSpec, JobState
 from gluebind.backend.scheduler import Scheduler, SlotPool
 from gluebind.boresch_geometry import DOFS as BORESCH_DOFS
@@ -1758,6 +1759,24 @@ class Calculation(SimulationRunner):
         )
         return report
 
+    def report_smd(self) -> dict:
+        """Trace how the complex behaved while it was pulled apart.
+
+        Writes one figure per pull to ``analysis/smd/`` plus ``smd_trace.csv``:
+        the separation achieved against the separation aimed at, and the
+        per-protein and glue RMSDs. The SMD frames are the structures that seed
+        the separation windows, so an instability here is an instability in the
+        umbrella sampling that follows.
+        """
+        report = _report_smd(self._analysis_context())
+        self._log.info(
+            "report_smd %s: %d pull(s), %d frame(s)",
+            self.base_dir.name,
+            len(report["summaries"]),
+            len(report["rows"]),
+        )
+        return report
+
     def analyse(
         self,
         pmf_provider: PmfProvider | None = None,
@@ -1791,6 +1810,8 @@ class Calculation(SimulationRunner):
             self.report_red_times()
         with best_effort("plot_cv_histograms"):
             self.plot_cv_histograms()
+        with best_effort("report_smd"):
+            self.report_smd()
         return result
 
     def clear_plotting(self) -> list[pathlib.Path]:
