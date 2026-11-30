@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import pathlib
 import shutil
+import warnings
 
 from gluebind.analysis.context import WindowSeries
 from gluebind.analysis.pmf import average_pmfs
@@ -93,6 +94,9 @@ class WhamPmfProvider:
         self.numpad = numpad
         self.hist_margin = hist_margin
         self.red_fallback_ns = red_fallback_ns
+        self._fallbacks: set[tuple[str, str]] = set()
+        """``(stage, method)`` pairs already warned about, so a stage of 200
+        windows warns once rather than 200 times."""
         self.series: dict[tuple[str, int], list[WindowSeries]] = {}
         """``(stage name, replicate) -> windows``, recorded as WHAM consumed them.
 
@@ -164,6 +168,46 @@ class WhamPmfProvider:
             return self.num_bins.get(cv_type, self._DEFAULT_NUM_BINS[cv_type])
         return self.num_bins
 
+    def _warn_once(self, stage, method: str) -> None:
+        """Warn the first time a stage falls back, at the point it happens.
+
+        ``report_red_times`` reports this too, but only ``analyse()`` runs it.
+        A bare ``free_energy()`` - which is what :class:`CalcSet` calls for
+        every system - would otherwise truncate windows on a guess and say
+        nothing.
+        """
+        key = (stage.name, method)
+        if key in self._fallbacks:
+            return
+        self._fallbacks.add(key)
+        if method == "unavailable":
+            warnings.warn(
+                "the 'red' package is not installed, so no equilibration "
+                f"detection ran for stage {stage.name!r}: every window instead "
+                f"discards its first {self.red_fallback_ns} ns. Install red, or "
+                "set apply_red=false for this CV to use equil_discard_ns "
+                "deliberately.",
+                stacklevel=2,
+            )
+        else:
+            warnings.warn(
+                f"RED found no equilibration in at least one window of stage "
+                f"{stage.name!r}, which instead discards its first "
+                f"{self.red_fallback_ns} ns - a fixed guess, not a measured "
+                "equilibration time. See analysis/red_times.csv (red_method).",
+                stacklevel=2,
+            )
+
+    def _fallback_index(self, stage, n_samples: int) -> int:
+        """Samples to discard when RED produced no answer for this window.
+
+        The first ``red_fallback_ns`` of the window's sampling time, clamped to
+        0.9 of it, matching the reference us_analysis.py.
+        """
+        schedule = self.config.sampling.for_cv(stage.cv_type, stage.name)
+        frac = min(self.red_fallback_ns / schedule.sampling_time_ns, 0.9)
+        return int(frac * n_samples)
+
     def _resolve_timeseries(
         self, stage, window
     ) -> tuple[pathlib.Path, pathlib.Path, str]:
@@ -200,11 +244,18 @@ class WhamPmfProvider:
 
             idx = detect_equilibration(data[:, 1])
             method = "detected"
-        except Exception:  # noqa: BLE001 - RED found no equilibration or is unavailable
-            schedule = self.config.sampling.for_cv(stage.cv_type, stage.name)
-            frac = min(self.red_fallback_ns / schedule.sampling_time_ns, 0.9)
-            idx = int(frac * data.shape[0])
+        except ImportError:
+            # Distinct from RED failing on this window: the package is absent,
+            # so every window will fall back. Reporting that as "no
+            # equilibration found" would send the reader to their sampling
+            # instead of their environment.
+            idx = self._fallback_index(stage, data.shape[0])
+            method = "unavailable"
+        except Exception:  # noqa: BLE001 - RED found no equilibration here
+            idx = self._fallback_index(stage, data.shape[0])
             method = "fallback"
+        if method != "detected":
+            self._warn_once(stage, method)
         idx = max(0, min(idx, data.shape[0] - 1))
 
         out = raw.parent / "RED" / raw.name

@@ -101,9 +101,9 @@ def red_discard_rows(context) -> list[dict]:
                 # the same length, and means something quite different: RED found
                 # no equilibration at all and a fixed fraction was dropped.
                 "red_method": series.red_method,
-                # RED only examines the first RED_MAX_SAMPLES of a window, so a
-                # cut landing against that limit may be an underestimate: the
-                # window could need longer than RED is able to see.
+                # RED's discard is capped at RED_MAX_SAMPLES. A cut landing
+                # there is a symptom, not a measurement: the window arrived
+                # unequilibrated, or RED is misbehaving on this CV.
                 "red_saturated": (
                     series.red_method == "detected"
                     and discarded >= RED_MAX_SAMPLES - RED_SUBSAMPLE
@@ -193,7 +193,17 @@ def plot_red_times(rows, path: str | pathlib.Path) -> pathlib.Path | None:
 def warn_about_red_quality(rows) -> None:
     """Warn for windows where RED's cut is not a measured equilibration time."""
     fallbacks = [r for r in rows if r["red_method"] == "fallback"]
+    unavailable = [r for r in rows if r["red_method"] == "unavailable"]
     saturated = [r for r in rows if r["red_saturated"]]
+    if unavailable:
+        warnings.warn(
+            f"{len(unavailable)} window(s) were truncated without any "
+            "equilibration detection because the 'red' package is not "
+            "installed. This is an environment problem, not a sampling one: "
+            "install red and re-analyse, or set apply_red=false to use "
+            "equil_discard_ns deliberately.",
+            stacklevel=2,
+        )
     if fallbacks:
         warnings.warn(
             f"RED found no equilibration in {len(fallbacks)} window(s), which "
@@ -203,10 +213,13 @@ def warn_about_red_quality(rows) -> None:
         )
     if saturated:
         warnings.warn(
-            f"{len(saturated)} window(s) equilibrated for as long as RED can "
-            f"see (it examines the first {RED_MAX_SAMPLES} samples), so their "
-            "discards may be underestimates and production data may still "
-            "contain equilibration. See red_times.csv (red_saturated).",
+            f"{len(saturated)} window(s) hit RED's discard cap of "
+            f"{RED_MAX_SAMPLES} samples. The cap is deliberate - discarding "
+            "more would throw away most of the window - so this points at the "
+            "sampling rather than the analysis: starting configurations that "
+            "were not equilibrated before the windows began, or RED "
+            "misbehaving on this CV. Equilibrate longer before sampling rather "
+            "than truncating further. See red_times.csv (red_saturated).",
             stacklevel=2,
         )
 

@@ -160,9 +160,9 @@ def test_red_method_distinguishes_a_fallback_from_a_detection(tmp_path):
     assert rows["target_bulk"]["red_method"] == "fallback"
 
 
-def test_a_detection_against_reds_search_limit_is_flagged(tmp_path):
-    """RED examines only the first RED_MAX_SAMPLES, so a cut landing there may
-    be an underestimate rather than a converged answer."""
+def test_a_detection_against_reds_discard_cap_is_flagged(tmp_path):
+    """Reaching the cap is a symptom to investigate, not a number to trust: the
+    window arrived unequilibrated, or RED is misbehaving on this CV."""
     at_limit = _series(
         tmp_path, stage="slow", recorded=RED_MAX_SAMPLES + 5000, cut=RED_MAX_SAMPLES
     )
@@ -192,9 +192,16 @@ def test_report_warns_about_fallbacks(tmp_path):
         report_red_times(_context(tmp_path, [series]))
 
 
+def test_report_warns_separately_when_red_was_unavailable(tmp_path):
+    """Pointing at the environment, not at the sampling."""
+    series = dataclasses.replace(_series(tmp_path), red_method="unavailable")
+    with pytest.warns(UserWarning, match="not installed"):
+        report_red_times(_context(tmp_path, [series]))
+
+
 def test_report_warns_about_saturated_detections(tmp_path):
     series = _series(tmp_path, recorded=RED_MAX_SAMPLES + 5000, cut=RED_MAX_SAMPLES)
-    with pytest.warns(UserWarning, match="as long as RED can see"):
+    with pytest.warns(UserWarning, match="hit RED's discard cap"):
         report_red_times(_context(tmp_path, [series]))
 
 

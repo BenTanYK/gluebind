@@ -49,12 +49,16 @@ def pmf_minimum(cv, pmf) -> float:
 
 
 RED_MAX_SAMPLES = 20000
-"""Samples of a window RED examines. It cannot report equilibration beyond this.
+"""Samples of a window RED examines, which caps how much it can discard.
 
-Detection therefore saturates: a window needing longer than
-``RED_MAX_SAMPLES`` worth of equilibration is truncated at this limit and the
-rest is passed to WHAM as production. ``red_times.csv`` flags windows whose cut
-lands against it.
+The cap is deliberate. Discarding more than this would throw away most of a
+window's data, and a window that genuinely needs longer than this to
+equilibrate is better fixed than truncated: consistently reaching the cap
+points at poorly equilibrated starting configurations, or at RED itself
+misbehaving, rather than at a limit worth raising.
+
+``red_times.csv`` flags windows whose cut lands against it so that pattern is
+visible.
 """
 RED_SUBSAMPLE = 2
 

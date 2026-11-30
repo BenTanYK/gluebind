@@ -1,6 +1,8 @@
 """Tests for the WHAM PMF provider - unit conversion and a full local run driven
 by a fake ``wham`` binary (so no real WHAM install is needed)."""
 
+import warnings
+
 import numpy as np
 import pytest
 
@@ -222,6 +224,86 @@ def test_resolve_timeseries_uses_raw_when_the_schedule_disables_red(tmp_path):
     _raw, used, method = provider._resolve_timeseries(stage, window)
     assert used.as_posix().endswith("RED/cv_timeseries.dat")
     assert method != "none"
+
+
+def _rmsd_stage_with_timeseries(tmp_path, n_samples=100):
+    stage = Stage(
+        tmp_path / "rmsd" / "receptor_bound",
+        cv_type="rmsd",
+        name="receptor_bound",
+        dof=None,
+        centres={1: [0.0]},
+        spec_builders={1: lambda **kwargs: None},
+    )
+    window = stage.windows_for(1)[0]
+    window.base_dir.mkdir(parents=True)
+    np.savetxt(
+        window.base_dir / "cv_timeseries.dat",
+        np.column_stack([np.arange(n_samples), np.linspace(0, 1, n_samples)]),
+    )
+    return stage, window
+
+
+def test_a_missing_red_package_is_not_reported_as_no_equilibration(
+    tmp_path, monkeypatch
+):
+    """An absent dependency and a window RED cannot resolve both truncate, but
+    one is an environment problem and the other a sampling one."""
+    import gluebind.analysis.pmf as pmf_mod
+
+    cfg = CalculationConfig.model_validate({"inputs": INPUTS})
+    stage, window = _rmsd_stage_with_timeseries(tmp_path)
+
+    def missing(*args, **kwargs):
+        raise ImportError("No module named 'red'")
+
+    monkeypatch.setattr(pmf_mod, "detect_equilibration", missing)
+    provider = WhamPmfProvider(cfg, wham_binary=str(_fake_wham(tmp_path)))
+    with pytest.warns(UserWarning, match="not installed"):
+        _raw, _used, method = provider._resolve_timeseries(stage, window)
+
+    assert method == "unavailable"
+
+
+def test_a_fallback_warns_where_it_happens_not_only_in_the_report(
+    tmp_path, monkeypatch
+):
+    """free_energy() alone must say so - that is the path CalcSet takes for
+    every system, and report_red_times() only runs from analyse()."""
+    import gluebind.analysis.pmf as pmf_mod
+
+    cfg = CalculationConfig.model_validate({"inputs": INPUTS})
+    stage, window = _rmsd_stage_with_timeseries(tmp_path)
+    monkeypatch.setattr(
+        pmf_mod,
+        "detect_equilibration",
+        lambda *a, **k: (_ for _ in ()).throw(RuntimeError("no equilibration")),
+    )
+    provider = WhamPmfProvider(cfg, wham_binary=str(_fake_wham(tmp_path)))
+
+    with pytest.warns(UserWarning, match="found no equilibration"):
+        provider._resolve_timeseries(stage, window)
+
+
+def test_a_stage_warns_once_however_many_windows_fall_back(tmp_path, monkeypatch):
+    """A stage of 200 windows should not emit 200 identical warnings."""
+    import gluebind.analysis.pmf as pmf_mod
+
+    cfg = CalculationConfig.model_validate({"inputs": INPUTS})
+    stage, window = _rmsd_stage_with_timeseries(tmp_path)
+    monkeypatch.setattr(
+        pmf_mod,
+        "detect_equilibration",
+        lambda *a, **k: (_ for _ in ()).throw(RuntimeError("no equilibration")),
+    )
+    provider = WhamPmfProvider(cfg, wham_binary=str(_fake_wham(tmp_path)))
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        for _ in range(5):
+            provider._resolve_timeseries(stage, window)
+
+    assert len(caught) == 1
 
 
 def test_resolve_timeseries_records_a_fallback_as_such(tmp_path, monkeypatch):
