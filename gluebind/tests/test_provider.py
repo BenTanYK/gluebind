@@ -87,6 +87,75 @@ def test_provider_local_run_with_fake_binary(tmp_path):
     assert (stage.base_dir / "metafile_run02.txt").exists()
 
 
+def test_provider_records_the_series_it_resolved(tmp_path):
+    """The QC steps read the provider's record instead of re-deriving paths.
+
+    Recording what WHAM actually consumed is what stops a second path-resolution
+    implementation drifting away from this one.
+    """
+    cfg = CalculationConfig.model_validate({"inputs": INPUTS})
+    cfg.sampling.ensemble_size = 2
+    stage = Stage(
+        tmp_path / "rmsd" / "receptor_bound",
+        cv_type="rmsd",
+        name="receptor_bound",
+        dof=None,
+        centres={1: [0.0, 0.2], 2: [0.0, 0.2]},
+        spec_builders={1: lambda **kwargs: None, 2: lambda **kwargs: None},
+    )
+    for window in stage.all_windows():
+        window.base_dir.mkdir(parents=True)
+        np.savetxt(
+            window.base_dir / "cv_timeseries.dat",
+            np.column_stack([np.arange(40), np.linspace(0.0, 0.2, 40)]),
+        )
+
+    provider = WhamPmfProvider(cfg, wham_binary=str(_fake_wham(tmp_path)))
+    provider(stage)
+
+    assert set(provider.series) == {("receptor_bound", 1), ("receptor_bound", 2)}
+    recorded = provider.series[("receptor_bound", 1)]
+    assert [s.centre for s in recorded] == [0.0, 0.2]
+    assert all(s.cv_type == "rmsd" and s.dof is None for s in recorded)
+    # config units, not the nm/rad WHAM was handed
+    assert recorded[0].force_constant == cfg.sampling.rmsd.force_constant
+    # RMSD applies RED, so the two paths differ and both are kept
+    assert all(s.red_applied for s in recorded)
+    assert recorded[0].raw_path.name == "cv_timeseries.dat"
+    assert recorded[0].used_path.parent.name == "RED"
+
+    # the metafile points at the file WHAM read, which is the truncated one
+    metafile = (stage.base_dir / "metafile_run01.txt").read_text().split("\n")[0]
+    assert metafile.split()[0] == str(recorded[0].used_path)
+
+
+def test_provider_series_coincide_when_red_is_disabled(tmp_path):
+    cfg = CalculationConfig.model_validate({"inputs": INPUTS})
+    assert not cfg.sampling.boresch.apply_red
+    stage = Stage(
+        tmp_path / "boresch" / "thetaA",
+        cv_type="boresch",
+        name="thetaA",
+        dof="thetaA",
+        centres={1: [1.0]},
+        spec_builders={1: lambda **kwargs: None},
+    )
+    window = stage.windows_for(1)[0]
+    window.base_dir.mkdir(parents=True)
+    np.savetxt(
+        window.base_dir / "cv_timeseries.dat",
+        np.column_stack([np.arange(10), np.linspace(1.0, 1.1, 10)]),
+    )
+
+    provider = WhamPmfProvider(cfg, wham_binary=str(_fake_wham(tmp_path)))
+    provider(stage)
+
+    (recorded,) = provider.series[("thetaA", 1)]
+    assert recorded.dof == "thetaA"
+    assert not recorded.red_applied
+    assert recorded.raw_path == recorded.used_path
+
+
 def test_resolve_timeseries_red_truncates_rmsd(tmp_path):
     # RMSD timeseries are RED-truncated into a RED/ subdir before WHAM.
     cfg = CalculationConfig.model_validate({"inputs": INPUTS})
@@ -108,11 +177,15 @@ def test_resolve_timeseries_red_truncates_rmsd(tmp_path):
 
     assert cfg.sampling.rmsd.apply_red  # the RMSD default
     provider = WhamPmfProvider(cfg, wham_binary=str(_fake_wham(tmp_path)))
-    path = provider._resolve_timeseries(stage, window)
+    raw, used = provider._resolve_timeseries(stage, window)
 
-    assert path.endswith("RED/cv_timeseries.dat")
+    assert used.as_posix().endswith("RED/cv_timeseries.dat")
     assert (run_dir / "RED" / "cv_timeseries.dat").exists()
-    assert np.loadtxt(path).shape[0] <= 100  # truncated (RED or the fixed fallback)
+    assert np.loadtxt(used).shape[0] <= 100  # truncated (RED or the fixed fallback)
+    # the untruncated file is kept, so the QC steps can recover the discard by
+    # differencing it against the truncated copy
+    assert raw == run_dir / "cv_timeseries.dat"
+    assert np.loadtxt(raw).shape[0] == 100
 
 
 def test_resolve_timeseries_uses_raw_when_the_schedule_disables_red(tmp_path):
@@ -136,14 +209,16 @@ def test_resolve_timeseries_uses_raw_when_the_schedule_disables_red(tmp_path):
     np.savetxt(ts, np.column_stack([np.arange(10), np.linspace(1.0, 1.1, 10)]))
 
     provider = WhamPmfProvider(cfg, wham_binary=str(_fake_wham(tmp_path)))
-    path = provider._resolve_timeseries(stage, window)
+    raw, used = provider._resolve_timeseries(stage, window)
 
-    assert path == str(ts)
+    assert used == ts
+    assert raw == used  # no truncation, so the two coincide
     assert not (run_dir / "RED").exists()
 
     # and turning it on for Boresch is now possible, which it was not before
     cfg.sampling.boresch.apply_red = True
-    assert provider._resolve_timeseries(stage, window).endswith("RED/cv_timeseries.dat")
+    _raw, used = provider._resolve_timeseries(stage, window)
+    assert used.as_posix().endswith("RED/cv_timeseries.dat")
 
 
 def test_provider_metafile_has_converted_units(tmp_path):

@@ -18,6 +18,7 @@ from __future__ import annotations
 import pathlib
 import shutil
 
+from gluebind.analysis.context import WindowSeries
 from gluebind.analysis.pmf import average_pmfs
 from gluebind.analysis.wham import (
     build_wham_command,
@@ -92,6 +93,13 @@ class WhamPmfProvider:
         self.numpad = numpad
         self.hist_margin = hist_margin
         self.red_fallback_ns = red_fallback_ns
+        self.series: dict[tuple[str, int], list[WindowSeries]] = {}
+        """``(stage name, replicate) -> windows``, recorded as WHAM consumed them.
+
+        The downstream QC steps read this instead of walking the run directory or
+        re-parsing the metafiles, so they see exactly the files that produced the
+        PMF. Populated on every call; a stage analysed twice keeps the latest.
+        """
 
     def __call__(self, stage):
         schedule = self.config.sampling.for_cv(stage.cv_type, stage.name)
@@ -115,10 +123,25 @@ class WhamPmfProvider:
         replicate_pmfs = []
         for replicate in stage.replicates:
             entries = []
+            recorded: list[WindowSeries] = []
             for window in stage.windows_for(replicate):
-                timeseries = self._resolve_timeseries(stage, window)
+                raw, used = self._resolve_timeseries(stage, window)
                 centre, k_wham = wham_units(stage.cv_type, window.centre, k)
-                entries.append((timeseries, centre, k_wham))
+                entries.append((str(used), centre, k_wham))
+                recorded.append(
+                    WindowSeries(
+                        stage_name=stage.name,
+                        cv_type=stage.cv_type,
+                        dof=stage.dof,
+                        replicate=replicate,
+                        label=window.label,
+                        centre=window.centre,
+                        force_constant=k,
+                        raw_path=raw,
+                        used_path=used,
+                    )
+                )
+            self.series[(stage.name, replicate)] = recorded
             metafile = write_metafile(
                 entries, stage.base_dir / f"metafile_run{replicate:02d}.txt"
             )
@@ -140,8 +163,12 @@ class WhamPmfProvider:
             return self.num_bins.get(cv_type, self._DEFAULT_NUM_BINS[cv_type])
         return self.num_bins
 
-    def _resolve_timeseries(self, stage, window) -> str:
-        """Path to the CV timeseries WHAM should read for this window.
+    def _resolve_timeseries(self, stage, window) -> tuple[pathlib.Path, pathlib.Path]:
+        """``(raw, used)`` CV timeseries paths for this window.
+
+        ``used`` is what WHAM reads; ``raw`` is the untruncated file, kept so
+        that the QC steps can recover how much RED discarded by differencing the
+        two without the sampling path having to record it.
 
         A timeseries is RED-truncated (equilibration removed) into a ``RED/``
         subdirectory when its schedule sets ``apply_red`` - the default for RMSD
@@ -156,11 +183,11 @@ class WhamPmfProvider:
 
         raw = window.base_dir / CV_TIMESERIES_FILENAME
         if not self.config.sampling.for_cv(stage.cv_type, stage.name).apply_red:
-            return str(raw)
+            return raw, raw
 
         data = np.loadtxt(raw)
         if data.ndim != 2 or data.shape[0] < 2:
-            return str(raw)  # too short to truncate
+            return raw, raw  # too short to truncate
 
         try:
             from gluebind.analysis.pmf import detect_equilibration
@@ -175,7 +202,7 @@ class WhamPmfProvider:
         out = raw.parent / "RED" / raw.name
         out.parent.mkdir(parents=True, exist_ok=True)
         np.savetxt(out, data[idx:])
-        return str(out)
+        return raw, out
 
     def _run_wham(self, metafile, pmf_out, params) -> None:
         if self.location == "local":
