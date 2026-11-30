@@ -48,6 +48,7 @@ from gluebind.analysis.free_energy import (
     separation_plateau_reached,
     standard_state_correction,
 )
+from gluebind.analysis.gpu_hours import report_gpu_hours as _report_gpu_hours
 from gluebind.analysis.mmgbsa import MmgbsaSettings
 from gluebind.analysis.overlap import report_cv_overlap as _report_cv_overlap
 from gluebind.analysis.plots import plot_pmfs as _plot_pmfs
@@ -1777,6 +1778,23 @@ class Calculation(SimulationRunner):
         )
         return report
 
+    def report_gpu_hours(self) -> dict:
+        """Break down GPU time per stage, into ``analysis/``.
+
+        Recovered from the speed each MD worker already reports, so it needs no
+        new instrumentation and works on runs that are already finished. Queue
+        time is excluded and minimisation contributes nothing, having no speed
+        to report; one GPU per job is assumed.
+        """
+        report = _report_gpu_hours(self._analysis_context())
+        self._log.info(
+            "report_gpu_hours %s: %.1f GPU h over %d job(s)",
+            self.base_dir.name,
+            report["total_gpu_hours"],
+            len(report["rows"]),
+        )
+        return report
+
     def analyse(
         self,
         pmf_provider: PmfProvider | None = None,
@@ -1812,6 +1830,8 @@ class Calculation(SimulationRunner):
             self.plot_cv_histograms()
         with best_effort("report_smd"):
             self.report_smd()
+        with best_effort("report_gpu_hours"):
+            self.report_gpu_hours()
         return result
 
     def clear_plotting(self) -> list[pathlib.Path]:
