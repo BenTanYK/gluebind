@@ -856,6 +856,28 @@ def test_analyse_aggregates(tmp_path):
     assert json.loads((tmp_path / "analysis" / "analysis.json").read_text()) == result
 
 
+def test_clear_plotting_removes_plots_but_keeps_the_result(tmp_path):
+    calc = _calc(tmp_path)
+    calc.free_energy(_fake_pmf, r_star_nm=1.5, theta_a_min=1.0, theta_b_min=1.0)
+    analysis = tmp_path / "analysis"
+    (analysis / "pmfs").mkdir()
+    (analysis / "pmfs" / "separation_run01.png").write_bytes(b"x")
+    # a prep artefact, which re-running analyse() would not regenerate
+    prep_plot = tmp_path / "prep" / "run_01" / "rmsf_receptor.png"
+    prep_plot.parent.mkdir(parents=True, exist_ok=True)
+    prep_plot.write_bytes(b"x")
+
+    removed = calc.clear_plotting()
+
+    assert [p.name for p in removed] == ["separation_run01.png"]
+    assert (analysis / "analysis.json").is_file()
+    assert prep_plot.is_file()
+
+
+def test_clear_plotting_on_an_unanalysed_run_is_a_no_op(tmp_path):
+    assert _calc(tmp_path).clear_plotting() == []
+
+
 def test_analysis_json_lives_under_the_analysis_dir(tmp_path):
     """Everything the analysis writes goes to analysis/, which is what keeps
     clear_plotting() confined to one tree."""

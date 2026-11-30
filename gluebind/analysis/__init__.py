@@ -12,9 +12,11 @@ from __future__ import annotations
 
 from gluebind.analysis.context import (
     ANALYSIS_DIRNAME,
+    PLOT_SUFFIXES,
     AnalysisContext,
     WindowSeries,
     best_effort,
+    clear_plots,
 )
 from gluebind.analysis.free_energy import (
     binding_free_energy,
@@ -52,7 +54,9 @@ __all__ = [
     "WhamPmfProvider",
     "wham_units",
     "ANALYSIS_DIRNAME",
+    "PLOT_SUFFIXES",
     "AnalysisContext",
     "WindowSeries",
     "best_effort",
+    "clear_plots",
 ]

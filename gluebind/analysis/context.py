@@ -30,6 +30,49 @@ reports and the Boresch distribution figures) that live under ``prep/``.
 """
 
 
+PLOT_SUFFIXES = (".png",)
+"""Figure extensions :func:`clear_plots` removes. Data files are never touched."""
+
+
+def clear_plots(analysis_dir: str | pathlib.Path) -> list[pathlib.Path]:
+    """Delete the figures under ``analysis_dir``, returning what was removed.
+
+    Only files whose suffix is in :data:`PLOT_SUFFIXES` go; ``analysis.json``
+    and the QC tables stay, being small and expensive to recompute.
+
+    A directory emptied by the removal is pruned, and so is its parent if that
+    leaves it empty in turn, up to but never including ``analysis_dir``. A
+    directory that was already empty is left alone: this only tidies up after
+    itself, rather than cleaning the tree generally.
+
+    Confinement to one directory is the safety property here: the RMSF reports
+    and Boresch distribution figures under ``prep/`` are preparation artefacts,
+    not analysis output, so a glob over the whole run would delete things no
+    re-analysis would put back.
+    """
+    analysis_dir = pathlib.Path(analysis_dir)
+    removed: list[pathlib.Path] = []
+    if not analysis_dir.is_dir():
+        return removed
+
+    for path in sorted(analysis_dir.rglob("*")):
+        if path.is_file() and path.suffix.lower() in PLOT_SUFFIXES:
+            path.unlink()
+            removed.append(path)
+
+    # Deepest first, walking up from each directory a removal emptied, so a
+    # directory left holding only now-empty directories goes too.
+    touched = {path.parent for path in removed}
+    for directory in sorted(touched, key=lambda p: len(p.parts), reverse=True):
+        current = directory
+        while (
+            current != analysis_dir and current.is_dir() and not any(current.iterdir())
+        ):
+            current.rmdir()
+            current = current.parent
+    return removed
+
+
 @dataclasses.dataclass(frozen=True)
 class WindowSeries:
     """Where one window's CV samples live, as WHAM consumed them.

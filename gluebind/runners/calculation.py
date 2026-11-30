@@ -32,7 +32,7 @@ import tempfile
 import warnings
 from collections.abc import Callable, Generator, Iterator, Mapping, Sequence
 
-from gluebind.analysis.context import ANALYSIS_DIRNAME
+from gluebind.analysis.context import ANALYSIS_DIRNAME, clear_plots
 from gluebind.analysis.free_energy import (
     binding_free_energy,
     boresch_contribution,
@@ -1684,6 +1684,23 @@ class Calculation(SimulationRunner):
             theta_a_min=theta_a_min,
             theta_b_min=theta_b_min,
         )
+
+    def clear_plotting(self) -> list[pathlib.Path]:
+        """Delete the figures the analysis produced, returning what was removed.
+
+        The analysis writes a lot of plots, and they are cheap to regenerate by
+        re-running :meth:`analyse`. The reports they accompany are not deleted:
+        ``analysis/analysis.json`` and the QC tables stay.
+
+        Only ``analysis/`` is touched. The RMSF reports and Boresch distribution
+        figures under ``prep/`` are preparation artefacts that no re-analysis
+        would put back, so they are left alone.
+        """
+        removed = clear_plots(self.base_dir / ANALYSIS_DIRNAME)
+        self._log.info(
+            "clear_plotting %s: removed %d plot(s)", self.base_dir.name, len(removed)
+        )
+        return removed
 
     def mmgbsa(
         self,
