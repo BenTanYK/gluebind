@@ -39,6 +39,12 @@ from gluebind.analysis.context import (
     best_effort,
     clear_plots,
 )
+from gluebind.analysis.convergence import (
+    SAMPLING_POINTS,
+)
+from gluebind.analysis.convergence import (
+    report_convergence as _report_convergence,
+)
 from gluebind.analysis.free_energy import (
     binding_free_energy,
     boresch_contribution,
@@ -1850,6 +1856,61 @@ class Calculation(SimulationRunner):
             "clear_plotting %s: removed %d plot(s)", self.base_dir.name, len(removed)
         )
         return removed
+
+    def convergence(
+        self,
+        *,
+        points: int = SAMPLING_POINTS,
+        sampling_times_ns=None,
+        wham_binary: str = "wham",
+        r_star_nm: float | None = None,
+    ) -> dict:
+        """Check whether each leg has stopped moving as more data arrives.
+
+                Follows the retrospective convergence protocol of Tan et al., J. Chem.
+                Theory Comput. (2026), doi:10.1021/acs.jctc.6c01541, so the curves are
+                comparable with the published molecular-glue work.
+
+                Each stage's contribution is recomputed at a series of **total window
+                sampling times**, taking each window's data from the start (forward)
+                and from the end (reverse). Because RED removes a different amount of
+                equilibration from every window, a window at total time ``t``
+                contributes ``t - equilibration_time`` of its truncated timeseries.
+
+        A repeat passes when forward and reverse agree to within 1 kcal/mol at 80%
+                of the window sampling time - the criterion of the published work.
+                Repeats that fail are starred in the figures, listed in
+                ``convergence_verdicts.csv``, and warned about. The check is made short
+                of the full time because both directions read the whole timeseries
+                there and so agree whatever the sampling was doing.
+
+                Contributions are summed per CV family, which is what enters ΔG°: the
+                bound and bulk RMSD legs largely cancel, so four separately drifting
+                stages can have a flat sum.
+
+                An optional end-point analysis, run the same way :meth:`mmgbsa` is,
+                because it costs one WHAM run per stage, replicate, sampling time and
+                direction. Outputs go to ``analysis/convergence/``: per-stage
+                contributions, the per-family totals, and one figure per family.
+
+                The analytical standard-state correction is not recomputed, depending
+                on ``r*`` and the Boresch equilibrium values rather than on how much of
+                a timeseries was read.
+        """
+        report = _report_convergence(
+            self._analysis_context(),
+            points=points,
+            sampling_times_ns=sampling_times_ns,
+            wham_binary=wham_binary,
+            r_star_nm=r_star_nm,
+        )
+        self._log.info(
+            "convergence %s: %d WHAM run(s) over %d famil(ies)",
+            self.base_dir.name,
+            len(report["rows"]),
+            len({row["cv_type"] for row in report["rows"]}),
+        )
+        return report
 
     def mmgbsa(
         self,
