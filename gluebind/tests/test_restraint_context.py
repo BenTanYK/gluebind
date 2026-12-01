@@ -328,6 +328,47 @@ def test_adding_the_same_centre_twice_does_not_duplicate_it(tmp_path, monkeypatc
     assert [w.centre for w in stage.windows_for(1)].count(2.0) == 1
 
 
+def test_add_windows_wires_itself_in_a_fresh_process(tmp_path, monkeypatch):
+    """It is normally called after analysing a finished run, so the calculation
+    is not wired - as free_energy() also handles."""
+    _wire_from_disk(tmp_path, monkeypatch)  # leaves prepared.json and the context
+    frames = tmp_path / "smd_frames" / "run_01"
+    frames.mkdir(parents=True, exist_ok=True)
+    (frames / "2nm.rst7").write_text("frame")
+
+    import gluebind.simulation.steered_md as steered_md
+
+    monkeypatch.setattr(steered_md, "make_steered_md_runner", lambda **kwargs: object())
+    config = CalculationConfig.model_validate(
+        {
+            "inputs": {
+                "target": {"prm7": "target.prm7", "rst7": "target.rst7"},
+                "receptor": {"prm7": "receptor.prm7", "rst7": "receptor.rst7"},
+            }
+        }
+    )
+    unwired = Calculation.from_config(config, LocalBackend(), base_dir=tmp_path)
+    assert not unwired.spec_builders
+
+    stage = unwired.add_windows("separation", "separation", [2.0])
+
+    assert 2.0 in [w.centre for w in stage.windows_for(1)]
+
+
+def test_add_windows_on_an_unprepared_run_says_so(tmp_path):
+    config = CalculationConfig.model_validate(
+        {
+            "inputs": {
+                "target": {"prm7": "target.prm7", "rst7": "target.rst7"},
+                "receptor": {"prm7": "receptor.prm7", "rst7": "receptor.rst7"},
+            }
+        }
+    )
+    calc = Calculation.from_config(config, LocalBackend(), base_dir=tmp_path)
+    with pytest.raises(RuntimeError, match="not prepared"):
+        calc.add_windows("separation", "separation", [2.0])
+
+
 def test_a_state_file_without_extra_centres_loads(tmp_path):
     """Runs started before this field was added carry no record, which means no
     added windows - not a broken state file."""

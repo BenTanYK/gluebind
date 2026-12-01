@@ -1100,13 +1100,25 @@ class Calculation(SimulationRunner):
         off that grid raises, since it has no starting structure - rerun SMD with
         bespoke spacing/range for that.
 
-        The added centres are recorded in the run state, not in the resolved
-        configuration, so they survive into a fresh process but
-        ``config_resolved.yaml`` will not list them. Read
-        ``.gluebind-state.json`` to see which windows a run actually sampled.
+        The added centres are recorded in the run state, never in the config.
+        They cannot be: window centres are part of ``config_hash``, so writing
+        them back would make the next resume abort as config drift against its
+        own run directory. ``config_resolved.yaml`` therefore will not list
+        them - read ``.gluebind-state.json`` to see what a run actually
+        sampled, and set ``sampling.<cv>.centres`` by hand to make an extended
+        grid the protocol for *future* runs.
         """
         if not self.spec_builders:
-            raise RuntimeError("wire the calculation first (call prepare()/run())")
+            # Re-wire from the persisted artifacts, as free_energy() does: this
+            # is normally called in a fresh process, after analysing a finished
+            # run showed a stage needs more windows.
+            prepared = self._load_prepared()
+            if prepared is None:
+                raise RuntimeError(
+                    "cannot add windows: the system is not prepared "
+                    "(no prep/prepared.json); run() first"
+                )
+            self._wire(prepared)
         group = self._group(cv_type)
         stage = (
             next((s for s in group.stages if s.name == stage_name), None)

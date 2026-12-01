@@ -10,6 +10,9 @@ readme = "README.md"
 requires-python = ">=3.10"
 classifiers = ["Programming Language :: Python :: 3"]
 
+[project.scripts]
+gluebind = "gluebind.cli:main"
+
 [tool.setuptools]
 include-package-data = true
 
