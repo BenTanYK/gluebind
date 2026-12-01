@@ -35,8 +35,8 @@ plateaued, extend the stage and rerun - completed windows are skipped:
                        --stage separation --centres 1.225 1.275
   gluebind run --config config.yaml --backend backend.yaml
 
-run drives the calculation to completion, which takes hours to days: it polls
-the scheduler until every job is done, so it holds the terminal. Detach it:
+run drives the calculation to completion, which takes hours to days.
+Use nohup to avoid killing the calculation after you close the terminal:
 
   nohup gluebind run --config config.yaml --backend backend.yaml &
 
