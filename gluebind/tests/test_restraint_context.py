@@ -251,6 +251,96 @@ def test_wire_reuses_context_artifact_without_mdanalysis(tmp_path, monkeypatch):
     assert RunState.load(tmp_path).anchors == dict.fromkeys(replicates, context.anchors)
 
 
+def _wire_from_disk(tmp_path, monkeypatch, config=None):
+    """A calculation wired from persisted artifacts, as a fresh process does."""
+    import gluebind.simulation.steered_md as steered_md
+
+    prepared = _prepared(tmp_path)
+    config = config or CalculationConfig.model_validate(
+        {
+            "inputs": {
+                "target": {"prm7": "target.prm7", "rst7": "target.rst7"},
+                "receptor": {"prm7": "receptor.prm7", "rst7": "receptor.rst7"},
+            }
+        }
+    )
+    ResolvedRestraintContext(
+        config_hash=config.config_hash,
+        prepared_hash=prepared_hash(prepared.for_replicate(1)),
+        context=context_to_data(_context()),
+        stage_centres={"thetaA": [1.0], "separation": [1.5]},
+    ).dump(tmp_path / "prep" / "run_01" / RESTRAINT_CONTEXT_FILENAME)
+    monkeypatch.setattr(steered_md, "make_steered_md_runner", lambda **kwargs: object())
+    calc = Calculation.from_config(config, LocalBackend(), base_dir=tmp_path)
+    calc._wire(prepared)
+    return calc
+
+
+def test_added_windows_survive_into_a_fresh_process(tmp_path, monkeypatch):
+    """The resolved context records the grid chosen at resolution time and is
+    never rewritten, so an added window would otherwise vanish on the next wire
+    - leaving its completed sampling on disk but absent from the PMF."""
+    calc = _wire_from_disk(tmp_path, monkeypatch)
+    frames = tmp_path / "smd_frames" / "run_01"
+    frames.mkdir(parents=True, exist_ok=True)
+    (frames / "2nm.rst7").write_text("frame")
+    calc.add_windows("separation", "separation", [2.0])
+
+    reopened = _wire_from_disk(tmp_path, monkeypatch)
+
+    stage = reopened._group("separation").stages[0]
+    assert 2.0 in [w.centre for w in stage.windows_for(1)]
+    assert reopened.stage_centres[1]["separation"] == [1.5, 2.0]
+
+
+def test_added_separation_windows_extend_r_star(tmp_path, monkeypatch):
+    """r* is read from the stage centres, so extending the range has to move it
+    - otherwise windows added to fix a PMF that has not plateaued change
+    nothing."""
+    calc = _wire_from_disk(tmp_path, monkeypatch)
+    frames = tmp_path / "smd_frames" / "run_01"
+    frames.mkdir(parents=True, exist_ok=True)
+    (frames / "2nm.rst7").write_text("frame")
+
+    calc.add_windows("separation", "separation", [2.0])
+
+    # same process, and after a re-wire
+    assert max(calc.stage_centres[1]["separation"]) == 2.0
+    assert (
+        max(_wire_from_disk(tmp_path, monkeypatch).stage_centres[1]["separation"])
+        == 2.0
+    )
+
+
+def test_adding_the_same_centre_twice_does_not_duplicate_it(tmp_path, monkeypatch):
+    calc = _wire_from_disk(tmp_path, monkeypatch)
+    frames = tmp_path / "smd_frames" / "run_01"
+    frames.mkdir(parents=True, exist_ok=True)
+    (frames / "2nm.rst7").write_text("frame")
+
+    calc.add_windows("separation", "separation", [2.0])
+    calc.add_windows("separation", "separation", [2.0])
+
+    from gluebind.state import RunState
+
+    assert RunState.load(tmp_path).extra_centres[1]["separation"] == [2.0]
+    stage = _wire_from_disk(tmp_path, monkeypatch)._group("separation").stages[0]
+    assert [w.centre for w in stage.windows_for(1)].count(2.0) == 1
+
+
+def test_a_state_file_without_extra_centres_loads(tmp_path):
+    """Runs started before this field was added carry no record, which means no
+    added windows - not a broken state file."""
+    from gluebind.state import RunState
+
+    state = RunState(
+        calc_id="x", submitted_at="now", config_hash="h", config_path=str(tmp_path)
+    )
+    payload = state.model_dump()
+    payload.pop("extra_centres")
+    assert RunState.model_validate(payload).extra_centres == {}
+
+
 def test_wire_gives_each_replicate_its_own_pull_and_frames(tmp_path, monkeypatch):
     # The wiring that nothing else checks: with ensemble equilibration each pull
     # must start from its own replicate's structure and write its own frames, and

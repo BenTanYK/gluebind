@@ -58,6 +58,15 @@ class RunState(pydantic.BaseModel):
     # the earlier job.
     superseded_handles: list[str] = pydantic.Field(default_factory=list)
 
+    # Windows added after the stage grid was resolved, by replicate and stage
+    # name. The resolved restraint context records the centres chosen at
+    # resolution time and is never rewritten, so without this an added window
+    # would vanish from the stage tree in a fresh process - leaving its
+    # completed sampling on disk but out of the PMF.
+    extra_centres: dict[int, dict[str, list[float]]] = pydantic.Field(
+        default_factory=dict
+    )
+
     # Per-backend escape hatch: e.g. an AWS Batch backend can stash its batch ID
     # and S3 prefix here so a fresh process can reconstruct where outputs live.
     # This data is opaque to the core workflow.
@@ -87,6 +96,29 @@ class RunState(pydantic.BaseModel):
                 for index in anchors.values()
             ):
                 raise ValueError("all persisted anchor indices must be integers")
+        return value
+
+    @pydantic.field_validator("extra_centres", mode="before")
+    @classmethod
+    def _valid_extra_centres(cls, value: object) -> object:
+        """Reject malformed persisted window centres.
+
+        These rebuild windows on every wire, so a malformed entry would
+        silently produce a stage with the wrong grid rather than fail.
+        """
+        if value is None:
+            return {}
+        if not isinstance(value, dict):
+            raise ValueError("extra_centres must map a replicate to its stage centres")
+        for stages in value.values():
+            if not isinstance(stages, dict):
+                raise ValueError("each replicate must map stage names to centres")
+            for centres in stages.values():
+                if not isinstance(centres, list) or any(
+                    isinstance(c, bool) or not isinstance(c, (int, float))
+                    for c in centres
+                ):
+                    raise ValueError("every stage's centres must be a list of numbers")
         return value
 
     def save(self, run_dir: str | pathlib.Path) -> pathlib.Path:
