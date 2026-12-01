@@ -393,6 +393,11 @@ def convergence_verdicts(
     the window sampling time. The comparison is deliberately not made at the
     full time, where both directions read the whole timeseries and so agree
     exactly whatever the sampling was doing.
+
+    The criterion is judged at the nearest evaluated time, and warns when that
+    is not the intended fraction: the default grid lands on it exactly, but a
+    different ``points`` need not, and judging at 75% instead of 80% is a
+    different test from the published one.
     """
     by_family: dict[tuple[str, int], dict[str, dict[float, float]]] = {}
     for row in family_rows:
@@ -402,12 +407,14 @@ def convergence_verdicts(
         ] = row["dg_kcal_mol"]
 
     verdicts = []
+    off_target: set[tuple[float, str]] = set()
     for (cv_type, replicate), directions in sorted(by_family.items()):
         times = sorted(set(directions["forward"]) & set(directions["reverse"]))
         if not times:
             continue
         target = max(times) * fraction
         check = min(times, key=lambda t: abs(t - target))
+        off_target.add((check / max(times), cv_type))
         forward = directions["forward"][check]
         reverse = directions["reverse"][check]
         gap = abs(forward - reverse)
@@ -421,6 +428,28 @@ def convergence_verdicts(
                 "gap_kcal_mol": gap,
                 "converged": bool(gap <= tolerance) if not math.isnan(gap) else False,
             }
+        )
+
+    strayed = sorted(
+        {actual for actual, _cv in off_target if abs(actual - fraction) > 1e-6}
+    )
+    if strayed:
+        described = ", ".join(f"{actual:.0%}" for actual in strayed)
+        vacuous = any(abs(actual - 1.0) <= 1e-6 for actual in strayed)
+        detail = (
+            " At the full sampling time both directions read the whole "
+            "timeseries and agree exactly, so every repeat passes however it "
+            "sampled: these verdicts carry no information."
+            if vacuous
+            else " This is a different test from the published one."
+        )
+        warnings.warn(
+            f"the convergence criterion was judged at {described} of the window "
+            f"sampling time rather than {fraction:.0%}, because no evaluated "
+            f"time lands on that fraction.{detail} Use a points count where "
+            f"{fraction:.0%} falls on the grid - the default does - or pass "
+            "sampling_times_ns containing it.",
+            stacklevel=2,
         )
     return verdicts
 

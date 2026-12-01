@@ -10,6 +10,7 @@ WHAM works.
 """
 
 import csv
+import warnings
 
 import numpy as np
 import pytest
@@ -318,7 +319,7 @@ def test_report_writes_both_tables_and_one_figure_per_family(tmp_path):
     }
     report = report_convergence(
         _context(tmp_path, series),
-        sampling_times_ns=(5.0, 10.0),
+        sampling_times_ns=(5.0, 8.0, 10.0),  # includes 80%, so the criterion is real
         wham_binary=binary,
         output_dir=tmp_path / "convergence",
     )
@@ -402,6 +403,50 @@ def test_the_criterion_is_not_judged_at_the_full_sampling_time():
     assert verdict["converged"] is False  # would be True if judged at 30 ns
 
 
+def _curve(times):
+    return [
+        {
+            "cv_type": "x",
+            "replicate": 1,
+            "direction": d,
+            "sampling_time_ns": t,
+            "dg_kcal_mol": 0.0,
+        }
+        for t in times
+        for d in ("forward", "reverse")
+    ]
+
+
+def test_the_default_grid_lands_exactly_on_the_check_fraction():
+    """Six points from half to full gives a spacing of a tenth, so 80% is a
+    point rather than an interpolation."""
+    for total in (5.0, 20.0, 30.0):
+        grid = sampling_time_grid(total)
+        assert pytest.approx(total * 0.8) in grid
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            (verdict,) = convergence_verdicts(_curve(grid))
+        assert verdict["check_time_ns"] == pytest.approx(total * 0.8)
+
+
+def test_a_grid_that_misses_the_check_fraction_warns():
+    """Five points puts the nearest time at 75%, which is a different test
+    from the published one - and would otherwise pass unremarked."""
+    grid = sampling_time_grid(30.0, points=5)
+    assert pytest.approx(24.0) not in grid
+
+    with pytest.warns(UserWarning, match="judged at 75%"):
+        (verdict,) = convergence_verdicts(_curve(grid))
+
+    assert verdict["check_time_ns"] == pytest.approx(22.5)
+
+
+def test_eleven_points_also_lands_on_the_check_fraction():
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        convergence_verdicts(_curve(sampling_time_grid(30.0, points=11)))
+
+
 def test_the_tolerance_is_one_kcal_per_mol():
     just_inside = _family(forward=[0.0] * 6, reverse=[0.0, 0.0, 0.0, 0.99, 0.0, 0.0])
     just_outside = _family(forward=[0.0] * 6, reverse=[0.0, 0.0, 0.0, 1.01, 0.0, 0.0])
@@ -469,7 +514,7 @@ def test_repeats_are_overlaid_on_one_axes_per_family(tmp_path):
         }
         for r in (1, 2, 3)
         for d in ("forward", "reverse")
-        for t in (5.0, 10.0)
+        for t in (5.0, 8.0, 10.0)
     ]
     ax = Figure().subplots()
     draw_family_convergence(ax, family_rows, "rmsd")
