@@ -679,6 +679,12 @@ class Calculation(SimulationRunner):
             replicate: resolved.stage_centres
             for replicate, (_context, resolved) in contexts.items()
         }
+        # Windows added after resolution are folded in here, so they arrive
+        # through the normal construction path: the stages are built with them,
+        # resume skips the ones already complete, and r* sees the extended
+        # range. The resolved context is never rewritten, so this is the only
+        # record of them.
+        self._merge_extra_centres(state)
         # Record both configured and automatically selected anchors immediately,
         # before any downstream SMD or umbrella jobs are submitted.
         state.anchors = {
@@ -1060,6 +1066,27 @@ class Calculation(SimulationRunner):
                 return group
         return None
 
+    def _merge_extra_centres(self, state: RunState) -> None:
+        """Fold windows added after resolution into the stage grids."""
+        for replicate, stages in state.extra_centres.items():
+            centres_by_stage = self.stage_centres.setdefault(replicate, {})
+            for stage_name, centres in stages.items():
+                merged = set(centres_by_stage.get(stage_name, ())) | set(centres)
+                centres_by_stage[stage_name] = sorted(merged)
+
+    def _record_extra_centres(self, stage_name: str, centres, replicates) -> None:
+        """Persist added centres so a fresh process rebuilds the same windows."""
+        state = self._load_or_init_state()
+        for replicate in replicates:
+            stages = state.extra_centres.setdefault(replicate, {})
+            merged = set(stages.get(stage_name, ())) | {float(c) for c in centres}
+            stages[stage_name] = sorted(merged)
+        state.save(self.base_dir)
+        # Keep this process consistent with what was just written: r* is read
+        # from stage_centres, so without this an extended separation range would
+        # not take effect until the next wire.
+        self._merge_extra_centres(state)
+
     def add_windows(self, cv_type: str, stage_name: str, centres) -> Stage:
         """Add umbrella-sampling windows to a stage, then re-``run``/re-``analyse``.
 
@@ -1072,6 +1099,11 @@ class Calculation(SimulationRunner):
         (snapshots are saved on a dense grid up to ``smd_capture_max``); a centre
         off that grid raises, since it has no starting structure - rerun SMD with
         bespoke spacing/range for that.
+
+        The added centres are recorded in the run state, not in the resolved
+        configuration, so they survive into a fresh process but
+        ``config_resolved.yaml`` will not list them. Read
+        ``.gluebind-state.json`` to see which windows a run actually sampled.
         """
         if not self.spec_builders:
             raise RuntimeError("wire the calculation first (call prepare()/run())")
@@ -1104,6 +1136,7 @@ class Calculation(SimulationRunner):
                         )
 
         stage.add_windows(centres)
+        self._record_extra_centres(stage_name, centres, stage.replicates)
         return stage
 
     def run(
