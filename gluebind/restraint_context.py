@@ -100,4 +100,5 @@ def context_from_data(data: dict) -> RestraintContext:
         },
         rmsd_bulk=bulk,
         always_on=[AlwaysOn(**item) for item in data.get("always_on", [])],
+        complex_solute_atoms=data["complex_solute_atoms"],
     )

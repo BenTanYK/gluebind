@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 from pathlib import Path
 
@@ -96,12 +97,49 @@ def _context(coordinates: str = "complex.rst7") -> RestraintContext:
             )
         },
         always_on=[always],
+        complex_solute_atoms=3390,
     )
 
 
 def test_context_round_trip_preserves_nested_restraints():
     context = _context()
     assert context_from_data(context_to_data(context)) == context
+
+
+def test_the_round_trip_fixture_leaves_no_field_at_its_default():
+    """The round trip is only a test of the fields the fixture populates.
+
+    ``context_to_data`` is ``dataclasses.asdict``, so it writes every field,
+    while ``context_from_data`` names them one by one. A field added to the
+    dataclass but not to the loader is written and silently dropped - and the
+    round trip above passes anyway if the fixture left it at its default, since
+    the default survives the drop. That is how ``complex_solute_atoms`` was
+    lost, which quietly disabled ``strip_solvent`` for every window.
+
+    Requiring the fixture to set every field is what makes the round trip
+    meaningful: a new field fails here until it is populated, and then fails
+    the round trip until the loader reads it.
+    """
+    context = _context()
+    defaults = RestraintContext(
+        complex_topology="",
+        complex_coordinates="",
+        rec_group=[],
+        lig_group=[],
+        anchors={},
+        rmsd_order=[],
+        rmsd_atoms_bound={},
+        rmsd_bulk={},
+    )
+    at_default = [
+        field.name
+        for field in dataclasses.fields(context)
+        if getattr(context, field.name) == getattr(defaults, field.name)
+    ]
+    assert not at_default, (
+        f"fields left at their default in _context(): {at_default}. Populate "
+        "them, so the round-trip test actually exercises them."
+    )
 
 
 def test_resolution_worker_persists_context_and_centres(tmp_path, monkeypatch):
