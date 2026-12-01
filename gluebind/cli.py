@@ -4,9 +4,6 @@ The package is driven from Python; this adds nothing the API does not already
 do, and deliberately keeps no state of its own. Each subcommand is a few lines
 around ``Calculation.from_config(...)``, so anything expressible here is
 expressible in a script, and the core stays submission-agnostic.
-
-Scope is the common workflow. ``convergence()`` and ``mmgbsa()`` are expert
-follow-ups whose arguments do not map cleanly onto flags, and remain Python-only.
 """
 
 from __future__ import annotations
@@ -38,6 +35,7 @@ plateaued, extend the stage and rerun - completed windows are skipped:
 run drives the calculation to completion, which takes hours to days.
 Use nohup to avoid killing the calculation after you close the terminal:
 
+  nohup gluebind prep --config config.yaml --backend backend.yaml &
   nohup gluebind run --config config.yaml --backend backend.yaml &
 
 Interrupting the driver does not lose work. Completed windows are skipped, so
@@ -141,8 +139,6 @@ def cmd_add_windows(args) -> int:
         f"{len(stage.replicates)} replicate(s)"
     )
     print("run `gluebind run` to sample the new ones; completed windows are skipped")
-    # Said plainly because the obvious guess is wrong: the centres cannot go in
-    # the config, which is hashed to catch drift against the run directory.
     print(
         f"recorded in {calc.base_dir / '.gluebind-state.json'}; the config is "
         "unchanged. To make this grid the protocol for future runs, set "
