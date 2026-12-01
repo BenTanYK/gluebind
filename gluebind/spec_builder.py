@@ -30,6 +30,11 @@ starts. Each RMSD entry therefore carries ``reference_atoms``, its atoms' indice
 in ``complex_coordinates`` - identical to ``atoms`` in complex-topology windows and
 mapped through :attr:`BulkTarget.to_complex` in bulk windows - so the restrained
 end state is the same conformation in every leg of the cycle.
+
+For full protocol see:
+
+B. Tan, A. Ciulli and J. Michel, J. Chem. Theory Comput., (2026), 22(21), 11662-11675.
+
 """
 
 from __future__ import annotations

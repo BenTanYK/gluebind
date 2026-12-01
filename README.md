@@ -30,7 +30,7 @@
 
 ## Scientific paper
 
-The method implemented in GlueBind is detailed here: (https://pubs.acs.org/jctcce/article/22/21/11662/5456501/Predicting-Ternary-Complex-Stability-through)
+The method implemented in GlueBind is detailed here: [B. Tan, A. Ciulli and J. Michel, J. Chem. Theory Comput., (2026), 22(21), 11662-11675.](https://pubs.acs.org/jctcce/article/22/21/11662/5456501/Predicting-Ternary-Complex-Stability-through)
 
 ## Installation
 
