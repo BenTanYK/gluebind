@@ -37,10 +37,14 @@ def test_wham_units_unknown_raises():
         wham_units("bogus", 1.0, 1.0)
 
 
-def test_provider_requires_backend_for_slurm():
-    cfg = CalculationConfig.model_validate({"inputs": INPUTS})
-    with pytest.raises(ValueError, match="backend"):
-        WhamPmfProvider(cfg, wham_binary="wham", location="slurm")
+def test_the_provider_takes_no_backend():
+    """Analysis runs on the driver. It is CPU and I/O work, not MD, so there is
+    no execution location to choose and no backend to hand it."""
+    import inspect
+
+    parameters = inspect.signature(WhamPmfProvider.__init__).parameters
+    assert "location" not in parameters
+    assert "backend" not in parameters
 
 
 def _fake_wham(tmp_path):
@@ -76,9 +80,7 @@ def test_provider_local_run_with_fake_binary(tmp_path):
             np.array([[0, 0.1], [1, 0.12], [2, 0.11]]),
         )
 
-    provider = WhamPmfProvider(
-        cfg, wham_binary=str(_fake_wham(tmp_path)), location="local"
-    )
+    provider = WhamPmfProvider(cfg, wham_binary=str(_fake_wham(tmp_path)))
     cv, pmf, replicate_pmfs = provider(stage)
 
     assert len(cv) == 3 and len(pmf) == 3
@@ -353,9 +355,7 @@ def test_provider_metafile_has_converted_units(tmp_path):
     run_dir.mkdir(parents=True)
     np.savetxt(run_dir / "cv_timeseries.dat", np.array([[0, 0.2]]))
 
-    provider = WhamPmfProvider(
-        cfg, wham_binary=str(_fake_wham(tmp_path)), location="local"
-    )
+    provider = WhamPmfProvider(cfg, wham_binary=str(_fake_wham(tmp_path)))
     provider(stage)
 
     line = (stage.base_dir / "metafile_run01.txt").read_text().split()
