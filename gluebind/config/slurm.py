@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import pathlib
 import re
+from typing import Literal
 
 import pydantic
 import yaml
@@ -41,6 +42,13 @@ def _validate_job_name(value: str) -> str:
 class SlurmConfig(SchedulerConfig):
     """Parameters controlling how jobs are submitted to SLURM."""
 
+    type: Literal["slurm"] = pydantic.Field(
+        "slurm",
+        description=(
+            "Discriminator naming the scheduler, so a backend YAML says which "
+            "one it configures and the CLI needs no separate flag to repeat it."
+        ),
+    )
     partition: str = pydantic.Field("main", description="SLURM partition to submit to.")
     time: str = pydantic.Field("24:00:00", description="Time limit for each SLURM job.")
     memory: str | None = pydantic.Field(

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pathlib
 import re
+from typing import Literal
 
 import pydantic
 import yaml
@@ -33,6 +34,13 @@ def _validate_job_name(value: str) -> str:
 class GridEngineConfig(SchedulerConfig):
     """Parameters controlling how jobs are submitted to Grid Engine."""
 
+    type: Literal["grid_engine"] = pydantic.Field(
+        "grid_engine",
+        description=(
+            "Discriminator naming the scheduler, so a backend YAML says which "
+            "one it configures and the CLI needs no separate flag to repeat it."
+        ),
+    )
     queue: str | None = pydantic.Field("gpu", description="Queue to submit to.")
     time: str | None = pydantic.Field(
         "24:00:00", description="Wall-clock limit rendered as ``-l h_rt``."
