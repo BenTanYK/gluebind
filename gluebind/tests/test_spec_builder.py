@@ -586,6 +586,48 @@ def test_complex_map_raises_on_reordered_atoms():
         _ComplexMap(complex_u, target_in, receptor_in, has_glue=False)
 
 
+def test_complex_map_rejects_a_selection_matching_no_atoms():
+    # An empty atom list must never reach a restraint: OpenMM's RMSDForce reads
+    # one as every particle in the system.
+    from gluebind.spec_builder import _ComplexMap, _with_atoms
+
+    receptor_in = _fake_universe(
+        names=["N", "CA"], resids=[5, 5], resnames=["SER", "SER"]
+    )
+    target_in = _fake_universe(names=["CA"], resids=[1], resnames=["GLY"])
+    complex_u = _fake_universe(
+        names=["N", "CA", "CA"], resids=[1, 1, 2], resnames=["SER", "SER", "GLY"]
+    )
+    cmap = _ComplexMap(complex_u, target_in, receptor_in, has_glue=False)
+    with pytest.raises(ValueError, match="matches no atoms in the receptor input"):
+        cmap.resolve("receptor", _with_atoms("resid 99", "CA"))
+    with pytest.raises(ValueError, match="matches no atoms in the target input"):
+        cmap.select("target", "name CB")
+
+
+def test_empty_selection_on_the_real_receptor_topology_raises(fap_inputs):
+    # A typo'd residue range, and an atom name that the appended CA filter
+    # excludes, both select nothing on the real 1FAP receptor.
+    import MDAnalysis as mda
+
+    from gluebind.spec_builder import _ComplexMap, _with_atoms
+    from gluebind.system.mdanalysis import load_amber_universe
+
+    receptor = load_amber_universe(
+        fap_inputs["receptor"]["prm7"], fap_inputs["receptor"]["rst7"]
+    )
+    target = load_amber_universe(
+        fap_inputs["target"]["prm7"], fap_inputs["target"]["rst7"]
+    )
+    complex_u = mda.Merge(receptor.atoms, target.atoms)  # receptor, then target
+    cmap = _ComplexMap(complex_u, target, receptor, has_glue=False)
+
+    assert len(cmap.resolve("receptor", _with_atoms("resid 10-20", "CA"))) == 11
+    for selection in ("resid 99999", "resid 10-20 and name CB"):
+        with pytest.raises(ValueError, match="matches no atoms"):
+            cmap.resolve("receptor", _with_atoms(selection, "CA"))
+
+
 # ---- separation ------------------------------------------------------------
 
 

@@ -110,6 +110,15 @@ def test_rmsd_moving_restraint_has_centre_param():
     assert {"k_lig", "lig_centre"} <= names
 
 
+def test_rmsd_restraint_rejects_empty_atom_list():
+    # OpenMM's RMSDForce treats an empty particle list as every particle.
+    system = _system(3)
+    positions = _nm([(0, 0, 0), (1, 0, 0), (0, 1, 0)])
+    with pytest.raises(ValueError, match="has no atoms"):
+        rmsd.add_rmsd_restraint(system, [], positions, 5.0, name="BD1")
+    assert system.getNumForces() == 0
+
+
 def _topology():
     top = app.Topology()
     chain = top.addChain()

@@ -392,11 +392,26 @@ class _ComplexMap:
     def offset(self, protein: str) -> int:
         return self._offset[protein]
 
+    def select(self, protein: str, selection: str) -> list[int]:
+        """Indices of ``selection`` in ``protein``'s input topology.
+
+        Raises if it matches nothing. An empty atom list is never meaningful
+        here, and OpenMM's ``RMSDForce`` would read one as every particle in
+        the system.
+        """
+        idx = [int(i) for i in self._inputs[protein].select_atoms(selection).indices]
+        if not idx:
+            raise ValueError(
+                f"selection {selection!r} matches no atoms in the {protein} input "
+                "topology. Check the residue numbers against that topology; the "
+                "CA/backbone atom filter is appended to residue-only selections."
+            )
+        return idx
+
     def resolve(self, protein: str, selection: str) -> list[int]:
         """Resolve ``selection`` on the input topology of ``protein`` and return the
         corresponding complex atom indices via the verified block offset."""
-        idx = [int(i) for i in self._inputs[protein].select_atoms(selection).indices]
-        return map_indices(idx, self._offset[protein])
+        return map_indices(self.select(protein, selection), self._offset[protein])
 
 
 def resolve_always_on(config: CalculationConfig, cmap: "_ComplexMap") -> list[AlwaysOn]:
@@ -819,10 +834,7 @@ def _resolve_custom_bulk(
                 0,
             )
             verified.add(protein)
-        idx = [
-            int(i) for i in cmap.input_universe(protein).select_atoms(selection).indices
-        ]
-        return map_indices(idx, 0)
+        return map_indices(cmap.select(protein, selection), 0)
 
     # Resolve every region's protein + bulk atoms once (held partners reuse these).
     region_protein: dict[str, str] = {}

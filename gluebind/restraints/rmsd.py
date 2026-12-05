@@ -31,6 +31,11 @@ def add_rmsd_restraint(
     fixed restraint about zero; a value gives a moving/umbrella restraint about
     that RMSD (in Å).
     """
+    if len(atoms) == 0:
+        raise ValueError(
+            f"RMSD restraint {name!r} has no atoms: OpenMM's RMSDForce would "
+            "restrain every particle in the system instead"
+        )
     k_name = f"k_{name}"
     if centre is None:
         expr = f"0.5*{k_name}*rmsd^2"
