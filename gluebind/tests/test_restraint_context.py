@@ -293,6 +293,28 @@ def test_added_windows_survive_into_a_fresh_process(tmp_path, monkeypatch):
     assert reopened.stage_centres[1]["separation"] == [1.5, 2.0]
 
 
+def test_added_rmsd_windows_keep_the_scheduled_grid_in_a_fresh_process(
+    tmp_path, monkeypatch
+):
+    """RMSD centres come from the schedule, not the resolved context, so the
+    added windows must extend that grid on a re-wire rather than replace it -
+    otherwise the original windows drop out of WHAM while still on disk."""
+    from gluebind.runners.window import enumerate_centres
+
+    calc = _wire_from_disk(tmp_path, monkeypatch)
+    schedule = enumerate_centres(calc.config.sampling.for_cv("rmsd", "receptor_bound"))
+    mid = round((schedule[0] + schedule[1]) / 2, 4)
+    calc.add_windows("rmsd", "receptor_bound", [mid])
+
+    reopened = _wire_from_disk(tmp_path, monkeypatch)
+
+    stages = {stage.name: stage for stage in reopened._group("rmsd").stages}
+    bound = [w.centre for w in stages["receptor_bound"].windows_for(1)]
+    assert bound == sorted([*schedule, mid])
+    bulk = [w.centre for w in stages["receptor_bulk"].windows_for(1)]
+    assert bulk == schedule
+
+
 def test_added_separation_windows_extend_r_star(tmp_path, monkeypatch):
     """r* is read from the stage centres, so extending the range has to move it
     - otherwise windows added to fix a PMF that has not plateaued change

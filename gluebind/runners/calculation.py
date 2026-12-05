@@ -822,14 +822,16 @@ class Calculation(SimulationRunner):
             if any(dof in centres for centres in self.stage_centres.values()):
                 layout["boresch"].append((dof, dof, self._replicate_centres(dof)))
 
-        # RMSD: one stage per (region, state); centres from the sampling schedule,
-        # so they are the same for every replicate.
+        # RMSD: one stage per (region, state). Centres come from the sampling
+        # schedule, the same for every replicate. Resolution never records RMSD
+        # centres, so any stage_centres entry holds only windows added later
+        # (add_windows), and those extend the schedule rather than replace it.
         for name in self._rmsd_stage_names():
-            if any(name in centres for centres in self.stage_centres.values()):
-                centres = self._replicate_centres(name)
-            else:
-                schedule = enumerate_centres(self.config.sampling.for_cv("rmsd", name))
-                centres = {r: list(schedule) for r in replicates}
+            schedule = enumerate_centres(self.config.sampling.for_cv("rmsd", name))
+            centres = {}
+            for replicate in replicates:
+                added = self.stage_centres.get(replicate, {}).get(name, ())
+                centres[replicate] = sorted(set(schedule) | set(added))
             layout["rmsd"].append((name, None, centres))
 
         # Separation: single stage; centres from the SMD frames.
