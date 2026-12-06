@@ -46,9 +46,65 @@ def _finite_pmf(pmf: np.ndarray) -> np.ndarray:
 
     WHAM emits ``inf`` for unsampled bins (which already self-zero) and can emit
     ``nan`` on failures (which would otherwise poison the sum); this maps both,
-    and ``-inf``, to a zero-weight bin.
+    and ``-inf``, to a zero-weight bin. Zero weight is only right for the
+    unsampled margins and narrow holes: the contributions reject wider
+    unsampled stretches inside the integrated range (``_reject_interior_gaps``).
     """
     return np.where(np.isfinite(pmf), pmf, np.inf)
+
+
+INTERIOR_GAP_MAX_SD = 1.0
+"""Widest unsampled stretch inside a PMF, in window widths, that is tolerated.
+
+A window width is ``sqrt(kT/k)``, the spread of a window under its harmonic
+bias alone. WHAM connects bins through the windows that sample them, so a
+narrow hole with samples from one window on both sides is placed consistently:
+in a healthy 1FAP ensemble (30 PMFs) the widest such hole was 0.36 widths,
+always a stray tail sample beyond an empty bin. Windows that genuinely fail to
+overlap leave far wider stretches - about 20 widths with the separation windows
+over 1.65-2.15 nm removed. The same threshold as ``overlap.GAP_WARN_SD``, which
+measures the raw samples rather than the PMF.
+"""
+
+
+def _reject_interior_gaps(
+    x: np.ndarray,
+    pmf: np.ndarray,
+    force_constant: float,
+    *,
+    temperature: float,
+    stop: int | None = None,
+) -> None:
+    """Raise if an unsampled stretch inside the integrated range is too wide.
+
+    The range runs from the first finite bin to ``stop`` (inclusive), or to the
+    last finite bin when ``stop`` is None. Empty margins outside it are WHAM's
+    unsampled ends and contribute zero, as do holes narrower than
+    ``INTERIOR_GAP_MAX_SD`` window widths. A wider stretch means neighbouring
+    windows do not overlap: WHAM cannot connect the segments either side, fixes
+    their relative offset arbitrarily, and the integral would count the gap as
+    zero weight - a plausible but wrong free energy.
+    """
+    finite = np.flatnonzero(np.isfinite(pmf))
+    if finite.size == 0 or x.size < 2:
+        return
+    end = int(finite[-1]) if stop is None else stop
+    holes = np.flatnonzero(~np.isfinite(pmf[finite[0] : end + 1])) + finite[0]
+    if holes.size == 0:
+        return
+    bin_width = abs(float(x[1] - x[0]))
+    window_width = math.sqrt(BOLTZMANN * temperature / force_constant)
+    runs = np.split(holes, np.flatnonzero(np.diff(holes) > 1) + 1)
+    widest = max(runs, key=len)
+    span = len(widest) * bin_width
+    if span >= INTERIOR_GAP_MAX_SD * window_width:
+        raise ValueError(
+            f"PMF has an unsampled stretch of {span:.4f} "
+            f"({span / window_width:.1f} window widths) between "
+            f"{x[widest[0]]:.4f} and {x[widest[-1]]:.4f} inside its sampled range: "
+            "neighbouring windows don't overlap there, so WHAM can't connect the "
+            "segments either side. Add windows to close the gap"
+        )
 
 
 def rmsd_contribution(
@@ -68,6 +124,7 @@ def rmsd_contribution(
     beta = _beta(temperature)
     x = np.asarray(x, dtype=float)
     pmf = _finite_pmf(np.asarray(pmf, dtype=float))
+    _reject_interior_gaps(x, pmf, force_constant, temperature=temperature)
     numerator = float(np.sum(np.exp(-beta * pmf)))
     denominator = float(np.sum(np.exp(-beta * (pmf + 0.5 * force_constant * x**2))))
     contribution = math.log(numerator / denominator) / beta
@@ -81,6 +138,7 @@ def boresch_contribution(
     beta = _beta(temperature)
     x = np.asarray(x, dtype=float)
     pmf = _finite_pmf(np.asarray(pmf, dtype=float))
+    _reject_interior_gaps(x, pmf, force_constant, temperature=temperature)
     numerator = float(np.sum(np.exp(-beta * pmf)))
     denominator = float(
         np.sum(np.exp(-beta * (pmf + 0.5 * force_constant * (x - theta_0) ** 2)))
@@ -114,12 +172,15 @@ def _r_star_point(x: np.ndarray, pmf: np.ndarray, r_star: float) -> tuple[int, f
 
 
 def separation_contribution(
-    x, pmf, r_star: float, *, temperature: float = TEMPERATURE
+    x, pmf, r_star: float, *, force_constant: float, temperature: float = TEMPERATURE
 ) -> float:
     """Integrate the separation PMF out to ``r_star`` (all lengths in nm).
 
-    Raises if ``r_star`` lies outside the sampled part of the PMF, or W(r*) falls
-    on an unsampled bin.
+    ``force_constant`` is the windows' bias (kcal·mol⁻¹·nm⁻²). It does not enter
+    the integral; it sets the window width that unsampled stretches are judged
+    against. Raises if ``r_star`` lies outside the sampled part of the PMF, if
+    W(r*) falls on an unsampled bin, or if the windows leave a gap between the
+    first sampled point and r*.
     """
     beta = _beta(temperature)
     x = np.asarray(x, dtype=float)
@@ -128,6 +189,10 @@ def separation_contribution(
         raise ValueError("separation PMF needs at least two points")
 
     r_star_index, w_r_star = _r_star_point(x, pmf, r_star)
+    # Only up to r*: bins beyond it are never integrated.
+    _reject_interior_gaps(
+        x, pmf, force_constant, temperature=temperature, stop=r_star_index
+    )
     width = float(x[1] - x[0])
     integral = width * float(
         np.sum(np.exp(-beta * (pmf[: r_star_index + 1] - w_r_star)))

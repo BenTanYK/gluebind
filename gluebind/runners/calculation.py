@@ -59,6 +59,7 @@ from gluebind.analysis.mmgbsa import MmgbsaSettings
 from gluebind.analysis.overlap import report_cv_overlap as _report_cv_overlap
 from gluebind.analysis.plots import plot_pmfs as _plot_pmfs
 from gluebind.analysis.pmf import pmf_minimum
+from gluebind.analysis.provider import wham_units
 from gluebind.analysis.red_times import report_red_times as _report_red_times
 from gluebind.analysis.smd import report_smd as _report_smd
 from gluebind.backend.base import Backend, JobSpec, JobState
@@ -1580,6 +1581,9 @@ class Calculation(SimulationRunner):
             return max(centres) - R_STAR_BUFFER_NM
 
         k_boresch = self.config.sampling.boresch.force_constant  # kcal/mol/rad^2
+        _, k_sep = wham_units(
+            "separation", 0.0, self.config.sampling.separation.force_constant
+        )  # -> kcal/mol/nm^2
         k_rmsd = (
             self.config.sampling.rmsd.force_constant * _A2_TO_NM2
         )  # -> kcal/mol/nm^2
@@ -1659,7 +1663,9 @@ class Calculation(SimulationRunner):
                 return rmsd_contribution(
                     cv, fe, k_rmsd, unbound=stage.is_bulk, temperature=temp
                 )
-            return separation_contribution(cv, fe, r_star(replicate), temperature=temp)
+            return separation_contribution(
+                cv, fe, r_star(replicate), force_constant=k_sep, temperature=temp
+            )
 
         # Every leg is computed per replicate, because a replicate that
         # equilibrated independently has its own anchors (so its own thetaA/thetaB
@@ -1712,12 +1718,19 @@ class Calculation(SimulationRunner):
                             f"Boresch stage {stage.name!r} has no degree of freedom"
                         )
                     theta_0 = theta_min(replicate, stage.dof)
-                    _warn_if_minimum_moved(stage, replicate, cv, fe, theta_0)
                 # The contribution first, so an r* outside this replicate's
-                # sampled range raises from the integral itself.
-                value = _stage_contribution(
-                    group.cv_type, stage, cv, fe, theta_0, replicate
-                )
+                # sampled range raises from the integral itself. Its errors
+                # say nothing of where they came from, so name the stage here.
+                try:
+                    if group.cv_type == "boresch":
+                        _warn_if_minimum_moved(stage, replicate, cv, fe, theta_0)
+                    value = _stage_contribution(
+                        group.cv_type, stage, cv, fe, theta_0, replicate
+                    )
+                except ValueError as exc:
+                    raise ValueError(
+                        f"stage {stage.name!r} {replicate_dirname(replicate)}: {exc}"
+                    ) from exc
                 _check_convergence(group.cv_type, stage, replicate, cv, fe, theta_0)
                 totals = legs.setdefault(
                     replicate, {"boresch": 0.0, "rmsd": 0.0, "separation": 0.0}

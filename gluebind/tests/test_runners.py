@@ -1210,6 +1210,7 @@ def test_replicates_sampled_to_different_separations_are_each_scored(tmp_path, r
     result = calc.free_energy(provider, theta_a_min=1.0, theta_b_min=1.0)
 
     temperature = calc.config.sampling.temperature_K
+    k_sep = calc.config.sampling.separation.force_constant * 100.0  # Å^-2 -> nm^-2
     for (name, values), reach in zip(
         result["dg_per_replicate"].items(), reaches, strict=True
     ):
@@ -1217,9 +1218,36 @@ def test_replicates_sampled_to_different_separations_are_each_scored(tmp_path, r
         assert values["r_star_nm"] == pytest.approx(r_star), name
         assert values["separation"] == pytest.approx(
             separation_contribution(
-                sep_cv, separation_pmf(reach), r_star, temperature=temperature
+                sep_cv,
+                separation_pmf(reach),
+                r_star,
+                force_constant=k_sep,
+                temperature=temperature,
             )
         ), name
+
+
+def test_a_gap_in_one_replicates_pmf_stops_the_analysis(tmp_path):
+    # An unsampled stretch inside a replicate's separation PMF must fail, naming
+    # the stage and replicate, rather than scoring the gap as zero weight.
+    calc = _ensemble_calc(
+        tmp_path,
+        {r: {"thetaA": [1.0], "separation": [1.5, 3.01]} for r in (1, 2)},
+    )
+    sep_cv = np.linspace(0.8, 3.5, 55)
+    sampled = -5.0 * np.exp(-((sep_cv - 1.2) ** 2) / 0.1)
+    gapped = np.where((sep_cv > 1.6) & (sep_cv < 2.2), np.inf, sampled)
+
+    def provider(stage):
+        if stage.name == "separation":
+            return sep_cv, gapped, [sampled, gapped]
+        x = np.linspace(0.0, 2.0, 21)
+        mean = (x - 1.0) ** 2
+        return x, mean, [0.8 * mean, 1.2 * mean]
+
+    with pytest.raises(ValueError, match="'separation' run_02: PMF has an unsampled"):
+        calc.free_energy(provider, theta_a_min=1.0, theta_b_min=1.0)
+    assert not (tmp_path / "analysis" / "analysis.json").exists()
 
 
 def test_analyse_sem_none_without_repeats(tmp_path):

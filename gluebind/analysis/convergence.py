@@ -250,7 +250,10 @@ def stage_contribution(cv, fe, cv_type, *, is_bulk, config, r_star_nm, theta_0=N
             unbound=is_bulk,
             temperature=temperature,
         )
-    return separation_contribution(cv, fe, r_star_nm, temperature=temperature)
+    _, k_sep = wham_units("separation", 0.0, sampling.separation.force_constant)
+    return separation_contribution(
+        cv, fe, r_star_nm, force_constant=k_sep, temperature=temperature
+    )
 
 
 def _default_r_star(series_list) -> float:
