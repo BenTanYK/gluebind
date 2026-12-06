@@ -116,6 +116,21 @@ def test_config_hash_changes_with_content():
     assert a.config_hash != b.config_hash
 
 
+def test_anchorless_config_hash_ignores_only_the_boresch_anchors():
+    # Hand-picked anchors are set after a prep-only run; the prepared system
+    # never read them. Anything prep does read still changes both hashes.
+    auto = _min_cfg()
+    manual = _min_cfg()
+    manual.restraints.boresch.anchors = {"b": 1, "c": 2, "B": 3, "C": 4}
+    assert manual.config_hash != auto.config_hash
+    assert manual.anchorless_config_hash == auto.anchorless_config_hash
+
+    changed_prep = _min_cfg()
+    changed_prep.prep.box_padding_angstrom = auto.prep.box_padding_angstrom + 5.0
+    assert changed_prep.config_hash != auto.config_hash
+    assert changed_prep.anchorless_config_hash != auto.anchorless_config_hash
+
+
 def _write_inputs(directory: pathlib.Path) -> CalculationConfig:
     """Write tiny input files under ``directory``; return a config using them."""
     directory.mkdir(parents=True, exist_ok=True)

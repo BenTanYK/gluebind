@@ -397,7 +397,11 @@ def test_a_state_file_without_extra_centres_loads(tmp_path):
     from gluebind.state import RunState
 
     state = RunState(
-        calc_id="x", submitted_at="now", config_hash="h", config_path=str(tmp_path)
+        calc_id="x",
+        submitted_at="now",
+        config_hash="h",
+        anchorless_config_hash="p",
+        config_path=str(tmp_path),
     )
     payload = state.model_dump()
     payload.pop("extra_centres")

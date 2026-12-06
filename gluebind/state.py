@@ -39,6 +39,9 @@ class RunState(pydantic.BaseModel):
     calc_id: str
     submitted_at: str
     config_hash: str
+    # config_hash without the Boresch anchors: lets a run that has only been
+    # prepared take hand-picked anchors (CalculationConfig.anchorless_config_hash).
+    anchorless_config_hash: str
     config_path: str
 
     # Determined mid-run and reused by later stages. Both are per replicate:

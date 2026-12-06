@@ -240,6 +240,7 @@ def test_kill_cancels_each_persisted_handle_once(tmp_path):
         calc_id="test",
         submitted_at=now_utc_iso(),
         config_hash=calc.config.config_hash,
+        anchorless_config_hash=calc.config.anchorless_config_hash,
         config_path=str(tmp_path),
         handles={"thetaA": {1: {"1rad": "100"}, 2: {"1rad": "101"}}},
         auxiliary_handles={"system_build": ["101"], "steered_md": ["102"]},
@@ -342,6 +343,7 @@ def _save_state_with_handles(calc, handles=None, auxiliary_handles=None):
         calc_id="test",
         submitted_at=now_utc_iso(),
         config_hash=calc.config.config_hash,
+        anchorless_config_hash=calc.config.anchorless_config_hash,
         config_path=str(calc.base_dir),
         handles=handles or {},
         auxiliary_handles=auxiliary_handles or {},
@@ -1581,6 +1583,92 @@ def test_prepare_without_restraints_reuses_prep_and_does_not_wire(tmp_path):
     assert calc.spec_builders == {}  # NOT wired - anchors not resolved
     assert calc.groups == []
     assert written["paths"]  # RMSF report requested for inspection
+
+
+MANUAL_ANCHORS = {"b": 10, "c": 20, "B": 30, "C": 40}
+
+
+def _prepare_without_restraints(tmp_path):
+    """Run the first half of the manual-anchor workflow; return the state.
+
+    The RMSF report is stubbed, but records its job handle the way the real one
+    does: that write is what stamps the state with the config's hash."""
+    from gluebind import RunState
+    from gluebind.replicate import replicate_dirname
+
+    _dump_prepared(tmp_path)
+    calc = Calculation.from_config(_config(), LocalBackend(), base_dir=tmp_path)
+
+    def report(prepared, replicate=1):
+        calc._record_auxiliary_handle(
+            f"rmsf_report_{replicate_dirname(replicate)}", "7"
+        )
+        return {"receptor": "rmsf_receptor.dat", "target": "rmsf_target.dat"}
+
+    calc._submit_rmsf_report = report
+    calc.prepare(resolve_restraints=False)
+    return RunState.load(tmp_path)
+
+
+def _with_manual_anchors():
+    config = _config()
+    config.restraints.boresch.anchors = dict(MANUAL_ANCHORS)
+    return config
+
+
+def test_hand_picked_anchors_are_adopted_after_a_prep_only_run(tmp_path):
+    # The workflow prep --no-restraints prints: inspect the RMSF reports, set
+    # restraints.boresch.anchors, then run. Setting them used to abort that run
+    # with a config_hash mismatch.
+    from gluebind import RunState
+
+    before = _prepare_without_restraints(tmp_path)
+    config = _with_manual_anchors()
+    assert before.config_hash != config.config_hash
+
+    calc = Calculation.from_config(config, LocalBackend(), base_dir=tmp_path)
+    state = calc._load_or_init_state()  # what run() reaches first
+
+    assert state.config_hash == config.config_hash
+    saved = RunState.load(tmp_path)
+    assert saved.config_hash == config.config_hash
+    # the prep job handles survive, so kill() can still reach them
+    assert saved.auxiliary_handles == {"rmsf_report_run_01": ["7"]}
+
+
+@pytest.mark.parametrize(
+    "used",
+    [
+        {"anchors": {1: dict(MANUAL_ANCHORS)}},
+        {"boresch_eq_values": {1: {"thetaA": 1.0}}},
+        {"handles": {"thetaA": {1: {"1rad": "8"}}}},
+        {"extra_centres": {1: {"thetaA": [1.1]}}},
+    ],
+    ids=["resolved anchors", "a Boresch minimum", "a window", "an added window"],
+)
+def test_anchors_cannot_change_once_anything_has_used_them(tmp_path, used):
+    state = _prepare_without_restraints(tmp_path)
+    for field, value in used.items():
+        setattr(state, field, value)
+    state.save(tmp_path)
+
+    calc = Calculation.from_config(
+        _with_manual_anchors(), LocalBackend(), base_dir=tmp_path
+    )
+    with pytest.raises(ValueError, match="config_hash mismatch"):
+        calc._load_or_init_state()
+
+
+def test_a_prep_only_run_still_refuses_any_other_change(tmp_path):
+    # The prepared system was built from the old settings; only the anchors,
+    # which it never read, may change.
+    _prepare_without_restraints(tmp_path)
+    config = _with_manual_anchors()
+    config.prep.box_padding_angstrom += 5.0
+
+    calc = Calculation.from_config(config, LocalBackend(), base_dir=tmp_path)
+    with pytest.raises(ValueError, match="config_hash mismatch"):
+        calc._load_or_init_state()
 
 
 def test_analyse_auto_wires_from_prepared_in_fresh_process(tmp_path):

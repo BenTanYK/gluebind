@@ -12,6 +12,7 @@ def _state(tmp_path) -> RunState:
         calc_id="c1",
         submitted_at=now_utc_iso(),
         config_hash="abc123",
+        anchorless_config_hash="def456",
         config_path=str(tmp_path),
     )
 

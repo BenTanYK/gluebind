@@ -890,15 +890,44 @@ class Calculation(SimulationRunner):
                 calc_id=self.base_dir.name,
                 submitted_at=now_utc_iso(),
                 config_hash=self.config.config_hash,
+                anchorless_config_hash=self.config.anchorless_config_hash,
                 config_path=str(self.base_dir),
             )
-        if state.config_hash != self.config.config_hash:
-            raise ValueError(
-                "config_hash mismatch: the config changed since this run was "
-                "submitted; resume aborted. Start a fresh run directory or restore "
-                "the original config."
+        if state.config_hash == self.config.config_hash:
+            return state
+        if self._only_unused_anchors_changed(state):
+            # The manual-anchor workflow: prepared without restraints, then the
+            # anchors were set by hand. Nothing so far depended on them.
+            self._log.info(
+                "%s: Boresch anchors changed before any were used; adopting the "
+                "new config",
+                self.base_dir.name,
             )
-        return state
+            state.config_hash = self.config.config_hash
+            state.save(self.base_dir)
+            return state
+        raise ValueError(
+            "config_hash mismatch: the config changed since this run was "
+            "submitted; resume aborted. Start a fresh run directory or restore "
+            "the original config."
+        )
+
+    def _only_unused_anchors_changed(self, state: RunState) -> bool:
+        """Whether the config differs from ``state``'s only in Boresch anchors
+        that nothing has used yet.
+
+        The prepared system never depends on the anchors, but resolved anchors,
+        Boresch minima and every window do; once any is recorded, a change of
+        anchors is config drift like any other. A stale restraint context needs
+        no check here: it carries the full config_hash and is resolved again.
+        """
+        return (
+            state.anchorless_config_hash == self.config.anchorless_config_hash
+            and not state.anchors
+            and not state.boresch_eq_values
+            and not state.handles
+            and not state.extra_centres
+        )
 
     def _record_auxiliary_handle(self, label: str, handle: str) -> None:
         """Persist a non-window backend handle as soon as it is submitted.

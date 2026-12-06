@@ -256,6 +256,20 @@ class CalculationConfig(pydantic.BaseModel):
         ``apply_red`` set through ``overrides`` is not reachable by this
         exclusion and does enter the hash.
         """
+        return self._hash(include_anchors=True)
+
+    @property
+    def anchorless_config_hash(self) -> str:
+        """:attr:`config_hash` without ``restraints.boresch.anchors``.
+
+        Preparation and equilibration never read the Boresch anchors, so this
+        covers everything a prepared system depends on. It lets the manual-anchor
+        workflow (prepare without restraints, inspect the RMSF reports, set the
+        anchors, run) resume a run whose only change is the anchors.
+        """
+        return self._hash(include_anchors=False)
+
+    def _hash(self, *, include_anchors: bool) -> str:
         data = self.model_dump(
             mode="json",
             exclude={
@@ -272,6 +286,8 @@ class CalculationConfig(pydantic.BaseModel):
                 }
             },
         )
+        if not include_anchors:
+            del data["restraints"]["boresch"]["anchors"]
         for entry in data["inputs"].values():  # target, receptor, glue, waters
             for key in ("prm7", "rst7", "sdf", "mol2"):
                 if isinstance(entry, dict) and entry.get(key) is not None:
