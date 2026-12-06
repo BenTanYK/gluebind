@@ -3243,6 +3243,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#gluebind.config.CalculationConfig.anchorless_config_hash" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;anchorless_config_hash
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#gluebind.config.CalculationConfig.load" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4469,6 +4480,19 @@ silently disagree.</p>
             <p>A stable SHA-256 over the canonical config, for drift detection.</p>
           </div>
         </li>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-attribute&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;anchorless_config_hash&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-property&quot;&gt;&lt;code&gt;property&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;gluebind.config.CalculationConfig.anchorless_config_hash&lt;/code&gt;)" href="#gluebind.config.CalculationConfig.anchorless_config_hash">anchorless_config_hash</a></code></b>
+              (<code><span title="str">str</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>:attr:<code>config_hash</code> without <code>restraints.boresch.anchors</code>.</p>
+          </div>
+        </li>
     </ul>
 
 
@@ -4530,6 +4554,34 @@ change what a run <em>writes</em>, never what it samples:</p>
 <p>Everything a window actually samples stays in the hash. Note that an
 <code>apply_red</code> set through <code>overrides</code> is not reachable by this
 exclusion and does enter the hash.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="gluebind.config.CalculationConfig.anchorless_config_hash" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">anchorless_config_hash</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#gluebind.config.CalculationConfig.anchorless_config_hash" class="headerlink" title="Permanent link">#</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">anchorless_config_hash</span><span class="p">:</span> <span class="n"><span title="str">str</span></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>:attr:<code>config_hash</code> without <code>restraints.boresch.anchors</code>.</p>
+<p>Preparation and equilibration never read the Boresch anchors, so this
+covers everything a prepared system depends on. It lets the manual-anchor
+workflow (prepare without restraints, inspect the RMSF reports, set the
+anchors, run) resume a run whose only change is the anchors.</p>
 
     </div>
 
