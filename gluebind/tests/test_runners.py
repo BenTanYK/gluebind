@@ -1027,6 +1027,40 @@ def test_analyse_replaces_analysis_json(tmp_path):
     assert json.loads((tmp_path / "analysis" / "analysis.json").read_text()) == second
 
 
+def test_reanalysis_integrates_boresch_about_the_applied_minimum(tmp_path):
+    # A re-analysis (apply_red toggled, say) can move the PMF minimum, but every
+    # later stage ran with thetaA held at its stored value - so the release
+    # integral, like dg_corr, must use that value.
+    from gluebind.analysis.free_energy import boresch_contribution
+
+    calc = _calc(tmp_path)
+    calc.run(
+        scheduler=Scheduler(calc.backend, poll_interval=0.01), pmf_provider=_fake_pmf
+    )  # stores thetaA = 1.0
+
+    x = np.linspace(0.0, 2.0, 21)
+    fe = (x - 1.2) ** 2
+
+    def shifted_pmf(stage):
+        return x, fe
+
+    with pytest.warns(UserWarning, match="applied at 1.000 rad"):
+        result = calc.free_energy(shifted_pmf, r_star_nm=1.5, theta_b_min=1.0)
+
+    k = calc.config.sampling.boresch.force_constant
+    temperature = calc.config.sampling.temperature_K
+    assert result["dg_boresch"] == pytest.approx(
+        boresch_contribution(x, fe, 1.0, k, temperature=temperature)
+    )
+    assert calc._analysis.restraint_minima == {1: {"thetaA": 1.0, "thetaB": 1.0}}
+
+
+def test_boresch_contribution_needs_the_applied_minimum(tmp_path):
+    calc = _calc(tmp_path)  # never run, so no minimum is stored
+    with pytest.raises(ValueError, match="cannot derive the thetaA minimum"):
+        calc.free_energy(_fake_pmf, r_star_nm=1.5, theta_b_min=1.0)
+
+
 def test_analyse_does_not_write_analysis_json_on_provider_failure(tmp_path):
     calc = _calc(tmp_path)
 

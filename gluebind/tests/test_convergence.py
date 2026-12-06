@@ -180,8 +180,37 @@ def test_an_unknown_direction_is_rejected(tmp_path):
 # ---- the rows --------------------------------------------------------------
 
 
-def _context(tmp_path, series_by_key, config=None):
-    return AnalysisContext(tmp_path, config or _config(), series=series_by_key)
+def _context(tmp_path, series_by_key, config=None, restraint_minima=None):
+    return AnalysisContext(
+        tmp_path,
+        config or _config(),
+        series=series_by_key,
+        restraint_minima=restraint_minima,
+    )
+
+
+def test_convergence_integrates_boresch_about_the_applied_minimum():
+    # Each time slice has its own PMF minimum; releasing against it would make
+    # every point of the curve describe a different restraint.
+    from gluebind.analysis.convergence import stage_contribution
+    from gluebind.analysis.free_energy import boresch_contribution
+
+    config = _config()
+    cv = np.linspace(0.5, 2.0, 31)
+    fe = 20.0 * (cv - 1.2) ** 2  # minimum at 1.2; applied at 1.0
+    k = config.sampling.boresch.force_constant
+    temperature = config.sampling.temperature_K
+    common = {"is_bulk": False, "config": config, "r_star_nm": None}
+
+    value = stage_contribution(cv, fe, "boresch", theta_0=1.0, **common)
+    assert value == pytest.approx(
+        boresch_contribution(cv, fe, 1.0, k, temperature=temperature)
+    )
+    assert value != pytest.approx(
+        boresch_contribution(cv, fe, 1.2, k, temperature=temperature)
+    )
+    with pytest.raises(ValueError, match="applied at"):
+        stage_contribution(cv, fe, "boresch", **common)
 
 
 def test_rows_cover_every_sampling_time_and_direction(tmp_path):
@@ -318,7 +347,7 @@ def test_report_writes_both_tables_and_one_figure_per_family(tmp_path):
         ],
     }
     report = report_convergence(
-        _context(tmp_path, series),
+        _context(tmp_path, series, restraint_minima={1: {"thetaA": 1.1}}),
         sampling_times_ns=(5.0, 8.0, 10.0),  # includes 80%, so the criterion is real
         wham_binary=binary,
         output_dir=tmp_path / "convergence",

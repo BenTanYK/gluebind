@@ -1531,16 +1531,30 @@ class Calculation(SimulationRunner):
             pmf_provider = WhamPmfProvider(self.config)
         state = self._load_or_init_state()
 
-        def theta_min(replicate: int, dof: str, override: float | None) -> float:
-            if override is not None:
-                return override
-            value = state.boresch_eq_values.get(replicate, {}).get(dof)
+        overrides = {"thetaA": theta_a_min, "thetaB": theta_b_min}
+        # replicate -> dof -> the restraint centre each Boresch term used (rad);
+        # published on the analysis context for the convergence curves.
+        restraint_minima: dict[int, dict[str, float]] = {}
+
+        def theta_min(replicate: int, dof: str) -> float:
+            """The centre this replicate's ``dof`` restraint was applied at: its
+            stored minimum, or the thetaA/thetaB override. Both the release
+            integral and the analytical correction use it, so they always refer
+            to the restraint every later stage was sampled with."""
+            value = overrides.get(dof)
+            if value is None:
+                value = state.boresch_eq_values.get(replicate, {}).get(dof)
             if value is None:
                 raise ValueError(
                     f"cannot derive the {dof} minimum for "
-                    f"{replicate_dirname(replicate)}: run the Boresch stages first, "
-                    "or pass theta_a_min/theta_b_min explicitly"
+                    f"{replicate_dirname(replicate)}: run the Boresch stages first"
+                    + (
+                        ", or pass theta_a_min/theta_b_min explicitly"
+                        if dof in overrides
+                        else ""
+                    )
                 )
+            restraint_minima.setdefault(replicate, {})[dof] = value
             return value
 
         def r_star(replicate: int) -> float:
@@ -1568,6 +1582,21 @@ class Calculation(SimulationRunner):
                     "integrand does not decay to <1% of its maximum at the CV "
                     "extremes (<98% captured). Add windows at the offending extreme "
                     "and re-analyse.",
+                    stacklevel=2,
+                )
+
+        def _warn_if_minimum_moved(stage, replicate, cv, fe, theta_0) -> None:
+            """Say when this PMF's minimum is more than a bin from the applied
+            centre. Informational: the contribution stays exact."""
+            current = pmf_minimum(cv, fe)
+            bin_width = abs(float(cv[1] - cv[0])) if len(cv) > 1 else 0.0
+            if abs(current - theta_0) > bin_width + 1e-9:
+                warnings.warn(
+                    f"stage {stage.name!r} {replicate_dirname(replicate)}: the "
+                    f"restraint was applied at {theta_0:.3f} rad but the current "
+                    f"PMF minimum is {current:.3f} rad; its contribution is "
+                    "integrated about the applied value, which every later stage "
+                    "was sampled with.",
                     stacklevel=2,
                 )
 
@@ -1666,9 +1695,17 @@ class Calculation(SimulationRunner):
 
             contributions = []
             for replicate, fe in pairs:
-                # Each replicate's restraint was applied at its own PMF minimum,
-                # so that is the theta_0 its contribution is released against.
-                theta_0 = pmf_minimum(cv, fe) if group.cv_type == "boresch" else 0.0
+                theta_0 = 0.0
+                if group.cv_type == "boresch":
+                    # Released about the centre it was applied at, not wherever
+                    # this PMF's minimum now falls (a re-analysis with apply_red
+                    # toggled, say). The integral is exact for any centre.
+                    if stage.dof is None:
+                        raise RuntimeError(
+                            f"Boresch stage {stage.name!r} has no degree of freedom"
+                        )
+                    theta_0 = theta_min(replicate, stage.dof)
+                    _warn_if_minimum_moved(stage, replicate, cv, fe, theta_0)
                 value = _stage_contribution(
                     group.cv_type, stage, cv, fe, theta_0, replicate
                 )
@@ -1690,8 +1727,8 @@ class Calculation(SimulationRunner):
                 **contributions,
                 "dg_corr": standard_state_correction(
                     r_star(replicate),
-                    theta_min(replicate, "thetaA", theta_a_min),
-                    theta_min(replicate, "thetaB", theta_b_min),
+                    theta_min(replicate, "thetaA"),
+                    theta_min(replicate, "thetaB"),
                     k_boresch,
                     temperature=temp,
                 ),
@@ -1753,6 +1790,7 @@ class Calculation(SimulationRunner):
             list(self._iter_stages()),
             series=getattr(pmf_provider, "series", None),
             pmfs=stage_pmfs,
+            restraint_minima=restraint_minima,
         )
         _write_analysis_result(self.base_dir, result)
         return result

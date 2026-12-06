@@ -136,6 +136,9 @@ class AnalysisContext:
     ``stages`` is a sequence of ``(group, stage)`` pairs as
     ``Calculation._iter_stages`` yields them. They are held structurally rather
     than imported, so this module stays independent of ``gluebind.runners``.
+
+    ``restraint_minima`` is ``{replicate: {dof: rad}}``: the centre each Boresch
+    restraint was applied at, which every Boresch term is integrated about.
     """
 
     def __init__(
@@ -146,12 +149,14 @@ class AnalysisContext:
         *,
         series: dict[tuple[str, int], list[WindowSeries]] | None = None,
         pmfs: dict[str, StagePmf] | None = None,
+        restraint_minima: dict[int, dict[str, float]] | None = None,
     ) -> None:
         self.run_dir = pathlib.Path(run_dir)
         self.config = config
         self.stages = list(stages)
         self.series = series if series is not None else {}
         self.pmfs = pmfs if pmfs is not None else {}
+        self.restraint_minima = restraint_minima if restraint_minima is not None else {}
 
     @property
     def analysis_dir(self) -> pathlib.Path:

@@ -45,7 +45,6 @@ from gluebind.analysis.free_energy import (
     rmsd_contribution,
     separation_contribution,
 )
-from gluebind.analysis.pmf import pmf_minimum
 from gluebind.analysis.provider import wham_units
 from gluebind.analysis.red_times import first_sample_index, ns_per_sample
 from gluebind.analysis.wham import load_pmf, run_wham, write_metafile
@@ -221,15 +220,25 @@ def pmf_at_sampling_time(
     return cv, fe, kept
 
 
-def stage_contribution(cv, fe, cv_type, *, is_bulk, config, r_star_nm):
-    """One stage's contribution, in the sign convention of the free-energy sum."""
+def stage_contribution(cv, fe, cv_type, *, is_bulk, config, r_star_nm, theta_0=None):
+    """One stage's contribution, in the sign convention of the free-energy sum.
+
+    A Boresch stage needs ``theta_0``, the centre its restraint was applied at
+    (rad), so every time slice is released against the same restraint as the
+    full analysis rather than against its own PMF minimum.
+    """
     sampling = config.sampling
     temperature = sampling.temperature_K
     if cv_type == "boresch":
+        if theta_0 is None:
+            raise ValueError(
+                "a Boresch contribution needs the centre its restraint was "
+                "applied at; run free_energy() first"
+            )
         return boresch_contribution(
             cv,
             fe,
-            pmf_minimum(cv, fe),
+            theta_0,
             sampling.boresch.force_constant,
             temperature=temperature,
         )
@@ -281,6 +290,9 @@ def convergence_rows(
         cv_type, is_bulk = stage_info.get(
             stage_name, (series_list[0].cv_type, "bulk" in stage_name)
         )
+        # A Boresch stage is named after its DoF.
+        dof = series_list[0].dof or stage_name
+        theta_0 = context.restraint_minima.get(replicate, {}).get(dof)
         schedule = context.config.sampling.for_cv(cv_type, stage_name)
         times = (
             list(sampling_times_ns)
@@ -319,6 +331,7 @@ def convergence_rows(
                         is_bulk=is_bulk,
                         config=context.config,
                         r_star_nm=star,
+                        theta_0=theta_0,
                     )
                 except Exception as exc:  # noqa: BLE001 - reported, not raised
                     warnings.warn(
