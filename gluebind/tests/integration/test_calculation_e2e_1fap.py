@@ -73,6 +73,19 @@ def _calc(cfg, base_dir, slurm):
     )
 
 
+def _record_submissions(calc) -> list[str]:
+    """Record the work directory of every job ``calc`` submits from now on."""
+    submitted = []
+    submit = calc.backend.submit
+
+    def recording_submit(spec):
+        submitted.append(spec.work_dir)
+        return submit(spec)
+
+    calc.backend.submit = recording_submit
+    return submitted
+
+
 def _run_dir() -> pathlib.Path:
     """Return a shared-filesystem directory, preserving Slurm logs for diagnosis."""
     explicit = os.environ.get("GLUEBIND_TEST_RUN_DIR")
@@ -97,12 +110,29 @@ def test_full_pipeline_and_resume(bss, wham_binary, fap_inputs, slurm_config):
     assert result["rmsd_included"] is True
     assert "dg_bind" in result
 
-    # Resume must re-use all completed work. A Slurm submission writes one .sh
-    # file in the relevant job directory, so this detects accidental resubmission.
-    scripts_before_resume = sorted(run_dir.rglob("*.sh"))
-    assert scripts_before_resume
+    # Resume must re-use all completed work, so it must submit nothing. Counted
+    # at the backend, which every job goes through: comparing job scripts on
+    # disk could not see a resubmission, which rewrites its script in place.
     resumed = _calc(cfg, run_dir, slurm_config)
+    submitted = _record_submissions(resumed)
     resumed.run()
+    assert submitted == [], f"resume resubmitted: {submitted}"
     result2 = resumed.analyse(r_star_nm=R_STAR_NM)
     assert result2["rmsd_included"] is True
-    assert sorted(run_dir.rglob("*.sh")) == scripts_before_resume
+    assert result2["dg_bind"] == pytest.approx(result["dg_bind"])
+
+    # A window that lost its result must be rerun, and nothing else: resume
+    # decides completion window by window, from what is on disk.
+    victim = sorted(run_dir.glob("rmsd/*/run_*/*/result.json"))[0]
+    victim.unlink()
+    repaired = _calc(cfg, run_dir, slurm_config)
+    submitted = _record_submissions(repaired)
+    repaired.run()
+    assert [pathlib.Path(d).resolve() for d in submitted] == [
+        victim.parent.resolve()
+    ], f"resume after losing {victim} submitted: {submitted}"
+    assert victim.exists()
+    # The rerun window samples afresh, so only the pipeline is checked here.
+    result3 = repaired.analyse(r_star_nm=R_STAR_NM)
+    assert result3["rmsd_included"] is True
+    assert "dg_bind" in result3
