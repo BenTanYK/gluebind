@@ -613,6 +613,30 @@ def test_complex_map_raises_on_reordered_atoms():
         _ComplexMap(complex_u, target_in, receptor_in, has_glue=False)
 
 
+@pytest.mark.parametrize(
+    "receptor, target, frames",
+    [([], [], 1), ([10, 20], [30], 50), ([10], [30, 40], 50)],
+    ids=["single frame", "one target candidate", "one receptor candidate"],
+)
+def test_anchor_selection_says_when_it_has_too_few_candidates(receptor, target, frames):
+    # With fewer than two candidates on a side there is no pair to choose, and
+    # selection used to blame collinearity. A one-frame trajectory, where RMSF
+    # finds no minima, is how the e2e test hit this.
+    from gluebind.spec_builder import _require_anchor_candidates
+
+    with pytest.raises(ValueError, match=f"in a {frames}-frame") as excinfo:
+        _require_anchor_candidates(receptor, target, frames)
+    message = str(excinfo.value)
+    assert f"found {len(receptor)} receptor and {len(target)} target" in message
+    assert "collinear" not in message
+
+
+def test_anchor_selection_proceeds_with_two_candidates_each():
+    from gluebind.spec_builder import _require_anchor_candidates
+
+    _require_anchor_candidates([10, 20], [30, 40], 100)
+
+
 def test_complex_map_rejects_a_selection_matching_no_atoms():
     # An empty atom list must never reach a restraint: OpenMM's RMSDForce reads
     # one as every particle in the system.

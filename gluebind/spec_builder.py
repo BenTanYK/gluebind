@@ -532,6 +532,29 @@ def build_restraint_context(
     )
 
 
+def _require_anchor_candidates(
+    receptor_candidates, target_candidates, n_frames: int
+) -> None:
+    """Raise when either protein offers fewer than two anchor candidates.
+
+    Automatic selection picks two anchors per protein from these, so with fewer
+    there is nothing to choose between; left to itself it reports that no
+    non-collinear set exists, which points at the wrong cause. Too few frames
+    is the usual one: RMSF over a single frame is zero everywhere, with no
+    minima to offer.
+    """
+    if len(receptor_candidates) >= 2 and len(target_candidates) >= 2:
+        return
+    raise ValueError(
+        f"automatic anchor selection found {len(receptor_candidates)} receptor "
+        f"and {len(target_candidates)} target candidate(s) (it needs at least 2 "
+        f"of each) in a {n_frames}-frame equilibration trajectory. Lower "
+        "sampling.production_trajectory_interval_steps or raise "
+        "prep.equilibration_ns for more frames, or set restraints.boresch.anchors "
+        "by hand."
+    )
+
+
 def _resolve_anchors(
     config,
     prepared,
@@ -594,6 +617,7 @@ def _resolve_anchors(
 
     rec_candidates = _candidates(receptor_ca)
     lig_candidates = _candidates(target_ca)
+    _require_anchor_candidates(rec_candidates, lig_candidates, len(traj.trajectory))
 
     series = _collect_series(
         traj, rec_group, lig_group, rec_candidates + lig_candidates, np
