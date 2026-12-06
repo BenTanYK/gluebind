@@ -39,7 +39,7 @@ def _assemble(bss, fap_inputs, *, with_waters: bool, out_prefix) -> str:
         if with_waters
         else None
     )
-    solvated = assemble_and_solvate(target, receptor, None, waters, PrepConfig())
+    solvated, _ = assemble_and_solvate(target, receptor, None, waters, PrepConfig())
     bss.IO.saveMolecules(str(out_prefix), solvated, ["prm7", "rst7"])
     return f"{out_prefix}.prm7"
 
