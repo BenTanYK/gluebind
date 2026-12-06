@@ -29,13 +29,17 @@ If the analysis reports poor overlap or a separation PMF that has not
 plateaued, extend the stage and rerun - completed windows are skipped:
 
   gluebind add-windows --config config.yaml --cv separation \\
-                       --stage separation --centres 1.225 1.275
+                       --stage separation --centres 2.15 2.25
   gluebind run --config config.yaml --backend backend.yaml
 
-run drives the calculation to completion, which takes hours to days.
-Use nohup to avoid killing the calculation after you close the terminal:
+Separation centres must lie on the SMD snapshot grid (0.05 nm by default),
+which has a frame to start each window from: midpoints of the 0.1 nm windows
+beyond coarse_from, as here, but not of the 0.05 nm windows before it.
 
-  nohup gluebind prep --config config.yaml --backend backend.yaml &
+run prepares the system first if needed, then drives the calculation to
+completion, which takes hours to days. Use nohup to avoid killing the
+calculation after you close the terminal:
+
   nohup gluebind run --config config.yaml --backend backend.yaml &
 
 Interrupting the driver does not lose work. Completed windows are skipped, so
@@ -432,7 +436,8 @@ def build_parser() -> argparse.ArgumentParser:
         help=(
             "window centres in the config's units (Å for RMSD, nm for "
             "separation, rad for Boresch). Separation centres must lie on the "
-            "SMD snapshot grid, which already has a frame to start from."
+            "SMD snapshot grid (sampling.separation.smd_snapshot_spacing, 0.05 "
+            "nm by default), which already has a frame to start from."
         ),
     )
     return parser

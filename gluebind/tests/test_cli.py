@@ -7,6 +7,7 @@ process exit code says what happened - rather than re-testing the calculation.
 
 import pathlib
 import re
+import shlex
 
 import pytest
 import yaml
@@ -167,6 +168,53 @@ def test_add_windows_centres_must_be_numbers(capsys):
                 "wide",
             ]
         )
+
+
+def _help_examples() -> list[list[str]]:
+    """Every ``gluebind`` command line in the help, continuation lines joined."""
+    from gluebind.cli import DESCRIPTION
+
+    joined = DESCRIPTION.replace("\\\n", " ")
+    return [
+        shlex.split(line)
+        for line in joined.splitlines()
+        if line.strip().startswith(("gluebind ", "nohup gluebind "))
+    ]
+
+
+def test_every_help_example_parses():
+    examples = _help_examples()
+    assert examples
+    for words in examples:
+        words = [w for w in words if w not in ("nohup", "&")]
+        assert words[0] == "gluebind"
+        build_parser().parse_args(words[1:])
+
+
+def test_the_help_never_starts_two_drivers():
+    # Backgrounding prep and run together started two drivers, and whichever
+    # lost the race for the lock exited 1; run prepares the system itself.
+    backgrounded = [words for words in _help_examples() if words[0] == "nohup"]
+    assert [words[2] for words in backgrounded] == ["run"]
+
+
+def test_the_separation_example_centres_have_snapshot_frames():
+    # The example's centres were midpoints of the 0.05 nm windows, off the SMD
+    # snapshot grid, so add-windows refused them.
+    from gluebind.config.sampling import SamplingConfig
+    from gluebind.runners import enumerate_centres
+
+    (words,) = [w for w in _help_examples() if w[1] == "add-windows"]
+    assert words[words.index("--cv") + 1] == "separation"
+    centres = [float(w) for w in words[words.index("--centres") + 1 :]]
+
+    schedule = SamplingConfig().for_cv("separation", "separation")
+    windows = enumerate_centres(schedule.model_copy(update={"window_min": 1.0}))
+    for centre in centres:
+        steps = centre / schedule.smd_snapshot_spacing
+        assert steps == pytest.approx(round(steps)), centre
+        assert centre <= schedule.smd_capture_max
+        assert not any(centre == pytest.approx(w) for w in windows), centre
 
 
 def test_the_help_points_from_a_poor_overlap_to_adding_windows():
