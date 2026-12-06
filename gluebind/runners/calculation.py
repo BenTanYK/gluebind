@@ -1575,14 +1575,51 @@ class Calculation(SimulationRunner):
         # free-energy integral must use the same temperature (not the 300 K default).
         temp = self.config.sampling.temperature_K
 
-        def _warn_unconverged(stage: Stage, converged: bool) -> None:
+        def _check_convergence(cv_type, stage, replicate, cv, fe, theta_0) -> None:
+            """Warn when one replicate's PMF looks unconverged.
+
+            Judged per replicate, on the same PMF, centre and r* as its
+            contribution: the mean PMF is infinite wherever any replicate is
+            unsampled, so it can fail a check every replicate passes."""
+            where = f"stage {stage.name!r} {replicate_dirname(replicate)}"
+            if cv_type == "boresch":
+                converged = contribution_converged(
+                    cv,
+                    fe,
+                    cv_type="boresch",
+                    force_constant=k_boresch,
+                    theta_0=theta_0,
+                    temperature=temp,
+                )
+            elif cv_type == "rmsd":
+                converged = contribution_converged(
+                    cv, fe, cv_type="rmsd", force_constant=k_rmsd, temperature=temp
+                )
+            else:
+                reached, gradient = separation_plateau_reached(cv, fe)
+                if not reached:
+                    warnings.warn(
+                        f"separation PMF for {where} has not plateaued "
+                        f"(gradient {gradient:.2f} kcal/mol/nm over the final 0.4 nm); "
+                        "run windows to larger separation (the SMD snapshots extend to "
+                        "the capture range) - or extend the SMD capture beyond it.",
+                        stacklevel=3,
+                    )
+                converged = contribution_converged(
+                    cv,
+                    fe,
+                    cv_type="separation",
+                    force_constant=0.0,
+                    r_star=r_star(replicate),
+                    temperature=temp,
+                )
             if not converged:
                 warnings.warn(
-                    f"contribution for stage {stage.name!r} may be unconverged: the "
+                    f"contribution for {where} may be unconverged: the "
                     "integrand does not decay to <1% of its maximum at the CV "
                     "extremes (<98% captured). Add windows at the offending extreme "
                     "and re-analyse.",
-                    stacklevel=2,
+                    stacklevel=3,
                 )
 
         def _warn_if_minimum_moved(stage, replicate, cv, fe, theta_0) -> None:
@@ -1651,48 +1688,6 @@ class Calculation(SimulationRunner):
                 per_replicate=[fe for _replicate, fe in pairs],
             )
 
-            if group.cv_type == "boresch":
-                # Convergence is judged once per stage, on the mean PMF.
-                _warn_unconverged(
-                    stage,
-                    contribution_converged(
-                        cv,
-                        pmf,
-                        cv_type="boresch",
-                        force_constant=k_boresch,
-                        theta_0=pmf_minimum(cv, pmf),
-                        temperature=temp,
-                    ),
-                )
-            elif group.cv_type == "rmsd":
-                _warn_unconverged(
-                    stage,
-                    contribution_converged(
-                        cv, pmf, cv_type="rmsd", force_constant=k_rmsd, temperature=temp
-                    ),
-                )
-            elif group.cv_type == "separation":
-                reached, gradient = separation_plateau_reached(cv, pmf)
-                if not reached:
-                    warnings.warn(
-                        f"separation PMF for stage {stage.name!r} has not plateaued "
-                        f"(gradient {gradient:.2f} kcal/mol/nm over the final 0.4 nm); "
-                        "run windows to larger separation (the SMD snapshots extend to "
-                        "the capture range) - or extend the SMD capture beyond it.",
-                        stacklevel=2,
-                    )
-                _warn_unconverged(
-                    stage,
-                    contribution_converged(
-                        cv,
-                        pmf,
-                        cv_type="separation",
-                        force_constant=0.0,
-                        r_star=r_star(pairs[0][0]),
-                        temperature=temp,
-                    ),
-                )
-
             contributions = []
             for replicate, fe in pairs:
                 theta_0 = 0.0
@@ -1706,9 +1701,12 @@ class Calculation(SimulationRunner):
                         )
                     theta_0 = theta_min(replicate, stage.dof)
                     _warn_if_minimum_moved(stage, replicate, cv, fe, theta_0)
+                # The contribution first, so an r* outside this replicate's
+                # sampled range raises from the integral itself.
                 value = _stage_contribution(
                     group.cv_type, stage, cv, fe, theta_0, replicate
                 )
+                _check_convergence(group.cv_type, stage, replicate, cv, fe, theta_0)
                 totals = legs.setdefault(
                     replicate, {"boresch": 0.0, "rmsd": 0.0, "separation": 0.0}
                 )

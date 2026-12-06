@@ -1147,6 +1147,52 @@ def test_analyse_gives_each_replicate_its_own_r_star_and_correction(tmp_path):
         )
 
 
+@pytest.mark.parametrize("reaches", [(3.0, 2.5), (2.5, 3.0)])
+def test_replicates_sampled_to_different_separations_are_each_scored(tmp_path, reaches):
+    # Each replicate's separation PMF is finite only out to its own furthest
+    # window, so their mean is infinite beyond the shorter one. Every replicate's
+    # integral is valid at its own r*; the convergence checks must not judge the
+    # mean at one replicate's r* and abort, whichever replicate comes first.
+    from gluebind.analysis.free_energy import separation_contribution
+    from gluebind.runners import calculation as calc_mod
+
+    buffer = calc_mod.R_STAR_BUFFER_NM
+    calc = _ensemble_calc(
+        tmp_path,
+        {
+            r: {"thetaA": [1.0], "separation": [1.5, reach - 0.1 + buffer]}
+            for r, reach in zip((1, 2), reaches, strict=True)
+        },
+    )
+    sep_cv = np.linspace(0.8, 3.5, 55)
+
+    def separation_pmf(reach):
+        fe = -5.0 * np.exp(-((sep_cv - 1.2) ** 2) / 0.1)
+        return np.where(sep_cv <= reach + 1e-9, fe, np.inf)
+
+    def provider(stage):
+        if stage.name == "separation":
+            pmfs = [separation_pmf(reach) for reach in reaches]
+            return sep_cv, (pmfs[0] + pmfs[1]) / 2, pmfs
+        x = np.linspace(0.0, 2.0, 21)
+        mean = (x - 1.0) ** 2
+        return x, mean, [0.8 * mean, 1.2 * mean]
+
+    result = calc.free_energy(provider, theta_a_min=1.0, theta_b_min=1.0)
+
+    temperature = calc.config.sampling.temperature_K
+    for (name, values), reach in zip(
+        result["dg_per_replicate"].items(), reaches, strict=True
+    ):
+        r_star = reach - 0.1
+        assert values["r_star_nm"] == pytest.approx(r_star), name
+        assert values["separation"] == pytest.approx(
+            separation_contribution(
+                sep_cv, separation_pmf(reach), r_star, temperature=temperature
+            )
+        ), name
+
+
 def test_analyse_sem_none_without_repeats(tmp_path):
     # A 2-tuple provider describes one calculation: no spread to report.
     calc = _calc(tmp_path)
