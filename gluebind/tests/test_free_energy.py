@@ -206,6 +206,21 @@ def test_contributions_give_a_narrow_hole_zero_weight(cv_type, bad, window_width
 
 
 @pytest.mark.parametrize("cv_type", CV_TYPES)
+@pytest.mark.parametrize("grid", ["descending", "a repeated bin"])
+def test_contributions_require_an_ascending_grid(cv_type, grid):
+    # The integrals assume WHAM's ascending bins; a descending grid made the
+    # separation bin width negative and reported a hole's edges backwards.
+    x, pmf = _sampled_pmf(cv_type)
+    if grid == "descending":
+        x, pmf = x[::-1], pmf[::-1]
+    else:
+        x = x.copy()
+        x[10] = x[9]
+    with pytest.raises(ValueError, match="strictly ascending"):
+        _contribution(cv_type, x, pmf)
+
+
+@pytest.mark.parametrize("cv_type", CV_TYPES)
 @pytest.mark.parametrize("force_constant", [0.0, -1.0])
 def test_a_hole_cannot_be_judged_without_a_window_bias(cv_type, force_constant):
     # The window width sqrt(kT/k) needs k > 0; say so rather than failing with a

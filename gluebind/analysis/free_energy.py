@@ -67,6 +67,24 @@ measures the raw samples rather than the PMF.
 """
 
 
+def _cv_grid(x) -> np.ndarray:
+    """``x`` as a float array, required to be strictly ascending.
+
+    WHAM writes its bins in ascending order, and the integrals rely on it: the
+    separation integral runs from the start of the array to r* and takes the
+    bin width as ``x[1] - x[0]``. A descending, repeated or shuffled grid would
+    otherwise give a domain error or a wrong number rather than say why.
+    """
+    x = np.asarray(x, dtype=float)
+    if np.any(np.diff(x) <= 0):
+        raise ValueError(
+            "the CV grid must be strictly ascending, as WHAM writes it; got "
+            f"{x[0]:.4f} ... {x[-1]:.4f} with {int(np.sum(np.diff(x) <= 0))} "
+            "non-increasing step(s)"
+        )
+    return x
+
+
 def _reject_interior_gaps(
     x: np.ndarray,
     pmf: np.ndarray,
@@ -77,8 +95,9 @@ def _reject_interior_gaps(
 ) -> None:
     """Raise if an unsampled stretch inside the integrated range is too wide.
 
-    The range runs from the first finite bin to ``stop`` (inclusive), or to the
-    last finite bin when ``stop`` is None. Empty margins outside it are WHAM's
+    ``x`` is the ascending grid :func:`_cv_grid` returns. The range runs from
+    the first finite bin to ``stop`` (inclusive), or to the last finite bin when
+    ``stop`` is None. Empty margins outside it are WHAM's
     unsampled ends and contribute zero, as do holes narrower than
     ``INTERIOR_GAP_MAX_SD`` window widths. A wider stretch means neighbouring
     windows do not overlap: WHAM cannot connect the segments either side, fixes
@@ -97,7 +116,7 @@ def _reject_interior_gaps(
             "cannot judge a hole in the PMF without a window bias "
             f"(force_constant = {force_constant}); it must be > 0"
         )
-    bin_width = abs(float(x[1] - x[0]))
+    bin_width = float(x[1] - x[0])
     window_width = math.sqrt(BOLTZMANN * temperature / force_constant)
     runs = np.split(holes, np.flatnonzero(np.diff(holes) > 1) + 1)
     widest = max(runs, key=len)
@@ -130,7 +149,7 @@ def rmsd_contribution(
     ``dG_c^bulk - dG_c^bound``.
     """
     beta = _beta(temperature)
-    x = np.asarray(x, dtype=float)
+    x = _cv_grid(x)
     pmf = _finite_pmf(np.asarray(pmf, dtype=float))
     _reject_interior_gaps(x, pmf, force_constant, temperature=temperature)
     numerator = float(np.sum(np.exp(-beta * pmf)))
@@ -144,7 +163,7 @@ def boresch_contribution(
 ) -> float:
     """Negative free-energy cost of applying a Boresch restraint about ``theta_0``."""
     beta = _beta(temperature)
-    x = np.asarray(x, dtype=float)
+    x = _cv_grid(x)
     pmf = _finite_pmf(np.asarray(pmf, dtype=float))
     _reject_interior_gaps(x, pmf, force_constant, temperature=temperature)
     numerator = float(np.sum(np.exp(-beta * pmf)))
@@ -191,7 +210,7 @@ def separation_contribution(
     first sampled point and r*.
     """
     beta = _beta(temperature)
-    x = np.asarray(x, dtype=float)
+    x = _cv_grid(x)
     pmf = _finite_pmf(np.asarray(pmf, dtype=float))
     if x.size < 2:
         raise ValueError("separation PMF needs at least two points")
