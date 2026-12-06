@@ -337,7 +337,7 @@ def test_analyse_labels_a_ranking_estimate_as_such(
         assert out.startswith("dG_bind = -14.30 +/- 0.90 kcal/mol")
     else:
         assert "ranking estimate = -14.30 +/- 0.90 kcal/mol" in out
-        assert "not a binding free energy" in out
+        assert "restrained free energy estimate" in out
         assert "dG_bind =" not in out
 
 
