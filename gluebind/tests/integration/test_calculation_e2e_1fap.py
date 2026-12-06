@@ -45,6 +45,9 @@ def _e2e_config(fap_inputs):
     )
     s = cfg.sampling
     s.ensemble_size = 1
+    # One frame per ps: the default (100 ps) leaves this 0.1 ns production run
+    # a single frame, on which RMSF finds no anchor candidates at all.
+    s.production_trajectory_interval_steps = 250
     for sub in (s.rmsd, s.boresch, s.separation):
         sub.sampling_time_ns = 0.01
         sub.equil_discard_ns = 0.0
