@@ -131,13 +131,20 @@ def cmd_run(args) -> int:
 
 def cmd_add_windows(args) -> int:
     calc = _calculation(args, needs_backend=False)
-    stage = calc.add_windows(args.cv, args.stage, args.centres)
-    centres = ", ".join(f"{centre:g}" for centre in args.centres)
-    print(f"added to {args.cv}/{args.stage}: {centres}")
+    added = calc.add_windows(args.cv, args.stage, args.centres)
+    target = f"{args.cv}/{args.stage}"
+    if not added:
+        print(f"nothing to add: every centre is already present in {target}")
+        return 0
+    new = sorted({window.centre for window in added})
+    replicates = len({window.replicate for window in added})
+    skipped = [centre for centre in args.centres if centre not in new]
     print(
-        f"the stage now has {len(stage.all_windows())} window(s) across "
-        f"{len(stage.replicates)} replicate(s)"
+        f"added to {target}: {', '.join(f'{c:g}' for c in new)} "
+        f"(in {replicates} replicate(s))"
     )
+    if skipped:
+        print(f"already present, skipped: {', '.join(f'{c:g}' for c in skipped)}")
     print("run `gluebind run` to sample the new ones; completed windows are skipped")
     print(
         f"recorded in {calc.base_dir / '.gluebind-state.json'}; the config is "

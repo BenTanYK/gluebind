@@ -1899,6 +1899,46 @@ def test_add_windows_extends_rmsd_stage(tmp_path):
     assert any(w.centre == 99.0 for w in stage.windows_for(1))
 
 
+def _add_windows_cli(monkeypatch, calc, stage_name, centres):
+    """Run ``gluebind add-windows`` against ``calc`` and its real stages."""
+    from gluebind import cli
+
+    monkeypatch.setattr(cli, "_calculation", lambda args, needs_backend: calc)
+    argv = ["add-windows", "--config", "c.yaml", "--cv", "rmsd"]
+    argv += ["--stage", stage_name, "--centres", *map(str, centres)]
+    return cli.main(argv)
+
+
+def test_add_windows_cli_reports_what_it_added(tmp_path, monkeypatch, capsys):
+    # The command used to exit 1 on every call - after recording the centres -
+    # by taking len() of a generator; and it echoed every requested centre as
+    # added, whether or not the stage already had it.
+    from gluebind import RunState
+
+    calc = _wired_calc(tmp_path)
+    stage = calc._group("rmsd").stages[0]
+    existing = stage.windows_for(1)[0].centre
+
+    assert _add_windows_cli(monkeypatch, calc, stage.name, [existing, 0.1]) == 0
+
+    out = capsys.readouterr().out
+    assert f"added to rmsd/{stage.name}: 0.1 (in 1 replicate(s))" in out
+    assert f"already present, skipped: {existing:g}" in out
+    assert RunState.load(tmp_path).extra_centres[1][stage.name] == [
+        existing,
+        0.1,
+    ]
+
+
+def test_add_windows_cli_with_nothing_new(tmp_path, monkeypatch, capsys):
+    calc = _wired_calc(tmp_path)
+    stage = calc._group("rmsd").stages[0]
+    existing = stage.windows_for(1)[0].centre
+
+    assert _add_windows_cli(monkeypatch, calc, stage.name, [existing]) == 0
+    assert "nothing to add" in capsys.readouterr().out
+
+
 def test_add_windows_separation_requires_snapshot(tmp_path):
     calc = _wired_calc(tmp_path)
     with pytest.raises(ValueError, match="no SMD snapshot"):
@@ -1910,8 +1950,8 @@ def test_add_windows_separation_with_snapshot(tmp_path):
     frames = tmp_path / "smd_frames" / "run_01"
     frames.mkdir(parents=True)
     (frames / "2nm.rst7").write_text("frame")  # {2.0:.4g}nm.rst7
-    stage = calc.add_windows("separation", "separation", [2.0])
-    assert any(w.centre == 2.0 for w in stage.all_windows())
+    added = calc.add_windows("separation", "separation", [2.0])
+    assert [w.centre for w in added] == [2.0]
 
 
 # ---- Boresch distribution warnings -------------------------------------------

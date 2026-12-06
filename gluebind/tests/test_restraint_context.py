@@ -372,9 +372,10 @@ def test_add_windows_wires_itself_in_a_fresh_process(tmp_path, monkeypatch):
     unwired = Calculation.from_config(config, LocalBackend(), base_dir=tmp_path)
     assert not unwired.spec_builders
 
-    stage = unwired.add_windows("separation", "separation", [2.0])
+    added = unwired.add_windows("separation", "separation", [2.0])
 
-    assert 2.0 in [w.centre for w in stage.windows_for(1)]
+    assert {w.centre for w in added} == {2.0}
+    assert 1 in {w.replicate for w in added}
 
 
 def test_add_windows_on_an_unprepared_run_says_so(tmp_path):

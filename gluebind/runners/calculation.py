@@ -1119,8 +1119,11 @@ class Calculation(SimulationRunner):
         # not take effect until the next wire.
         self._merge_extra_centres(state)
 
-    def add_windows(self, cv_type: str, stage_name: str, centres) -> Stage:
+    def add_windows(self, cv_type: str, stage_name: str, centres) -> list[Window]:
         """Add umbrella-sampling windows to a stage, then re-``run``/re-``analyse``.
+
+        Returns the windows actually added, one per replicate for each new
+        centre; a centre the stage already has is skipped.
 
         For the extensibility workflow: after analysing, if a stage has poor
         overlap (or a separation PMF that has not plateaued), add intermediate or
@@ -1185,9 +1188,9 @@ class Calculation(SimulationRunner):
                             "SMD with bespoke spacing/range."
                         )
 
-        stage.add_windows(centres)
+        added = stage.add_windows(centres)
         self._record_extra_centres(stage_name, centres, stage.replicates)
-        return stage
+        return added
 
     def run(
         self,
