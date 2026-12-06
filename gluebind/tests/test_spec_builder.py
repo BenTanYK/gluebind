@@ -141,6 +141,33 @@ def test_boresch_spec():
     assert spec.window_heating_ns == cfg.sampling.window_heating_ns
 
 
+ALL_MINIMA = {"thetaA": 0.9, "thetaB": 1.0, "phiA": 0.1, "phiB": 0.2, "phiC": 0.3}
+
+
+def test_boresch_window_fixes_only_the_preceding_dofs():
+    # A window added to a resolved DoF is built after every minimum is stored; it
+    # must still see only the restraints its DoF's original windows had - never
+    # one on its own DoF (which would stack on the bias) or on a later DoF.
+    builder = _builder()
+    common = {"cv_centre": 1.0, "replicate": 1, "boresch_eq_values": ALL_MINIMA}
+    phi_a = builder(cv_type="boresch", stage_name="phiA", dof="phiA", **common)
+    assert phi_a.restraints["boresch"]["fixed"] == {"thetaA": 0.9, "thetaB": 1.0}
+    theta_a = builder(cv_type="boresch", stage_name="thetaA", dof="thetaA", **common)
+    assert theta_a.restraints["boresch"]["fixed"] == {}
+
+
+def test_boresch_window_needs_every_preceding_minimum():
+    with pytest.raises(ValueError, match="stored minima of thetaB"):
+        _builder()(
+            cv_type="boresch",
+            stage_name="phiA",
+            dof="phiA",
+            cv_centre=1.0,
+            replicate=1,
+            boresch_eq_values={"thetaA": 0.9},
+        )
+
+
 # ---- RMSD ------------------------------------------------------------------
 
 

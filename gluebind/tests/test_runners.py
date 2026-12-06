@@ -467,7 +467,7 @@ def test_resubmission_keeps_the_superseded_handle_for_kill(tmp_path):
     first.run(
         scheduler=Scheduler(first.backend, poll_interval=0.01), pmf_provider=_fake_pmf
     )
-    stage = "receptor_bound"  # RMSD stages are resubmitted; determined DoFs are not
+    stage = "receptor_bound"  # any stage with a missing result is resubmitted
     window = next(w for w in first._iter_windows() if w.stage_name == stage)
     old = RunState.load(tmp_path).handles[stage][window.replicate][window.label]
     (window.base_dir / "result.json").unlink()  # force a resubmission
@@ -548,6 +548,56 @@ def test_resume_submits_only_the_incomplete_replicate_windows(tmp_path):
     )
 
     assert submitted == [("receptor_bound", 2, reset.label)]
+
+
+def test_windows_added_to_a_resolved_boresch_dof_are_sampled(tmp_path):
+    # A DoF with a stored minimum used to be skipped outright, so windows added
+    # to it were never submitted and every later analysis failed on their
+    # missing timeseries. Its minimum must stay as stored: later stages ran with it.
+    from gluebind import RunState
+
+    centres = {1: {"thetaA": [1.0], "thetaB": [1.0], "separation": [1.5]}}
+
+    def calc():
+        return Calculation(
+            tmp_path,
+            _config(),
+            LocalBackend(),
+            _spec_builder,
+            command_factory=_trivial_command,
+            stage_centres=centres,
+        )
+
+    first = calc()
+    first.run(
+        scheduler=Scheduler(first.backend, poll_interval=0.01), pmf_provider=_fake_pmf
+    )
+    minima = RunState.load(tmp_path).boresch_eq_values
+
+    second = calc()
+    second.add_windows("boresch", "thetaA", [1.1])
+    submitted = []
+    original = second._run_stage
+
+    def record(stage, eq_values, state, scheduler):
+        submitted.extend(
+            (w.stage_name, w.label) for w in stage.all_windows() if not w.is_complete()
+        )
+        original(stage, eq_values, state, scheduler)
+
+    def no_reanalysis(stage):
+        raise AssertionError("a resolved DoF must not re-pick its minimum")
+
+    second._run_stage = record
+    second.run(
+        scheduler=Scheduler(second.backend, poll_interval=0.01),
+        pmf_provider=no_reanalysis,
+    )
+
+    assert submitted == [("thetaA", "1.1rad")]
+    added = tmp_path / "boresch" / "thetaA" / "run_01" / "1.1rad"
+    assert (added / "result.json").exists()
+    assert RunState.load(tmp_path).boresch_eq_values == minima
 
 
 def test_resume_config_hash_mismatch_aborts(tmp_path):

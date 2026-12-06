@@ -43,6 +43,7 @@ import dataclasses
 import pathlib
 from collections.abc import Mapping
 
+from gluebind.boresch_geometry import DOFS as BORESCH_DOFS
 from gluebind.config.calculation import CalculationConfig
 from gluebind.simulation.steered_md import smd_frame_path
 from gluebind.simulation.window import WindowSpec
@@ -235,13 +236,27 @@ class SpecBuilder:
         ]
         return entries + self._always_on_entries(self.ctx.always_on)
 
-    def _boresch_block(self, boresch_eq_values: dict) -> dict:
+    def _boresch_block(self, boresch_eq_values: dict, dof: str | None = None) -> dict:
+        """The Boresch restraint block. A Boresch window fixes exactly the DoFs
+        sampled before its own, at their stored minima, so windows added to a
+        resolved DoF see the same restraints as its original windows. Separation
+        windows (``dof=None``) fix all five."""
+        fixed = dict(boresch_eq_values)
+        if dof is not None:
+            preceding = BORESCH_DOFS[: BORESCH_DOFS.index(dof)]
+            missing = [d for d in preceding if d not in fixed]
+            if missing:
+                raise ValueError(
+                    f"a {dof} window needs the stored minima of {', '.join(missing)}, "
+                    "which are sampled before it"
+                )
+            fixed = {d: fixed[d] for d in preceding}
         return {
             "rec_group": self.ctx.rec_group,
             "lig_group": self.ctx.lig_group,
             "anchors": self.ctx.anchors,
             "force_constant": self.config.sampling.boresch.force_constant,
-            "fixed": dict(boresch_eq_values),
+            "fixed": fixed,
         }
 
     # -- per-CV assembly -----------------------------------------------------
@@ -259,7 +274,7 @@ class SpecBuilder:
             reference_coordinates=self.ctx.complex_coordinates,
             restraints={
                 "rmsd": self._fixed_rmsd_list(),
-                "boresch": self._boresch_block(boresch_eq_values),
+                "boresch": self._boresch_block(boresch_eq_values, dof),
             },
             **self._common("boresch", stage_name, replicate),
         )

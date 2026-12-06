@@ -1102,6 +1102,12 @@ class Calculation(SimulationRunner):
         off that grid raises, since it has no starting structure - rerun SMD with
         bespoke spacing/range for that.
 
+        For a **Boresch** stage whose minimum is already stored, that minimum is
+        kept: it holds every later stage, SMD and separation window, so changing
+        it would invalidate them. The added windows are sampled with the same
+        preceding restraints as the originals and only refine this DoF's own
+        contribution.
+
         The added centres are recorded in the run state, never in the config.
         They cannot be: window centres are part of ``config_hash``, so writing
         them back would make the next resume abort as config drift against its
@@ -1278,7 +1284,11 @@ class Calculation(SimulationRunner):
             for stage in boresch_group.stages:
                 self._stop.raise_if_requested()
                 if self._dof_resolved(stage, state):
-                    continue  # already determined on a previous run (resume)
+                    # Its minimum already holds every later stage, so it is kept;
+                    # windows added since (add_windows) are still sampled, with
+                    # the same preceding restraints as the originals.
+                    self._run_stage(stage, state.boresch_eq_values, state, scheduler)
+                    continue
                 self._run_stage(stage, state.boresch_eq_values, state, scheduler)
                 if pmf_provider is None:
                     raise RuntimeError("a PMF provider is required for Boresch stages")
