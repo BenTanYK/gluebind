@@ -92,18 +92,26 @@ def _reject_interior_gaps(
     holes = np.flatnonzero(~np.isfinite(pmf[finite[0] : end + 1])) + finite[0]
     if holes.size == 0:
         return
+    if force_constant <= 0:
+        raise ValueError(
+            "cannot judge a hole in the PMF without a window bias "
+            f"(force_constant = {force_constant}); it must be > 0"
+        )
     bin_width = abs(float(x[1] - x[0]))
     window_width = math.sqrt(BOLTZMANN * temperature / force_constant)
     runs = np.split(holes, np.flatnonzero(np.diff(holes) > 1) + 1)
     widest = max(runs, key=len)
     span = len(widest) * bin_width
     if span >= INTERIOR_GAP_MAX_SD * window_width:
+        # WHAM's x are bin centres: report the hole's edges, so they differ by span.
+        lo = float(x[widest[0]]) - 0.5 * bin_width
+        hi = float(x[widest[-1]]) + 0.5 * bin_width
         raise ValueError(
             f"PMF has an unsampled stretch of {span:.4f} "
-            f"({span / window_width:.1f} window widths) between "
-            f"{x[widest[0]]:.4f} and {x[widest[-1]]:.4f} inside its sampled range: "
-            "neighbouring windows don't overlap there, so WHAM can't connect the "
-            "segments either side. Add windows to close the gap"
+            f"({span / window_width:.1f} window widths) from {lo:.4f} to {hi:.4f} "
+            "inside its sampled range: neighbouring windows don't overlap there, "
+            "so WHAM can't connect the segments either side. Add windows to close "
+            "the gap"
         )
 
 

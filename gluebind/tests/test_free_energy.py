@@ -5,6 +5,7 @@ scientific validation against the paper is a later development phase).
 """
 
 import math
+import re
 
 import numpy as np
 import pytest
@@ -172,9 +173,21 @@ def test_contributions_reject_a_gap_between_windows(cv_type, bad, window_widths)
     # then sets the offset between the segments either side arbitrarily, and
     # giving the gap zero weight returned a plausible but wrong free energy.
     x, pmf = _sampled_pmf(cv_type)
-    pmf[_hole(cv_type, x, window_widths)] = bad
-    with pytest.raises(ValueError, match="unsampled stretch"):
+    hole = _hole(cv_type, x, window_widths)
+    pmf[hole] = bad
+    with pytest.raises(ValueError, match="unsampled stretch") as excinfo:
         _contribution(cv_type, x, pmf)
+    # The reported edges bound the missing bins and differ by the reported span.
+    span, lo, hi = map(
+        float,
+        re.search(
+            r"stretch of (\S+) \(.*\) from (\S+) to (\S+) ", str(excinfo.value)
+        ).groups(),
+    )
+    bin_width = x[1] - x[0]
+    assert hi - lo == pytest.approx(span, abs=2e-4)
+    assert span == pytest.approx(len(hole) * bin_width, abs=1e-4)
+    assert lo == pytest.approx(x[hole[0]] - bin_width / 2, abs=1e-4)
 
 
 @pytest.mark.parametrize("cv_type", CV_TYPES)
@@ -190,6 +203,24 @@ def test_contributions_give_a_narrow_hole_zero_weight(cv_type, bad, window_width
     assert _contribution(cv_type, x, holed) == pytest.approx(
         _contribution(cv_type, np.delete(x, hole), np.delete(pmf, hole))
     )
+
+
+@pytest.mark.parametrize("cv_type", CV_TYPES)
+@pytest.mark.parametrize("force_constant", [0.0, -1.0])
+def test_a_hole_cannot_be_judged_without_a_window_bias(cv_type, force_constant):
+    # The window width sqrt(kT/k) needs k > 0; say so rather than failing with a
+    # bare ZeroDivisionError or math domain error.
+    x, pmf = _sampled_pmf(cv_type)
+    pmf[_hole(cv_type, x, 0.0)] = np.inf
+    with pytest.raises(ValueError, match="without a window bias"):
+        if cv_type == "rmsd":
+            fe.rmsd_contribution(x, pmf, force_constant, unbound=True)
+        elif cv_type == "boresch":
+            fe.boresch_contribution(x, pmf, theta_0=1.0, force_constant=force_constant)
+        else:
+            fe.separation_contribution(
+                x, pmf, r_star=2.5, force_constant=force_constant
+            )
 
 
 # thetaA run_01 of a healthy 1FAP ensemble (WHAM, 50 bins): a stray sample in
