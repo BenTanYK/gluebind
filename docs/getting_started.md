@@ -8,6 +8,7 @@ and customise it for the local queue and software environment. For example, an
 Eddie-style preamble can initialise modules and the calculation environment:
 
 ```yaml
+type: grid_engine
 queue: gpu
 time: "24:00:00"
 memory: 24G
@@ -33,6 +34,11 @@ calc = Calculation.from_config(
 )
 calc.run()
 ```
+
+The CLI equivalent is
+``gluebind run --config config.yaml --backend grid_engine_config.yaml``. The
+CLI reads the scheduler from the file itself, so it must declare
+``type: grid_engine`` (or ``type: slurm``), as the example above does.
 
 GlueBind writes a script in each job's working directory and invokes ``qsub``
 from that directory, so Grid Engine's ``#$ -cwd`` directive selects the correct

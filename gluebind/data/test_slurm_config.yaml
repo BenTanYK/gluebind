@@ -4,6 +4,7 @@
 # Cluster users can copy this file, adjust the scheduler-specific fields, and
 # point the integration test at it with GLUEBIND_TEST_SLURM_CONFIG.
 
+type: slurm # which scheduler this configures; the CLI requires it
 partition: test
 time: "00:30:00"
 memory: 4G

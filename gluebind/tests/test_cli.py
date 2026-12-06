@@ -5,6 +5,9 @@ which scheduler a backend YAML selects, that analysis needs none, and that the
 process exit code says what happened - rather than re-testing the calculation.
 """
 
+import pathlib
+import re
+
 import pytest
 import yaml
 
@@ -19,6 +22,33 @@ def _backend_yaml(tmp_path, **fields):
 
 
 # ---- the scheduler discriminator -------------------------------------------
+
+
+DATA_DIR = pathlib.Path(__file__).parents[1] / "data"
+GETTING_STARTED = pathlib.Path(__file__).parents[2] / "docs" / "getting_started.md"
+
+
+# Named rather than globbed: data/ can also hold gitignored, site-local files.
+@pytest.mark.parametrize(
+    "name, expected",
+    [
+        ("grid_engine_config.yaml", GridEngineConfig),
+        ("test_slurm_config.yaml", SlurmConfig),
+    ],
+)
+def test_shipped_scheduler_yamls_load_through_the_cli(name, expected):
+    # They lacked the type the CLI requires, so copying one failed at once.
+    assert isinstance(load_scheduler_config(DATA_DIR / name), expected)
+
+
+def test_the_getting_started_scheduler_example_loads_through_the_cli(tmp_path):
+    blocks = re.findall(r"```yaml\n(.*?)```", GETTING_STARTED.read_text(), re.S)
+    schedulers = [b for b in blocks if "queue:" in b or "partition:" in b]
+    assert schedulers, "no scheduler YAML example found in getting_started.md"
+    for index, block in enumerate(schedulers):
+        path = tmp_path / f"example_{index}.yaml"
+        path.write_text(block)
+        load_scheduler_config(path)
 
 
 def test_a_backend_yaml_selects_its_own_scheduler(tmp_path):

@@ -1,5 +1,6 @@
 # Cluster-specific Grid Engine configuration. Copy this file outside the source
 # tree and customise its queue, resources, and preamble for your site.
+type: grid_engine # which scheduler this configures; the CLI requires it
 queue: gpu
 time: "24:00:00"
 memory: 4G
