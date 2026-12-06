@@ -694,6 +694,35 @@ def test_each_replicate_feeds_forward_its_own_boresch_minimum(tmp_path):
         )
 
 
+def test_unsampled_boresch_pmf_is_not_fed_forward(tmp_path):
+    # A replicate whose thetaA PMF has no finite bin has no minimum. It must stop
+    # the run, naming the stage and replicate, and record no minimum for any
+    # replicate, rather than restraining every later stage at the grid's edge.
+    from gluebind import RunState
+
+    calc = _ensemble_calc(
+        tmp_path,
+        {
+            1: {"thetaA": [1.0], "thetaB": [1.0], "separation": [1.5]},
+            2: {"thetaA": [1.0], "thetaB": [1.0], "separation": [1.5]},
+        },
+    )
+
+    def provider(stage):
+        cv = np.linspace(0.0, 2.0, 21)
+        sampled = (cv - 1.0) ** 2
+        unsampled = np.full_like(cv, np.inf)
+        return cv, unsampled, [sampled, unsampled]
+
+    with pytest.raises(ValueError, match=r"'thetaA' run_02: PMF has no finite bins"):
+        calc.run(
+            scheduler=Scheduler(calc.backend, poll_interval=0.01),
+            pmf_provider=provider,
+        )
+    minima = RunState.load(tmp_path).boresch_eq_values
+    assert all("thetaA" not in values for values in minima.values())
+
+
 def test_boresch_sequential_feedback(tmp_path):
     # Two Boresch DoFs: thetaA runs first, its PMF minimum (=1.0) is fed forward
     # as a fixed restraint into thetaB's windows and into separation.

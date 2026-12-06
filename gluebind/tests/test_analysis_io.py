@@ -113,6 +113,25 @@ def test_pmf_minimum_ignores_nonfinite():
     assert pmf_minimum(cv, pmf) == 1.0
 
 
+@pytest.mark.parametrize(
+    "pmf",
+    [
+        [np.inf, np.inf, np.inf],
+        [np.nan, np.nan, np.nan],
+        [np.inf, np.nan, -np.inf],
+        [],
+    ],
+)
+def test_pmf_minimum_rejects_a_pmf_with_no_finite_bins(pmf):
+    # An unsampled stage has no minimum; reporting cv[0] would feed the edge of
+    # the window grid forward as a restraint centre.
+    from gluebind.analysis.pmf import pmf_minimum
+
+    cv = np.linspace(0.0, 1.0, len(pmf))
+    with pytest.raises(ValueError, match="no finite bins"):
+        pmf_minimum(cv, np.array(pmf, dtype=float))
+
+
 def test_average_pmfs_inconsistent_length():
     x = np.array([0.0, 0.1, 0.2])
     with pytest.raises(ValueError):

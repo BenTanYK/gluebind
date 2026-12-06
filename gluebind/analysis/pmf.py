@@ -39,10 +39,17 @@ def pmf_minimum(cv, pmf) -> float:
     """Return the CV value at the PMF minimum.
 
     Used to set a Boresch DoF's equilibrium value from its umbrella-sampling PMF
-    (the value fed forward to the next sequential Boresch stage).
+    (the value fed forward to the next sequential Boresch stage). Raises
+    ``ValueError`` when no bin is finite, rather than reporting the first CV
+    value as a minimum.
     """
     cv = np.asarray(cv, dtype=float)
     pmf = np.asarray(pmf, dtype=float)
+    if not np.isfinite(pmf).any():
+        raise ValueError(
+            "PMF has no finite bins, so it has no minimum: no window of this "
+            "stage produced usable samples"
+        )
     # Map non-finite bins to +inf so a nan can't hijack argmin (inf never wins).
     pmf = np.where(np.isfinite(pmf), pmf, np.inf)
     return float(cv[int(np.argmin(pmf))])

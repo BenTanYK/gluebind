@@ -1301,10 +1301,22 @@ class Calculation(SimulationRunner):
                 # its own minimum; one that returns only the mean (a test hook)
                 # feeds the same value to all of them.
                 per_replicate = rest[0] if rest else None
+                minima = {}
                 for index, replicate in enumerate(stage.replicates):
                     pmf = mean if per_replicate is None else per_replicate[index]
+                    try:
+                        minima[replicate] = pmf_minimum(cv, pmf)
+                    except ValueError as exc:
+                        # Nothing is recorded for this DoF, so a resume once the
+                        # windows are fixed derives its minimum afresh.
+                        raise ValueError(
+                            f"Boresch stage {stage.name!r} "
+                            f"{replicate_dirname(replicate)}: {exc}; check its "
+                            "windows' cv_timeseries.dat and the WHAM output"
+                        ) from exc
+                for replicate, minimum in minima.items():
                     state.boresch_eq_values.setdefault(replicate, {})[stage.dof] = (
-                        pmf_minimum(cv, pmf)
+                        minimum
                     )
                 state.save(self.base_dir)
 
