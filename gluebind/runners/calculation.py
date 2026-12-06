@@ -265,9 +265,12 @@ class Calculation(SimulationRunner):
             ``SlurmBackend(slurm)`` on a cluster or ``LocalBackend()`` for direct
             local execution.
         base_dir
-            Top-level run workspace. Defaults to ``Path.cwd() / "outputs"``. Choose
-            a fresh directory for a new calculation; reuse an existing directory
-            only to resume that calculation.
+            Top-level run workspace. Defaults to ``outputs/`` beside the YAML file
+            when ``config`` is a path, so every command given the same config finds
+            the same run wherever it is started from; for a config object there is
+            no file, and it defaults to ``Path.cwd() / "outputs"``. Choose a fresh
+            directory for a new calculation; reuse an existing directory only to
+            resume that calculation.
         scheduler_config
             Optional scheduler settings, including queue throttling and polling.
             Pass the same configuration used to construct the cluster backend.
@@ -299,13 +302,15 @@ class Calculation(SimulationRunner):
         ``base_dir``; calling :meth:`kill` requests cancellation of its recorded
         jobs.
         """
+        default_parent = pathlib.Path.cwd()
         if not isinstance(config, CalculationConfig):
             config_path = pathlib.Path(config)
             config = CalculationConfig.load(config_path).with_resolved_input_paths(
                 config_path.parent
             )
+            default_parent = config_path.resolve().parent
         if base_dir is None:
-            base_dir = pathlib.Path.cwd() / "outputs"
+            base_dir = default_parent / "outputs"
         return cls(
             base_dir,
             config,
@@ -1022,20 +1027,49 @@ class Calculation(SimulationRunner):
                 "cancel them with kill(), then run again."
             )
 
-    def kill(self) -> list[str]:
+    def kill(self, *, force: bool = False) -> list[str]:
         """Stop further submission and cancel every recorded job for this calculation.
 
-        A persistent stop marker is written before handles are read, preventing an
-        active driver in another process from submitting later stages. Submitted
-        work is left on disk, and :meth:`run` or :meth:`prepare` resumes it - each
-        clears this calculation's marker once it holds the driver session. A
-        calculation stopped through its parent :class:`CalcSet` stays stopped
-        until that set clears its own request.
+        The run in ``base_dir`` must have been submitted with this calculation's
+        config: a directory given by mistake may hold another calculation, whose
+        jobs this would otherwise cancel. On a ``config_hash`` mismatch nothing is
+        written or cancelled unless ``force`` is set - for a run whose config has
+        been edited since it was submitted.
+
+        A persistent stop marker is then written before the handles are read,
+        preventing an active driver in another process from submitting later
+        stages. Submitted work is left on disk, and :meth:`run` or :meth:`prepare`
+        resumes it - each clears this calculation's marker once it holds the driver
+        session. A calculation stopped through its parent :class:`CalcSet` stays
+        stopped until that set clears its own request.
 
         Returns the de-duplicated handles passed to the backend, or an empty
         list when this workspace has never submitted a job.
+
+        Raises
+        ------
+        ValueError
+            If the run was submitted with a different config and ``force`` is not
+            set.
         """
+        try:
+            state = RunState.load(self.base_dir)
+        except FileNotFoundError:
+            state = None
+        if (
+            state is not None
+            and not force
+            and state.config_hash != self.config.config_hash
+        ):
+            raise ValueError(
+                f"the run at {self.base_dir} was submitted with a different config "
+                "(config_hash mismatch), so it may be another calculation; nothing "
+                "was cancelled. Check the config and run directory, or force the "
+                "kill to cancel its jobs anyway."
+            )
         self._stop.request_stop(self._stop_marker)
+        # Read the handles again now that the marker is down: a driver may have
+        # submitted between the identity check and the marker.
         try:
             state = RunState.load(self.base_dir)
         except FileNotFoundError:

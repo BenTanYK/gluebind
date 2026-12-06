@@ -114,8 +114,12 @@ def cmd_prep(args) -> int:
 
 def cmd_kill(args) -> int:
     calc = _calculation(args, needs_backend=True)
-    cancelled = calc.kill()
-    print(f"cancellation requested for {len(cancelled)} job(s)")
+    cancelled = calc.kill(force=args.force)
+    # Name the directory, so a kill aimed at the wrong one is visible at once.
+    if cancelled:
+        print(f"cancellation requested for {len(cancelled)} job(s) in {calc.base_dir}")
+    else:
+        print(f"no submitted jobs recorded in {calc.base_dir}")
     # The marker outlives this process, so say how to lift it - otherwise a
     # user who killed by mistake has no obvious way back.
     print("further submission is blocked; `gluebind run` clears that and resumes")
@@ -280,11 +284,20 @@ def build_parser() -> argparse.ArgumentParser:
         "until the calculation finishes; detach with nohup. Resumes if rerun.",
         needs_backend=True,
     )
-    add(
+    kill = add(
         "kill",
         "Cancel this calculation's queued and running jobs and block further "
         "submission. Work already finished is kept; run again to resume.",
         needs_backend=True,
+    )
+    kill.add_argument(
+        "--force",
+        action="store_true",
+        help=(
+            "cancel even if the run was submitted with a different config, e.g. "
+            "one edited since; without it such a run is left alone, in case "
+            "--base-dir points at another calculation"
+        ),
     )
     add(
         "analyse",

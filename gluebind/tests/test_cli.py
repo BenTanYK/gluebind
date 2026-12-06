@@ -198,26 +198,37 @@ def test_prep_passes_the_flag_through(monkeypatch, tmp_path):
     assert seen == {"resolve_restraints": False}
 
 
-def test_kill_reports_what_it_cancelled(monkeypatch, tmp_path, capsys):
+@pytest.mark.parametrize(
+    "flags, handles, expected",
+    [
+        ([], ["101", "102", "103"], "cancellation requested for 3 job(s) in"),
+        (["--force"], ["101"], "cancellation requested for 1 job(s) in"),
+        ([], [], "no submitted jobs recorded in"),
+    ],
+    ids=["jobs", "forced", "nothing recorded"],
+)
+def test_kill_reports_what_it_cancelled_and_where(
+    monkeypatch, tmp_path, capsys, flags, handles, expected
+):
+    # The directory is named so a kill aimed at the wrong one shows at once;
+    # it used to print only "0 job(s)" and leave the real run going.
+    seen = {}
+
     class FakeCalc:
         base_dir = tmp_path
 
-        def kill(self):
-            return ["101", "102", "103"]
+        def kill(self, *, force):
+            seen["force"] = force
+            return handles
 
     import gluebind.cli as cli
 
     monkeypatch.setattr(cli, "_calculation", lambda args, **kw: FakeCalc())
-    assert (
-        cli.cmd_kill(
-            build_parser().parse_args(
-                ["kill", "--config", "c.yaml", "--backend", "b.yaml"]
-            )
-        )
-        == 0
-    )
+    argv = ["kill", "--config", "c.yaml", "--backend", "b.yaml", *flags]
+    assert cli.cmd_kill(build_parser().parse_args(argv)) == 0
     out = capsys.readouterr().out
-    assert "3 job(s)" in out
+    assert f"{expected} {tmp_path}" in out
+    assert seen["force"] is ("--force" in flags)
     # a user who killed by mistake needs to know the marker is liftable
     assert "resumes" in out
 

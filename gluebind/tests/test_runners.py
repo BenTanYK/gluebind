@@ -252,6 +252,42 @@ def test_kill_cancels_each_persisted_handle_once(tmp_path):
     assert calc._stop_marker.exists()
 
 
+def _another_config():
+    config = _config()
+    config.sampling.rmsd.force_constant = 99.0
+    return config
+
+
+def test_kill_leaves_another_calculations_jobs_alone(tmp_path):
+    # A run directory given by mistake may hold a different calculation: kill
+    # must neither cancel its jobs nor block its driver.
+    _save_state_with_handles(
+        Calculation(tmp_path, _config(), LocalBackend(), _spec_builder),
+        handles={"thetaA": {1: {"1rad": "100"}}},
+    )
+    backend = _CancellableBackend()
+    calc = Calculation(tmp_path, _another_config(), backend, _spec_builder)
+
+    with pytest.raises(ValueError, match="different config"):
+        calc.kill()
+    assert backend.cancelled == []
+    assert not calc._stop_marker.exists()
+
+
+def test_a_forced_kill_cancels_a_run_whose_config_was_edited(tmp_path):
+    _save_state_with_handles(
+        Calculation(tmp_path, _config(), LocalBackend(), _spec_builder),
+        handles={"thetaA": {1: {"1rad": "100"}}},
+        auxiliary_handles={"steered_md": ["101"]},
+    )
+    backend = _CancellableBackend()
+    calc = Calculation(tmp_path, _another_config(), backend, _spec_builder)
+
+    assert calc.kill(force=True) == ["100", "101"]
+    assert backend.cancelled == ["100", "101"]
+    assert calc._stop_marker.exists()
+
+
 def test_calculation_kill_does_not_stop_its_parent_set(tmp_path):
     backend = _CancellableBackend()
     set_marker = tmp_path / "set" / ".gluebind-stop"
@@ -1298,6 +1334,27 @@ def test_from_config_defers_wiring(tmp_path):
     calc = Calculation.from_config(_config(), LocalBackend(), base_dir=tmp_path)
     assert calc.spec_builders == {}
     assert calc.groups == []
+
+
+def test_the_run_directory_defaults_to_beside_the_config(tmp_path, monkeypatch):
+    # The CLI promised outputs/ beside the config but got cwd/outputs, so a
+    # command started from another directory looked for, or started, a run there.
+    system = tmp_path / "proj" / "sys1"
+    system.mkdir(parents=True)
+    _config().dump(system / "config.yaml")
+    elsewhere = tmp_path / "home"
+    elsewhere.mkdir()
+    monkeypatch.chdir(elsewhere)
+
+    by_path = Calculation.from_config(system / "config.yaml", LocalBackend())
+    by_relative_path = Calculation.from_config(
+        pathlib.Path("..") / "proj" / "sys1" / "config.yaml", LocalBackend()
+    )
+    by_object = Calculation.from_config(_config(), LocalBackend())
+
+    assert by_path.base_dir == system / "outputs"
+    assert by_relative_path.base_dir == system / "outputs"
+    assert by_object.base_dir == elsewhere / "outputs"  # no file to sit beside
 
 
 def test_run_auto_prepares_when_not_wired(tmp_path):
