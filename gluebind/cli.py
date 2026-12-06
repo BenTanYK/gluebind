@@ -223,7 +223,19 @@ def cmd_analyse(args) -> int:
     result = calc.analyse()
     sem = result.get("dg_bind_sem")
     spread = "" if sem is None else f" +/- {sem:.2f}"
-    print(f"dG_bind = {result['dg_bind']:.2f}{spread} kcal/mol")
+    value = f"{result['dg_bind']:.2f}{spread} kcal/mol"
+    if result["rmsd_included"]:
+        print(f"dG_bind = {value}")
+    else:
+        # Without the RMSD legs the number is on another scale; printed as
+        # dG_bind it would be read as a standard-state binding free energy.
+        print(f"ranking estimate = {value} (restrained free energy estimate)")
+        print(
+            "RMSD stages were not run (sampling.run_rmsd_us: false), so this is\n"
+            "dG_sep + dG_boresch + dG_corr without the RMSD legs: compare it only "
+            "with\nother ranking estimates. Set run_rmsd_us: true and rerun to add "
+            "them."
+        )
     print(f"analysis written to {calc.base_dir / 'analysis'}")
     return 0
 

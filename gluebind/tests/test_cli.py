@@ -311,6 +311,36 @@ def test_kill_reports_what_it_cancelled_and_where(
     assert "resumes" in out
 
 
+@pytest.mark.parametrize("rmsd_included", [True, False])
+def test_analyse_labels_a_ranking_estimate_as_such(
+    monkeypatch, tmp_path, capsys, rmsd_included
+):
+    # Without the RMSD stages the result omits two legs and is off the absolute
+    # scale; it used to be printed as dG_bind all the same.
+    class FakeCalc:
+        base_dir = tmp_path
+
+        def analyse(self):
+            return {
+                "dg_bind": -14.3,
+                "dg_bind_sem": 0.9,
+                "rmsd_included": rmsd_included,
+            }
+
+    import gluebind.cli as cli
+
+    monkeypatch.setattr(cli, "_calculation", lambda args, **kw: FakeCalc())
+    argv = ["analyse", "--config", "c.yaml"]
+    assert cli.cmd_analyse(build_parser().parse_args(argv)) == 0
+    out = capsys.readouterr().out
+    if rmsd_included:
+        assert out.startswith("dG_bind = -14.30 +/- 0.90 kcal/mol")
+    else:
+        assert "ranking estimate = -14.30 +/- 0.90 kcal/mol" in out
+        assert "not a binding free energy" in out
+        assert "dG_bind =" not in out
+
+
 def test_mmgbsa_flags_cover_every_setting():
     """A field added to MmgbsaSettings and not exposed here would be silently
     unreachable from the CLI."""
