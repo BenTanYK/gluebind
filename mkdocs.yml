@@ -80,6 +80,9 @@ markdown_extensions:
 - toc:
     permalink: "#"
 
+hooks:
+- docs/scripts/readme_assets.py
+
 plugins:
 - autorefs
 - search
