@@ -8,9 +8,13 @@ configuration), :mod:`gluebind.state` (on-disk run state), :mod:`gluebind.backen
 (the nested orchestration hierarchy) and :mod:`gluebind.analysis` (WHAM +
 free-energy assembly).
 
-Only lightweight, dependency-safe objects are re-exported here. Heavy optional
-dependencies (OpenMM, BioSimSpace, MDAnalysis) are imported lazily inside their own
-subpackages so that ``import gluebind`` stays cheap and works in a bare environment.
+Only lightweight, dependency-safe objects are re-exported here: the drivers, the
+typed configs, and the job backends those configs are paired with. The rest of the
+execution seam (``Scheduler``, ``SlotPool``, ``JobSpec``) stays in
+:mod:`gluebind.backend`, since it is internal machinery rather than user-facing
+API. Heavy optional dependencies (OpenMM, BioSimSpace, MDAnalysis) are imported
+lazily inside their own subpackages so that ``import gluebind`` stays cheap and
+works in a bare environment.
 """
 
 from __future__ import annotations
@@ -22,6 +26,10 @@ try:
 except PackageNotFoundError:  # not installed (e.g. imported from a bare source tree)
     __version__ = "0.0.0+unknown"
 
+from gluebind.backend.base import Backend
+from gluebind.backend.grid_engine import GridEngineBackend
+from gluebind.backend.local import LocalBackend
+from gluebind.backend.slurm import SlurmBackend
 from gluebind.config.calculation import CalculationConfig
 from gluebind.config.grid_engine import GridEngineConfig
 from gluebind.config.scheduler import SchedulerConfig
@@ -36,6 +44,10 @@ __all__ = [
     "SchedulerConfig",
     "GridEngineConfig",
     "SlurmConfig",
+    "Backend",
+    "LocalBackend",
+    "GridEngineBackend",
+    "SlurmBackend",
     "RunState",
     "SpecBuilder",
     "RestraintContext",

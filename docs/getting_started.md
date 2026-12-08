@@ -23,8 +23,7 @@ preamble:
 Submit a calculation with the same configuration used to construct the backend:
 
 ```python
-from gluebind import Calculation, GridEngineConfig
-from gluebind.backend import GridEngineBackend
+from gluebind import Calculation, GridEngineBackend, GridEngineConfig
 
 grid_engine = GridEngineConfig.load("grid_engine_config.yaml")
 calc = Calculation.from_config(
