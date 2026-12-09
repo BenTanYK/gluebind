@@ -346,7 +346,7 @@ Once you have a number, these are the follow-ups worth running:
 them, then analyse again.
 
 !!! tip "Check the separation PMF plateaued"
-    The commonest cause of an overestimated affinity is a separation PMF still
+    The most common cause of an overestimated affinity is a separation PMF still
     climbing at the outermost window, which leaves the partners interacting at
     $r^*$. The QC reports flag it; extend the range with `add-windows` rather
     than accepting the number.
