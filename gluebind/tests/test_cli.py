@@ -43,7 +43,9 @@ def test_shipped_scheduler_yamls_load_through_the_cli(name, expected):
 
 
 def test_the_getting_started_scheduler_example_loads_through_the_cli(tmp_path):
-    blocks = re.findall(r"```yaml\n(.*?)```", GETTING_STARTED.read_text(), re.S)
+    # The fence may carry attributes (e.g. ```yaml title="slurm_config.yaml"),
+    # so match to the end of the info string rather than straight to a newline.
+    blocks = re.findall(r"```yaml[^\n]*\n(.*?)```", GETTING_STARTED.read_text(), re.S)
     schedulers = [b for b in blocks if "queue:" in b or "partition:" in b]
     assert schedulers, "no scheduler YAML example found in getting_started.md"
     for index, block in enumerate(schedulers):
