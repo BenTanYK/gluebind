@@ -572,13 +572,13 @@ def test_resume_submits_only_the_incomplete_replicate_windows(tmp_path):
     calc.command_factory = _trivial_command
     original = calc._run_stage
 
-    def record(stage, eq_values, state, scheduler):
+    def record(stage, eq_values, scheduler):
         submitted.extend(
             (w.stage_name, w.replicate, w.label)
             for w in stage.all_windows()
             if not w.is_complete()
         )
-        original(stage, eq_values, state, scheduler)
+        return original(stage, eq_values, scheduler)
 
     calc._run_stage = record
     calc.run(
@@ -617,11 +617,11 @@ def test_windows_added_to_a_resolved_boresch_dof_are_sampled(tmp_path):
     submitted = []
     original = second._run_stage
 
-    def record(stage, eq_values, state, scheduler):
+    def record(stage, eq_values, scheduler):
         submitted.extend(
             (w.stage_name, w.label) for w in stage.all_windows() if not w.is_complete()
         )
-        original(stage, eq_values, state, scheduler)
+        return original(stage, eq_values, scheduler)
 
     def no_reanalysis(stage):
         raise AssertionError("a resolved DoF must not re-pick its minimum")
@@ -1714,6 +1714,81 @@ def test_anchors_cannot_change_once_anything_has_used_them(tmp_path, used):
     )
     with pytest.raises(ValueError, match="config_hash mismatch"):
         calc._load_or_init_state()
+
+
+def _locking_calc(tmp_path):
+    """A single-replicate calculation on ``tmp_path``, for the state-lock tests.
+
+    Built directly rather than through ``from_config`` so each call is an
+    independent driver on the same run directory, as two processes would be.
+    """
+    return Calculation(
+        tmp_path,
+        _config(),
+        LocalBackend(),
+        _spec_builder,
+        command_factory=_trivial_command,
+        stage_centres={1: {"thetaA": [1.0], "thetaB": [1.0], "separation": [1.5]}},
+    )
+
+
+def test_a_concurrent_state_write_survives_the_drivers_next_one(tmp_path):
+    # A driver used to save the RunState it loaded at the start of run() on
+    # every window submission, stamping the whole file from a snapshot that
+    # could predate another process's write - erasing added centres, anchors or
+    # Boresch minima recorded meanwhile.
+    from gluebind import RunState
+
+    driver = _locking_calc(tmp_path)
+    original = driver._run_stage
+    interrupted = []
+
+    def record(stage, eq_values, scheduler):
+        if not interrupted:
+            # Another process writes to the state file mid-run, after the
+            # driver loaded the copy it holds for the rest of run().
+            _locking_calc(tmp_path)._record_auxiliary_handle("rmsf_report", "7")
+            interrupted.append(True)
+        return original(stage, eq_values, scheduler)
+
+    driver._run_stage = record
+    driver.run(
+        scheduler=Scheduler(driver.backend, poll_interval=0.01),
+        pmf_provider=_fake_pmf,
+    )
+
+    saved = RunState.load(tmp_path)
+    assert saved.auxiliary_handles == {"rmsf_report": ["7"]}
+    # and the driver's own writes are all still there
+    assert saved.stage_status["separation"] == "done"
+    assert saved.boresch_eq_values
+
+
+def test_a_driver_does_not_read_its_own_lock_as_a_competitor(tmp_path):
+    # flock denies a second descriptor on the same file even to the process
+    # already holding it, so probing the lock alone cannot tell "someone else
+    # is driving" from "I am".
+    driver = _locking_calc(tmp_path)
+    other = _locking_calc(tmp_path)
+
+    assert driver._driver_active() is False
+    with driver._driver_session():
+        assert driver._driver_active() is False
+        assert other._driver_active() is True
+    assert other._driver_active() is False
+
+
+def test_add_windows_refuses_while_a_driver_is_running(tmp_path):
+    # The driver built its stage tree before the centre existed, so it would
+    # neither sample the window nor see it when it marks the stage done.
+    driver = _locking_calc(tmp_path)
+    other = _locking_calc(tmp_path)
+
+    with driver._driver_session():
+        with pytest.raises(RuntimeError, match="a driver is running"):
+            other.add_windows("boresch", "thetaA", [1.1])
+
+    assert other.add_windows("boresch", "thetaA", [1.1])
 
 
 def test_a_prep_only_run_still_refuses_any_other_change(tmp_path):

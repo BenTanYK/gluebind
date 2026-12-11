@@ -16,14 +16,19 @@ from __future__ import annotations
 
 import contextlib
 import datetime
+import fcntl
 import json
 import os
 import pathlib
 import tempfile
+from collections.abc import Generator
 
 import pydantic
 
 STATE_FILENAME = ".gluebind-state.json"
+# Guards a read-modify-write of the state file. Separate from the driver lock,
+# which one process holds for a whole run.
+STATE_LOCK_FILENAME = ".gluebind-state.lock"
 
 # Bump when adding/removing/renaming a load-bearing field. Older artifacts are
 # deliberately rejected: GlueBind does not migrate run state across schemas.
@@ -177,6 +182,32 @@ class RunState(pydantic.BaseModel):
                 "from an incompatible schema that was never migrated - delete it and "
                 f"resubmit, or inspect it by hand.\n\nUnderlying error:\n{e}"
             ) from e
+
+
+@contextlib.contextmanager
+def state_lock(run_dir: str | pathlib.Path) -> Generator[None, None, None]:
+    """Make sure only one process at a time changes ``run_dir``'s state file.
+
+    Wraps a load-change-save of the state. Two processes doing that at once
+    would interleave, and the second to save would overwrite the first one's
+    change with a version read before it. A caller that finds the lock taken
+    waits for it, which is fine because holders let go within milliseconds.
+
+    This is a different file from the driver lock. A driver holds that one for
+    the whole of a run, so using it here would mean nothing else could write to
+    the state until the run ended.
+
+    Never call this from inside another one. The second call would wait for a
+    lock this process already holds, and so would wait forever.
+    """
+    run_dir = pathlib.Path(run_dir)
+    run_dir.mkdir(parents=True, exist_ok=True)
+    with (run_dir / STATE_LOCK_FILENAME).open("a+") as lock:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
 
 
 def now_utc_iso() -> str:

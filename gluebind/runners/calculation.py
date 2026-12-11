@@ -80,7 +80,7 @@ from gluebind.runners.group import Group
 from gluebind.runners.stage import Stage
 from gluebind.runners.window import SpecBuilder, Window, enumerate_centres
 from gluebind.simulation.window import window_launch_command
-from gluebind.state import RunState, now_utc_iso
+from gluebind.state import RunState, now_utc_iso, state_lock
 from gluebind.stop import StopController, StopRequested
 
 # Force constants live in the config in Å^-2, but the WHAM PMFs (and hence the
@@ -223,6 +223,11 @@ class Calculation(SimulationRunner):
         self.poll_interval = poll_interval
         self._stop_marker = StopController.marker_path(self.base_dir)
         self._stop = StopController((self._stop_marker, *stop_paths))
+        # Set while this instance is inside _driver_session. flock denies a
+        # second descriptor on the same file even to the process already
+        # holding it, so the driver lock cannot be probed to tell "someone else
+        # is driving" from "I am"; this flag is what separates the two.
+        self._holds_driver_lock = False
         self.prepared = None
         # Per-calculation child logger: keeps each run's gluebind.log isolated while
         # still propagating up to any root handler (e.g. a CalcSet aggregate log).
@@ -693,11 +698,22 @@ class Calculation(SimulationRunner):
         self._merge_extra_centres(state)
         # Record both configured and automatically selected anchors immediately,
         # before any downstream SMD or umbrella jobs are submitted.
-        state.anchors = {
+        anchors = {
             replicate: dict(context.anchors)
             for replicate, (context, _resolved) in contexts.items()
         }
-        state.save(self.base_dir)
+        if self._driver_active():
+            # A driver is running and recorded these same anchors on its way
+            # past this point - they come from the resolved contexts on disk,
+            # which are never rewritten. Wiring here is only to rebuild the
+            # group tree for an analysis, so leave its state alone.
+            self._log.debug(
+                "%s: wiring alongside an active driver; not writing run state",
+                self.base_dir.name,
+            )
+        else:
+            with self._state_update() as state:
+                state.anchors = anchors
         # Each window replicate starts its separation windows from the frames of
         # the pull it belongs to - its own under ensemble SMD, the shared one
         # otherwise.
@@ -887,19 +903,66 @@ class Calculation(SimulationRunner):
         for group in self.groups:
             group.setup()
 
+    @contextlib.contextmanager
+    def _state_update(self) -> Generator[RunState, None, None]:
+        """Re-read the run state, hand it over to be mutated, then save it -
+        all under an exclusive lock on the state file.
+
+        Every write to ``.gluebind-state.json`` goes through here. A driver
+        holds its state object for the length of a run, so saving that object
+        directly would stamp the whole file from a snapshot taken before
+        another process wrote to it - an ``add-windows`` call, or an analysis
+        re-wiring - silently discarding the added centres, anchors or Boresch
+        minima it had recorded meanwhile. Re-reading inside the lock means each
+        write merges into whatever is on disk now, and touches only the fields
+        the caller actually changes.
+
+        The yielded state is the freshly loaded one, so a caller holding a
+        longer-lived reference must rebind to it. Nothing is written if the
+        body raises.
+        """
+        with state_lock(self.base_dir):
+            state, _adopted = self._read_state()
+            yield state
+            state.save(self.base_dir)
+
     def _load_or_init_state(self) -> RunState:
+        """Read the run state, persisting a config hash newly adopted from the
+        manual-anchor workflow.
+
+        Call this from anywhere *outside* the state lock. :meth:`_state_update`
+        reads through :meth:`_read_state` instead, since re-entering the lock
+        to persist the adoption would deadlock - and its own save persists it
+        anyway.
+        """
+        state, adopted = self._read_state()
+        if not adopted:
+            return state
+        with self._state_update() as fresh:
+            fresh.config_hash = self.config.config_hash
+        return fresh
+
+    def _read_state(self) -> tuple[RunState, bool]:
+        """Read the run state, or build a fresh one if none has been written.
+
+        Returns it together with whether a changed config hash was adopted -
+        a change the caller is responsible for persisting.
+        """
         try:
             state = RunState.load(self.base_dir)
         except FileNotFoundError:
-            return RunState(
-                calc_id=self.base_dir.name,
-                submitted_at=now_utc_iso(),
-                config_hash=self.config.config_hash,
-                anchorless_config_hash=self.config.anchorless_config_hash,
-                config_path=str(self.base_dir),
+            return (
+                RunState(
+                    calc_id=self.base_dir.name,
+                    submitted_at=now_utc_iso(),
+                    config_hash=self.config.config_hash,
+                    anchorless_config_hash=self.config.anchorless_config_hash,
+                    config_path=str(self.base_dir),
+                ),
+                False,
             )
         if state.config_hash == self.config.config_hash:
-            return state
+            return state, False
         if self._only_unused_anchors_changed(state):
             # The manual-anchor workflow: prepared without restraints, then the
             # anchors were set by hand. Nothing so far depended on them.
@@ -909,8 +972,7 @@ class Calculation(SimulationRunner):
                 self.base_dir.name,
             )
             state.config_hash = self.config.config_hash
-            state.save(self.base_dir)
-            return state
+            return state, True
         raise ValueError(
             "config_hash mismatch: the config changed since this run was "
             "submitted; resume aborted. Start a fresh run directory or restore "
@@ -941,11 +1003,10 @@ class Calculation(SimulationRunner):
         preparation happens before :meth:`run` initialises its state, and a
         separate driver process must be able to call :meth:`kill` meanwhile.
         """
-        state = self._load_or_init_state()
-        handles = state.auxiliary_handles.setdefault(label, [])
-        if handle not in handles:
-            handles.append(handle)
-        state.save(self.base_dir)
+        with self._state_update() as state:
+            handles = state.auxiliary_handles.setdefault(label, [])
+            if handle not in handles:
+                handles.append(handle)
 
     @staticmethod
     def _recorded_handles(state: RunState) -> list[str]:
@@ -1003,9 +1064,37 @@ class Calculation(SimulationRunner):
             try:
                 self._raise_if_recorded_jobs_live()
                 self._stop.clear_own_stop(self._stop_marker)
+                self._holds_driver_lock = True
                 yield
             finally:
+                self._holds_driver_lock = False
                 fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+
+    def _driver_active(self) -> bool:
+        """Whether a *different* driver is running this calculation right now.
+
+        Probed by trying the run lock without blocking. This instance's own
+        driver is excluded through ``_holds_driver_lock``: flock would deny the
+        probe its own lock and make a driver look like a competitor to itself.
+        A failure to open the lock file is reported as no driver - the probe
+        guards against a race, and must not turn a permissions problem into a
+        refusal to analyse.
+        """
+        if self._holds_driver_lock:
+            return False
+        lock_path = self.base_dir / RUN_LOCK_FILENAME
+        if not lock_path.exists():
+            return False
+        try:
+            with lock_path.open("a+") as lock:
+                try:
+                    fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    return True
+                fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+        except OSError:
+            return False
+        return False
 
     def _raise_if_recorded_jobs_live(self) -> None:
         """Raise if any job recorded in the run state is still queued or running."""
@@ -1142,12 +1231,11 @@ class Calculation(SimulationRunner):
 
     def _record_extra_centres(self, stage_name: str, centres, replicates) -> None:
         """Persist added centres so a fresh process rebuilds the same windows."""
-        state = self._load_or_init_state()
-        for replicate in replicates:
-            stages = state.extra_centres.setdefault(replicate, {})
-            merged = set(stages.get(stage_name, ())) | {float(c) for c in centres}
-            stages[stage_name] = sorted(merged)
-        state.save(self.base_dir)
+        with self._state_update() as state:
+            for replicate in replicates:
+                stages = state.extra_centres.setdefault(replicate, {})
+                merged = set(stages.get(stage_name, ())) | {float(c) for c in centres}
+                stages[stage_name] = sorted(merged)
         # Keep this process consistent with what was just written: r* is read
         # from stage_centres, so without this an extended separation range would
         # not take effect until the next wire.
@@ -1183,6 +1271,16 @@ class Calculation(SimulationRunner):
         sampled, and set ``sampling.<cv>.centres`` by hand to make an extended
         grid the protocol for *future* runs.
         """
+        if self._driver_active():
+            # The driver built its stage tree before these centres existed, so
+            # it would neither submit them nor see them when it marks the stage
+            # done - and its own state writes would race these.
+            raise RuntimeError(
+                f"a driver is running the calculation in {self.base_dir}, so "
+                "windows added now would not be sampled by it. Wait for it to "
+                "finish, or stop it with kill(), then add the windows and run "
+                "again."
+            )
         if not self.spec_builders:
             # Re-wire from the persisted artifacts, as free_energy() does: this
             # is normally called in a fresh process, after analysing a finished
@@ -1278,9 +1376,8 @@ class Calculation(SimulationRunner):
                     job_slots=job_slots,
                 )
             except StopRequested:
-                state = self._load_or_init_state()
-                state.stage_status["_control"] = "stopped"
-                state.save(self.base_dir)
+                with self._state_update() as state:
+                    state.stage_status["_control"] = "stopped"
                 self._log.info(
                     "run %s: stopped by persistent stop request", self.base_dir.name
                 )
@@ -1329,7 +1426,7 @@ class Calculation(SimulationRunner):
         if rmsd_group:
             for stage in rmsd_group.stages:
                 self._stop.raise_if_requested()
-                self._run_stage(stage, {}, state, scheduler)
+                state = self._run_stage(stage, {}, scheduler)
 
         # 2. Boresch stages - sequential, feeding each PMF minimum forward. The
         # DoF loop stays outermost and the replicates fan out within it: every
@@ -1354,9 +1451,9 @@ class Calculation(SimulationRunner):
                     # Its minimum already holds every later stage, so it is kept;
                     # windows added since (add_windows) are still sampled, with
                     # the same preceding restraints as the originals.
-                    self._run_stage(stage, state.boresch_eq_values, state, scheduler)
+                    state = self._run_stage(stage, state.boresch_eq_values, scheduler)
                     continue
-                self._run_stage(stage, state.boresch_eq_values, state, scheduler)
+                state = self._run_stage(stage, state.boresch_eq_values, scheduler)
                 if pmf_provider is None:
                     raise RuntimeError("a PMF provider is required for Boresch stages")
                 if stage.dof is None:
@@ -1381,11 +1478,11 @@ class Calculation(SimulationRunner):
                             f"{replicate_dirname(replicate)}: {exc}; check its "
                             "windows' cv_timeseries.dat and the WHAM output"
                         ) from exc
-                for replicate, minimum in minima.items():
-                    state.boresch_eq_values.setdefault(replicate, {})[stage.dof] = (
-                        minimum
-                    )
-                state.save(self.base_dir)
+                with self._state_update() as state:
+                    for replicate, minimum in minima.items():
+                        state.boresch_eq_values.setdefault(replicate, {})[stage.dof] = (
+                            minimum
+                        )
 
         # 3. Steered MD then separation - both need every Boresch equilibrium value.
         separation_group = self._group("separation")
@@ -1402,14 +1499,13 @@ class Calculation(SimulationRunner):
                 # batch. Recorded in state so a resumed run doesn't repeat the
                 # (expensive) steering.
                 self.steered_md_runner(state.boresch_eq_values, pending_pulls)
-                for replicate in pending_pulls:
-                    state.stage_status[self._smd_status_key(replicate)] = "done"
-                state.save(self.base_dir)
+                with self._state_update() as state:
+                    for replicate in pending_pulls:
+                        state.stage_status[self._smd_status_key(replicate)] = "done"
             for stage in separation_group.stages:
                 self._stop.raise_if_requested()
-                self._run_stage(stage, state.boresch_eq_values, state, scheduler)
+                state = self._run_stage(stage, state.boresch_eq_values, scheduler)
 
-        state.save(self.base_dir)
         self._log.info("run %s: all stages complete", self.base_dir.name)
         return state
 
@@ -1471,12 +1567,16 @@ class Calculation(SimulationRunner):
         self,
         stage: Stage,
         boresch_eq_values: Mapping[int, dict],
-        state: RunState,
         scheduler: Scheduler,
-    ) -> None:
+    ) -> RunState:
         """Write a stage's specs (each replicate with its own Boresch eq values),
         submit the not-yet-complete windows, and record handles/status in the
-        state."""
+        state.
+
+        Returns the state as it stands once the stage is done, for the caller to
+        carry forward: every write here reloads from disk, so a state object
+        held from before the stage is stale afterwards.
+        """
         stage.write_specs(boresch_eq_values)
         windows = list(stage.all_windows())
         pending: list[Window] = [w for w in windows if not w.is_complete()]
@@ -1493,18 +1593,18 @@ class Calculation(SimulationRunner):
 
         def on_submit(index: int, handle: str) -> None:
             window = pending[index]
-            per_replicate = state.handles.setdefault(stage.name, {}).setdefault(
-                window.replicate, {}
-            )
-            previous = per_replicate.get(window.label)
-            if previous and previous != handle:
-                # Keep the earlier job's handle so kill() can still reach it.
-                state.superseded_handles.append(previous)
-            per_replicate[window.label] = handle
-            state.stage_status[stage.name] = "running"
             # A detached backend may outlive this driver; persist every handle
             # immediately so another process can inspect or cancel it.
-            state.save(self.base_dir)
+            with self._state_update() as state:
+                per_replicate = state.handles.setdefault(stage.name, {}).setdefault(
+                    window.replicate, {}
+                )
+                previous = per_replicate.get(window.label)
+                if previous and previous != handle:
+                    # Keep the earlier job's handle so kill() can still reach it.
+                    state.superseded_handles.append(previous)
+                per_replicate[window.label] = handle
+                state.stage_status[stage.name] = "running"
 
         states = scheduler.run(
             specs,
@@ -1525,14 +1625,18 @@ class Calculation(SimulationRunner):
         ]
 
         if all(window.is_complete() for window in windows):
-            state.stage_status[stage.name] = "done"
+            status = "done"
             self._log.info("stage %s: complete", stage.name)
         elif failures:
-            state.stage_status[stage.name] = "failed"
+            status = "failed"
             self._log.error(
                 "stage %s: %d replicate(s) failed", stage.name, len(failures)
             )
-        state.save(self.base_dir)
+        else:
+            status = None
+        with self._state_update() as state:
+            if status is not None:
+                state.stage_status[stage.name] = status
 
         if failures:
             raise RuntimeError(
@@ -1541,6 +1645,7 @@ class Calculation(SimulationRunner):
                 "(run_NN/<window>/*.out, or the SLURM job output) under the stage "
                 "directory, then re-run to resume the remaining work."
             )
+        return state
 
     # ---- analyse -----------------------------------------------------------
 
