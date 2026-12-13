@@ -274,6 +274,66 @@ def test_two_schedulers_share_one_slot_pool(tmp_path):
     assert backend.max_live <= 2
 
 
+def _failing_on_submit(index, handle):
+    raise RuntimeError("could not persist the handle")
+
+
+def test_a_failed_handoff_gives_back_exactly_one_slot(tmp_path):
+    # The slot was released twice - once on the way out of the submit block and
+    # again by the cleanup loop, because the handle had already reached `live`.
+    # That silently raised the shared cap by one for every such failure.
+    backend = _CountingBackend()
+    pool = SlotPool(4)
+    assert pool.acquire() and pool.acquire()  # 2 held by another system
+
+    spec = [JobSpec(command=["x"], work_dir=str(tmp_path))]
+    with pytest.raises(RuntimeError, match="could not persist the handle"):
+        Scheduler(backend, poll_interval=0.0, slots=pool).run(
+            spec, on_submit=_failing_on_submit
+        )
+
+    free = 0
+    while pool.acquire():
+        free += 1
+    assert free == 2  # the two that were never taken, and no more
+
+
+def test_a_failed_handoff_surfaces_its_own_error(tmp_path):
+    # With the pool exhausted the second release raised "Semaphore released too
+    # many times" from the cleanup, replacing the error that caused it.
+    backend = _CountingBackend()
+    spec = [JobSpec(command=["x"], work_dir=str(tmp_path))]
+
+    with pytest.raises(RuntimeError, match="could not persist the handle"):
+        Scheduler(backend, poll_interval=0.0, slots=SlotPool(1)).run(
+            spec, on_submit=_failing_on_submit
+        )
+
+
+def test_a_failed_submission_also_gives_back_exactly_one_slot(tmp_path):
+    class _Unsubmittable:
+        detached = False
+
+        def submit(self, spec):
+            raise RuntimeError("sbatch refused the job")
+
+        def poll(self, handles):  # pragma: no cover - nothing is ever live
+            return {}
+
+        def cancel(self, handle):  # pragma: no cover
+            pass
+
+    pool = SlotPool(2)
+    spec = [JobSpec(command=["x"], work_dir=str(tmp_path))]
+    with pytest.raises(RuntimeError, match="sbatch refused"):
+        Scheduler(_Unsubmittable(), poll_interval=0.0, slots=pool).run(spec)
+
+    free = 0
+    while pool.acquire():
+        free += 1
+    assert free == 2
+
+
 def test_detached_flags():
     assert SlurmBackend.detached is True
     assert LocalBackend.detached is False

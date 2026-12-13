@@ -12,6 +12,7 @@ on a cluster without such a cap, leave ``queue_len_lim`` at its default.
 
 from __future__ import annotations
 
+import contextlib
 import threading
 import time
 from collections.abc import Callable, Iterable
@@ -99,25 +100,25 @@ class Scheduler:
                     pending and len(live) < self.queue_len_lim and self._acquire_slot()
                 ):
                     index = pending.pop(0)
-                    try:
-                        if guard is None:
+                    # The guard holds a shared cross-process lock through both
+                    # submission and handle persistence. A concurrent kill()
+                    # first acquires the exclusive lock, then sees every
+                    # submitted handle before cancelling it.
+                    with contextlib.nullcontext() if guard is None else guard():
+                        try:
                             handle = self.backend.submit(specs[index])
-                            live[handle] = index
-                            if on_submit is not None:
-                                on_submit(index, handle)
-                        else:
-                            # The guard holds a shared cross-process lock through
-                            # both submission and handle persistence. A concurrent
-                            # kill() first acquires the exclusive lock, then sees
-                            # every submitted handle before cancelling it.
-                            with guard():
-                                handle = self.backend.submit(specs[index])
-                                live[handle] = index
-                                if on_submit is not None:
-                                    on_submit(index, handle)
-                    except BaseException:
-                        self._release_slot()  # submit failed - hand the slot back
-                        raise
+                        except BaseException:
+                            # Never reached `live`, so release it here. Once it
+                            # is in `live` the slot belongs to that entry and
+                            # only `finally` below gives it back - releasing in
+                            # both places would hand back one slot twice,
+                            # quietly raising the cap, or raise a semaphore
+                            # error over the top of the real one.
+                            self._release_slot()
+                            raise
+                        live[handle] = index
+                        if on_submit is not None:
+                            on_submit(index, handle)
                 if not live:
                     if not pending:
                         break
