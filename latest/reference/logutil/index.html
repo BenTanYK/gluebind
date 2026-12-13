@@ -1796,6 +1796,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#gluebind.logutil.add_console_handler" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;add_console_handler
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3338,6 +3349,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#gluebind.logutil.add_console_handler" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;add_console_handler
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3377,10 +3399,12 @@ driver a place to record what it is doing so a detached run (<code>nohup</code>)
 readable trail.</p>
 <p>Library convention: gluebind only ever <em>emits</em> to the <code>"gluebind"</code> logger (with
 a :class:<code>~logging.NullHandler</code> so importing the package is silent). It does not
-configure the root logger. :func:<code>add_file_handler</code> is an opt-in convenience that
+configure the root logger. :func:<code>add_file_handler</code> and
+:func:<code>add_console_handler</code> are opt-in conveniences that
 :meth:<code>~gluebind.runners.calculation.Calculation.run</code> calls to drop a
-<code>gluebind.log</code> into the run directory; an application embedding gluebind can
-instead attach its own handlers to the <code>"gluebind"</code> logger.</p>
+<code>gluebind.log</code> into the run directory and to echo the same lines to stderr; an
+application embedding gluebind can pass <code>log_to_console=False</code> and attach its
+own handlers to the <code>"gluebind"</code> logger instead.</p>
 
 
 
@@ -3407,6 +3431,13 @@ instead attach its own handlers to the <code>"gluebind"</code> logger.</p>
             –
             <div class="doc-md-description">
               <p>Attach a file handler under <code>base_dir</code> to a gluebind logger.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;add_console_handler&lt;/span&gt; (&lt;code&gt;gluebind.logutil.add_console_handler&lt;/code&gt;)" href="#gluebind.logutil.add_console_handler">add_console_handler</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Attach a stderr handler to the root gluebind logger.</p>
             </div>
           </li>
     </ul>
@@ -3444,11 +3475,11 @@ instead attach its own handlers to the <code>"gluebind"</code> logger.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>gluebind/logutil.py</code></summary>
-              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.logutil.get_logger--source--__codelineno-0-28">28</a></span>
-<span class="normal"><a href="#gluebind.logutil.get_logger--source--__codelineno-0-29">29</a></span>
-<span class="normal"><a href="#gluebind.logutil.get_logger--source--__codelineno-0-30">30</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.logutil.get_logger--source--__span-0-28"><a id="gluebind.logutil.get_logger--source--__codelineno-0-28" name="gluebind.logutil.get_logger--source--__codelineno-0-28"></a><span class="k">def</span><span class="w"> </span><span class="nf">get_logger</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">logging</span><span class="o">.</span><span class="n">Logger</span><span class="p">:</span>
-</span><span id="gluebind.logutil.get_logger--source--__span-0-29"><a id="gluebind.logutil.get_logger--source--__codelineno-0-29" name="gluebind.logutil.get_logger--source--__codelineno-0-29"></a><span class="w">    </span><span class="sd">"""Return the gluebind logger (or a ``gluebind.&lt;name&gt;`` child)."""</span>
-</span><span id="gluebind.logutil.get_logger--source--__span-0-30"><a id="gluebind.logutil.get_logger--source--__codelineno-0-30" name="gluebind.logutil.get_logger--source--__codelineno-0-30"></a>    <span class="k">return</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="n">LOGGER_NAME</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">LOGGER_NAME</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.logutil.get_logger--source--__codelineno-0-31">31</a></span>
+<span class="normal"><a href="#gluebind.logutil.get_logger--source--__codelineno-0-32">32</a></span>
+<span class="normal"><a href="#gluebind.logutil.get_logger--source--__codelineno-0-33">33</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.logutil.get_logger--source--__span-0-31"><a id="gluebind.logutil.get_logger--source--__codelineno-0-31" name="gluebind.logutil.get_logger--source--__codelineno-0-31"></a><span class="k">def</span><span class="w"> </span><span class="nf">get_logger</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">logging</span><span class="o">.</span><span class="n">Logger</span><span class="p">:</span>
+</span><span id="gluebind.logutil.get_logger--source--__span-0-32"><a id="gluebind.logutil.get_logger--source--__codelineno-0-32" name="gluebind.logutil.get_logger--source--__codelineno-0-32"></a><span class="w">    </span><span class="sd">"""Return the gluebind logger (or a ``gluebind.&lt;name&gt;`` child)."""</span>
+</span><span id="gluebind.logutil.get_logger--source--__span-0-33"><a id="gluebind.logutil.get_logger--source--__codelineno-0-33" name="gluebind.logutil.get_logger--source--__codelineno-0-33"></a>    <span class="k">return</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="n">LOGGER_NAME</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">LOGGER_NAME</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -3485,10 +3516,7 @@ log). Returns the handler.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>gluebind/logutil.py</code></summary>
-              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.logutil.add_file_handler--source--__codelineno-0-33">33</a></span>
-<span class="normal"><a href="#gluebind.logutil.add_file_handler--source--__codelineno-0-34">34</a></span>
-<span class="normal"><a href="#gluebind.logutil.add_file_handler--source--__codelineno-0-35">35</a></span>
-<span class="normal"><a href="#gluebind.logutil.add_file_handler--source--__codelineno-0-36">36</a></span>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.logutil.add_file_handler--source--__codelineno-0-36">36</a></span>
 <span class="normal"><a href="#gluebind.logutil.add_file_handler--source--__codelineno-0-37">37</a></span>
 <span class="normal"><a href="#gluebind.logutil.add_file_handler--source--__codelineno-0-38">38</a></span>
 <span class="normal"><a href="#gluebind.logutil.add_file_handler--source--__codelineno-0-39">39</a></span>
@@ -3518,40 +3546,138 @@ log). Returns the handler.</p>
 <span class="normal"><a href="#gluebind.logutil.add_file_handler--source--__codelineno-0-63">63</a></span>
 <span class="normal"><a href="#gluebind.logutil.add_file_handler--source--__codelineno-0-64">64</a></span>
 <span class="normal"><a href="#gluebind.logutil.add_file_handler--source--__codelineno-0-65">65</a></span>
-<span class="normal"><a href="#gluebind.logutil.add_file_handler--source--__codelineno-0-66">66</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.logutil.add_file_handler--source--__span-0-33"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-33" name="gluebind.logutil.add_file_handler--source--__codelineno-0-33"></a><span class="k">def</span><span class="w"> </span><span class="nf">add_file_handler</span><span class="p">(</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-34"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-34" name="gluebind.logutil.add_file_handler--source--__codelineno-0-34"></a>    <span class="n">base_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">,</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-35"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-35" name="gluebind.logutil.add_file_handler--source--__codelineno-0-35"></a>    <span class="o">*</span><span class="p">,</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-36"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-36" name="gluebind.logutil.add_file_handler--source--__codelineno-0-36"></a>    <span class="n">logger_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">LOGGER_NAME</span><span class="p">,</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-37"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-37" name="gluebind.logutil.add_file_handler--source--__codelineno-0-37"></a>    <span class="n">level</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">INFO</span><span class="p">,</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-38"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-38" name="gluebind.logutil.add_file_handler--source--__codelineno-0-38"></a>    <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"gluebind.log"</span><span class="p">,</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-39"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-39" name="gluebind.logutil.add_file_handler--source--__codelineno-0-39"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">logging</span><span class="o">.</span><span class="n">Handler</span><span class="p">:</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-40"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-40" name="gluebind.logutil.add_file_handler--source--__codelineno-0-40"></a><span class="w">    </span><span class="sd">"""Attach a file handler under ``base_dir`` to a gluebind logger.</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-41"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-41" name="gluebind.logutil.add_file_handler--source--__codelineno-0-41"></a>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-42"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-42" name="gluebind.logutil.add_file_handler--source--__codelineno-0-42"></a><span class="sd">    ``logger_name`` defaults to the root ``"gluebind"`` logger; a per-calculation</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-43"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-43" name="gluebind.logutil.add_file_handler--source--__codelineno-0-43"></a><span class="sd">    child (e.g. ``"gluebind.calc.&lt;name&gt;"``) keeps each run's log isolated while</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-44"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-44" name="gluebind.logutil.add_file_handler--source--__codelineno-0-44"></a><span class="sd">    still propagating up to any handler on the root (so a ``CalcSet`` can hold one</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-45"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-45" name="gluebind.logutil.add_file_handler--source--__codelineno-0-45"></a><span class="sd">    aggregate log). Idempotent: re-calling for the same file returns the existing</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-46"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-46" name="gluebind.logutil.add_file_handler--source--__codelineno-0-46"></a><span class="sd">    handler rather than duplicating log lines (so a resumed run appends to one</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-47"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-47" name="gluebind.logutil.add_file_handler--source--__codelineno-0-47"></a><span class="sd">    log). Returns the handler.</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-48"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-48" name="gluebind.logutil.add_file_handler--source--__codelineno-0-48"></a><span class="sd">    """</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-49"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-49" name="gluebind.logutil.add_file_handler--source--__codelineno-0-49"></a>    <span class="n">base_dir</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">base_dir</span><span class="p">)</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-50"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-50" name="gluebind.logutil.add_file_handler--source--__codelineno-0-50"></a>    <span class="n">base_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-51"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-51" name="gluebind.logutil.add_file_handler--source--__codelineno-0-51"></a>    <span class="n">path</span> <span class="o">=</span> <span class="p">(</span><span class="n">base_dir</span> <span class="o">/</span> <span class="n">filename</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-52"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-52" name="gluebind.logutil.add_file_handler--source--__codelineno-0-52"></a>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-53"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-53" name="gluebind.logutil.add_file_handler--source--__codelineno-0-53"></a>    <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="n">logger_name</span><span class="p">)</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-54"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-54" name="gluebind.logutil.add_file_handler--source--__codelineno-0-54"></a>    <span class="k">if</span> <span class="n">logger</span><span class="o">.</span><span class="n">level</span> <span class="o">==</span> <span class="n">logging</span><span class="o">.</span><span class="n">NOTSET</span> <span class="ow">or</span> <span class="n">logger</span><span class="o">.</span><span class="n">level</span> <span class="o">&gt;</span> <span class="n">level</span><span class="p">:</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-55"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-55" name="gluebind.logutil.add_file_handler--source--__codelineno-0-55"></a>        <span class="c1"># ensure INFO records are emitted, without lowering an already-finer level</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-56"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-56" name="gluebind.logutil.add_file_handler--source--__codelineno-0-56"></a>        <span class="n">logger</span><span class="o">.</span><span class="n">setLevel</span><span class="p">(</span><span class="n">level</span><span class="p">)</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-57"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-57" name="gluebind.logutil.add_file_handler--source--__codelineno-0-57"></a>    <span class="k">for</span> <span class="n">handler</span> <span class="ow">in</span> <span class="n">logger</span><span class="o">.</span><span class="n">handlers</span><span class="p">:</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-58"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-58" name="gluebind.logutil.add_file_handler--source--__codelineno-0-58"></a>        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">handler</span><span class="p">,</span> <span class="s2">"_gluebind_path"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="o">==</span> <span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-59"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-59" name="gluebind.logutil.add_file_handler--source--__codelineno-0-59"></a>            <span class="k">return</span> <span class="n">handler</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-60"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-60" name="gluebind.logutil.add_file_handler--source--__codelineno-0-60"></a>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-61"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-61" name="gluebind.logutil.add_file_handler--source--__codelineno-0-61"></a>    <span class="n">handler</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">FileHandler</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-62"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-62" name="gluebind.logutil.add_file_handler--source--__codelineno-0-62"></a>    <span class="n">handler</span><span class="o">.</span><span class="n">setLevel</span><span class="p">(</span><span class="n">level</span><span class="p">)</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-63"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-63" name="gluebind.logutil.add_file_handler--source--__codelineno-0-63"></a>    <span class="n">handler</span><span class="o">.</span><span class="n">setFormatter</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">Formatter</span><span class="p">(</span><span class="n">_FORMAT</span><span class="p">))</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-64"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-64" name="gluebind.logutil.add_file_handler--source--__codelineno-0-64"></a>    <span class="n">handler</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s2">"_gluebind_path"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-65"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-65" name="gluebind.logutil.add_file_handler--source--__codelineno-0-65"></a>    <span class="n">logger</span><span class="o">.</span><span class="n">addHandler</span><span class="p">(</span><span class="n">handler</span><span class="p">)</span>
-</span><span id="gluebind.logutil.add_file_handler--source--__span-0-66"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-66" name="gluebind.logutil.add_file_handler--source--__codelineno-0-66"></a>    <span class="k">return</span> <span class="n">handler</span>
+<span class="normal"><a href="#gluebind.logutil.add_file_handler--source--__codelineno-0-66">66</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_file_handler--source--__codelineno-0-67">67</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_file_handler--source--__codelineno-0-68">68</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_file_handler--source--__codelineno-0-69">69</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.logutil.add_file_handler--source--__span-0-36"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-36" name="gluebind.logutil.add_file_handler--source--__codelineno-0-36"></a><span class="k">def</span><span class="w"> </span><span class="nf">add_file_handler</span><span class="p">(</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-37"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-37" name="gluebind.logutil.add_file_handler--source--__codelineno-0-37"></a>    <span class="n">base_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">,</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-38"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-38" name="gluebind.logutil.add_file_handler--source--__codelineno-0-38"></a>    <span class="o">*</span><span class="p">,</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-39"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-39" name="gluebind.logutil.add_file_handler--source--__codelineno-0-39"></a>    <span class="n">logger_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">LOGGER_NAME</span><span class="p">,</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-40"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-40" name="gluebind.logutil.add_file_handler--source--__codelineno-0-40"></a>    <span class="n">level</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">INFO</span><span class="p">,</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-41"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-41" name="gluebind.logutil.add_file_handler--source--__codelineno-0-41"></a>    <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"gluebind.log"</span><span class="p">,</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-42"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-42" name="gluebind.logutil.add_file_handler--source--__codelineno-0-42"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">logging</span><span class="o">.</span><span class="n">Handler</span><span class="p">:</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-43"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-43" name="gluebind.logutil.add_file_handler--source--__codelineno-0-43"></a><span class="w">    </span><span class="sd">"""Attach a file handler under ``base_dir`` to a gluebind logger.</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-44"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-44" name="gluebind.logutil.add_file_handler--source--__codelineno-0-44"></a>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-45"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-45" name="gluebind.logutil.add_file_handler--source--__codelineno-0-45"></a><span class="sd">    ``logger_name`` defaults to the root ``"gluebind"`` logger; a per-calculation</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-46"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-46" name="gluebind.logutil.add_file_handler--source--__codelineno-0-46"></a><span class="sd">    child (e.g. ``"gluebind.calc.&lt;name&gt;"``) keeps each run's log isolated while</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-47"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-47" name="gluebind.logutil.add_file_handler--source--__codelineno-0-47"></a><span class="sd">    still propagating up to any handler on the root (so a ``CalcSet`` can hold one</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-48"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-48" name="gluebind.logutil.add_file_handler--source--__codelineno-0-48"></a><span class="sd">    aggregate log). Idempotent: re-calling for the same file returns the existing</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-49"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-49" name="gluebind.logutil.add_file_handler--source--__codelineno-0-49"></a><span class="sd">    handler rather than duplicating log lines (so a resumed run appends to one</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-50"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-50" name="gluebind.logutil.add_file_handler--source--__codelineno-0-50"></a><span class="sd">    log). Returns the handler.</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-51"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-51" name="gluebind.logutil.add_file_handler--source--__codelineno-0-51"></a><span class="sd">    """</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-52"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-52" name="gluebind.logutil.add_file_handler--source--__codelineno-0-52"></a>    <span class="n">base_dir</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">base_dir</span><span class="p">)</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-53"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-53" name="gluebind.logutil.add_file_handler--source--__codelineno-0-53"></a>    <span class="n">base_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-54"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-54" name="gluebind.logutil.add_file_handler--source--__codelineno-0-54"></a>    <span class="n">path</span> <span class="o">=</span> <span class="p">(</span><span class="n">base_dir</span> <span class="o">/</span> <span class="n">filename</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-55"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-55" name="gluebind.logutil.add_file_handler--source--__codelineno-0-55"></a>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-56"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-56" name="gluebind.logutil.add_file_handler--source--__codelineno-0-56"></a>    <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="n">logger_name</span><span class="p">)</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-57"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-57" name="gluebind.logutil.add_file_handler--source--__codelineno-0-57"></a>    <span class="k">if</span> <span class="n">logger</span><span class="o">.</span><span class="n">level</span> <span class="o">==</span> <span class="n">logging</span><span class="o">.</span><span class="n">NOTSET</span> <span class="ow">or</span> <span class="n">logger</span><span class="o">.</span><span class="n">level</span> <span class="o">&gt;</span> <span class="n">level</span><span class="p">:</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-58"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-58" name="gluebind.logutil.add_file_handler--source--__codelineno-0-58"></a>        <span class="c1"># ensure INFO records are emitted, without lowering an already-finer level</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-59"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-59" name="gluebind.logutil.add_file_handler--source--__codelineno-0-59"></a>        <span class="n">logger</span><span class="o">.</span><span class="n">setLevel</span><span class="p">(</span><span class="n">level</span><span class="p">)</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-60"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-60" name="gluebind.logutil.add_file_handler--source--__codelineno-0-60"></a>    <span class="k">for</span> <span class="n">handler</span> <span class="ow">in</span> <span class="n">logger</span><span class="o">.</span><span class="n">handlers</span><span class="p">:</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-61"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-61" name="gluebind.logutil.add_file_handler--source--__codelineno-0-61"></a>        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">handler</span><span class="p">,</span> <span class="s2">"_gluebind_path"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="o">==</span> <span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-62"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-62" name="gluebind.logutil.add_file_handler--source--__codelineno-0-62"></a>            <span class="k">return</span> <span class="n">handler</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-63"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-63" name="gluebind.logutil.add_file_handler--source--__codelineno-0-63"></a>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-64"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-64" name="gluebind.logutil.add_file_handler--source--__codelineno-0-64"></a>    <span class="n">handler</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">FileHandler</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-65"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-65" name="gluebind.logutil.add_file_handler--source--__codelineno-0-65"></a>    <span class="n">handler</span><span class="o">.</span><span class="n">setLevel</span><span class="p">(</span><span class="n">level</span><span class="p">)</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-66"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-66" name="gluebind.logutil.add_file_handler--source--__codelineno-0-66"></a>    <span class="n">handler</span><span class="o">.</span><span class="n">setFormatter</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">Formatter</span><span class="p">(</span><span class="n">_FORMAT</span><span class="p">))</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-67"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-67" name="gluebind.logutil.add_file_handler--source--__codelineno-0-67"></a>    <span class="n">handler</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s2">"_gluebind_path"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-68"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-68" name="gluebind.logutil.add_file_handler--source--__codelineno-0-68"></a>    <span class="n">logger</span><span class="o">.</span><span class="n">addHandler</span><span class="p">(</span><span class="n">handler</span><span class="p">)</span>
+</span><span id="gluebind.logutil.add_file_handler--source--__span-0-69"><a id="gluebind.logutil.add_file_handler--source--__codelineno-0-69" name="gluebind.logutil.add_file_handler--source--__codelineno-0-69"></a>    <span class="k">return</span> <span class="n">handler</span>
+</span></code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="gluebind.logutil.add_console_handler" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">add_console_handler</span>
+
+
+<a href="#gluebind.logutil.add_console_handler" class="headerlink" title="Permanent link">#</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">add_console_handler</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="o">*</span><span class="p">,</span> <span class="n">level</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="n"><span title="logging.INFO">INFO</span></span><span class="p">,</span> <span class="n">stream</span><span class="o">=</span><span class="kc">None</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="logging.Handler">Handler</span></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Attach a stderr handler to the root gluebind logger.</p>
+<p>Without one, nothing the driver logs reaches a terminal and a detached run
+leaves its progress only in <code>gluebind.log</code>. Writes to <strong>stderr</strong> so a CLI
+command's own output on stdout stays clean to pipe.</p>
+<p>Always attached to the root <code>"gluebind"</code> logger, never to a per-run child
+the way :func:<code>add_file_handler</code> is. Children propagate to the root, so a
+handler on both would print every line twice - once per calculation in a
+<code>CalcSet</code>. Separate run logs need separate <em>files</em>; they do not need
+separate consoles.</p>
+<p>Idempotent per stream: re-calling returns the existing handler rather than
+duplicating lines.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>gluebind/logutil.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-72"> 72</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-73"> 73</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-74"> 74</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-75"> 75</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-76"> 76</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-77"> 77</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-78"> 78</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-79"> 79</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-80"> 80</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-81"> 81</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-82"> 82</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-83"> 83</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-84"> 84</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-85"> 85</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-86"> 86</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-87"> 87</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-88"> 88</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-89"> 89</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-90"> 90</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-91"> 91</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-92"> 92</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-93"> 93</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-94"> 94</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-95"> 95</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-96"> 96</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-97"> 97</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-98"> 98</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-99"> 99</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-100">100</a></span>
+<span class="normal"><a href="#gluebind.logutil.add_console_handler--source--__codelineno-0-101">101</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.logutil.add_console_handler--source--__span-0-72"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-72" name="gluebind.logutil.add_console_handler--source--__codelineno-0-72"></a><span class="k">def</span><span class="w"> </span><span class="nf">add_console_handler</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">level</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">INFO</span><span class="p">,</span> <span class="n">stream</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">logging</span><span class="o">.</span><span class="n">Handler</span><span class="p">:</span>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-73"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-73" name="gluebind.logutil.add_console_handler--source--__codelineno-0-73"></a><span class="w">    </span><span class="sd">"""Attach a stderr handler to the root gluebind logger.</span>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-74"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-74" name="gluebind.logutil.add_console_handler--source--__codelineno-0-74"></a>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-75"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-75" name="gluebind.logutil.add_console_handler--source--__codelineno-0-75"></a><span class="sd">    Without one, nothing the driver logs reaches a terminal and a detached run</span>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-76"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-76" name="gluebind.logutil.add_console_handler--source--__codelineno-0-76"></a><span class="sd">    leaves its progress only in ``gluebind.log``. Writes to **stderr** so a CLI</span>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-77"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-77" name="gluebind.logutil.add_console_handler--source--__codelineno-0-77"></a><span class="sd">    command's own output on stdout stays clean to pipe.</span>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-78"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-78" name="gluebind.logutil.add_console_handler--source--__codelineno-0-78"></a>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-79"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-79" name="gluebind.logutil.add_console_handler--source--__codelineno-0-79"></a><span class="sd">    Always attached to the root ``"gluebind"`` logger, never to a per-run child</span>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-80"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-80" name="gluebind.logutil.add_console_handler--source--__codelineno-0-80"></a><span class="sd">    the way :func:`add_file_handler` is. Children propagate to the root, so a</span>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-81"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-81" name="gluebind.logutil.add_console_handler--source--__codelineno-0-81"></a><span class="sd">    handler on both would print every line twice - once per calculation in a</span>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-82"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-82" name="gluebind.logutil.add_console_handler--source--__codelineno-0-82"></a><span class="sd">    ``CalcSet``. Separate run logs need separate *files*; they do not need</span>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-83"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-83" name="gluebind.logutil.add_console_handler--source--__codelineno-0-83"></a><span class="sd">    separate consoles.</span>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-84"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-84" name="gluebind.logutil.add_console_handler--source--__codelineno-0-84"></a>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-85"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-85" name="gluebind.logutil.add_console_handler--source--__codelineno-0-85"></a><span class="sd">    Idempotent per stream: re-calling returns the existing handler rather than</span>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-86"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-86" name="gluebind.logutil.add_console_handler--source--__codelineno-0-86"></a><span class="sd">    duplicating lines.</span>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-87"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-87" name="gluebind.logutil.add_console_handler--source--__codelineno-0-87"></a><span class="sd">    """</span>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-88"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-88" name="gluebind.logutil.add_console_handler--source--__codelineno-0-88"></a>    <span class="n">stream</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span> <span class="k">if</span> <span class="n">stream</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">stream</span>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-89"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-89" name="gluebind.logutil.add_console_handler--source--__codelineno-0-89"></a>    <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="n">LOGGER_NAME</span><span class="p">)</span>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-90"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-90" name="gluebind.logutil.add_console_handler--source--__codelineno-0-90"></a>    <span class="k">if</span> <span class="n">logger</span><span class="o">.</span><span class="n">level</span> <span class="o">==</span> <span class="n">logging</span><span class="o">.</span><span class="n">NOTSET</span> <span class="ow">or</span> <span class="n">logger</span><span class="o">.</span><span class="n">level</span> <span class="o">&gt;</span> <span class="n">level</span><span class="p">:</span>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-91"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-91" name="gluebind.logutil.add_console_handler--source--__codelineno-0-91"></a>        <span class="n">logger</span><span class="o">.</span><span class="n">setLevel</span><span class="p">(</span><span class="n">level</span><span class="p">)</span>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-92"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-92" name="gluebind.logutil.add_console_handler--source--__codelineno-0-92"></a>    <span class="k">for</span> <span class="n">handler</span> <span class="ow">in</span> <span class="n">logger</span><span class="o">.</span><span class="n">handlers</span><span class="p">:</span>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-93"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-93" name="gluebind.logutil.add_console_handler--source--__codelineno-0-93"></a>        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">handler</span><span class="p">,</span> <span class="s2">"_gluebind_stream"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="n">stream</span><span class="p">:</span>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-94"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-94" name="gluebind.logutil.add_console_handler--source--__codelineno-0-94"></a>            <span class="k">return</span> <span class="n">handler</span>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-95"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-95" name="gluebind.logutil.add_console_handler--source--__codelineno-0-95"></a>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-96"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-96" name="gluebind.logutil.add_console_handler--source--__codelineno-0-96"></a>    <span class="n">handler</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">StreamHandler</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-97"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-97" name="gluebind.logutil.add_console_handler--source--__codelineno-0-97"></a>    <span class="n">handler</span><span class="o">.</span><span class="n">setLevel</span><span class="p">(</span><span class="n">level</span><span class="p">)</span>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-98"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-98" name="gluebind.logutil.add_console_handler--source--__codelineno-0-98"></a>    <span class="n">handler</span><span class="o">.</span><span class="n">setFormatter</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">Formatter</span><span class="p">(</span><span class="n">_FORMAT</span><span class="p">))</span>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-99"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-99" name="gluebind.logutil.add_console_handler--source--__codelineno-0-99"></a>    <span class="n">handler</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s2">"_gluebind_stream"</span><span class="p">]</span> <span class="o">=</span> <span class="n">stream</span>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-100"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-100" name="gluebind.logutil.add_console_handler--source--__codelineno-0-100"></a>    <span class="n">logger</span><span class="o">.</span><span class="n">addHandler</span><span class="p">(</span><span class="n">handler</span><span class="p">)</span>
+</span><span id="gluebind.logutil.add_console_handler--source--__span-0-101"><a id="gluebind.logutil.add_console_handler--source--__codelineno-0-101" name="gluebind.logutil.add_console_handler--source--__codelineno-0-101"></a>    <span class="k">return</span> <span class="n">handler</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
