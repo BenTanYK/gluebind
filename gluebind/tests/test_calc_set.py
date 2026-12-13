@@ -23,6 +23,7 @@ from gluebind.runners.calc_set import (
     write_results_csv,
 )
 from gluebind.simulation import WindowSpec
+from gluebind.tests.conftest import fake_window_command
 
 # A ternary config (with glue) and a binary-PPI config (no glue) - proving
 # systems in one set can differ structurally.
@@ -263,7 +264,7 @@ def _run_spec_builder(
 
 
 def _run_trivial_cmd():
-    return [sys.executable, "-c", "open('result.json', 'w').write('{}')"]
+    return fake_window_command()
 
 
 class _RunFakeProvider:

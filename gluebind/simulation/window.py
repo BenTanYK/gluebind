@@ -24,6 +24,8 @@ from typing import Literal
 
 import pydantic
 
+from gluebind.fileio import atomic_write_text
+
 WINDOW_SPEC_FILENAME = "window.json"
 CV_TIMESERIES_FILENAME = "cv_timeseries.dat"
 RESULT_FILENAME = "result.json"
@@ -112,6 +114,27 @@ class WindowSpec(pydantic.BaseModel):
     @classmethod
     def load(cls, path: str | pathlib.Path) -> "WindowSpec":
         return cls.model_validate_json(pathlib.Path(path).read_text())
+
+
+def require_samples(spec: "WindowSpec", n_samples: int) -> None:
+    """Refuse to record a window that sampled nothing.
+
+    A window shorter than one sample interval runs to completion and writes an
+    empty timeseries. Letting it write a result would mark it complete like any
+    other, and the gap would surface much later as an unsampled bin in the
+    middle of a PMF - by which point nothing points back to this window. The
+    config rejects such a schedule up front; this catches a hand-written
+    ``window.json`` that slipped past it.
+    """
+    if n_samples > 0:
+        return
+    raise RuntimeError(
+        f"window {spec.stage_name!r} at {spec.cv_centre} recorded no CV samples: "
+        f"sampling_time_ns={spec.sampling_time_ns} is shorter than one sample "
+        f"interval of {spec.sample_interval_steps} steps "
+        f"({spec.sample_interval_steps * spec.timestep_fs * 1e-6:g} ns). "
+        "Nothing was written, so re-run this window with a longer time."
+    )
 
 
 def window_launch_command(python: str = "python") -> list[str]:
@@ -293,6 +316,10 @@ def run_window(work_dir: str | pathlib.Path) -> None:
 
     if spec.cv_type == "boresch" and spec.dof in DIHEDRAL_DOFS:
         samples[:, 1] = remap_periodic_values(samples[:, 1], spec.cv_centre)
+    n_samples = int(samples.shape[0])
+    require_samples(spec, n_samples)
+    # The timeseries lands first, so a result file on disk always implies the
+    # samples it describes are there to read.
     np.savetxt(work_dir / CV_TIMESERIES_FILENAME, samples)
     result = {
         "cv_type": spec.cv_type,
@@ -303,7 +330,7 @@ def run_window(work_dir: str | pathlib.Path) -> None:
         "force_constant": spec.force_constant,
         "sampling_time_ns": spec.sampling_time_ns,
         "window_heating_ns": spec.window_heating_ns,
-        "n_samples": int(samples.shape[0]),
+        "n_samples": n_samples,
         "mean_cv": float(samples[:, 1].mean()) if samples.size else None,
     }
-    (work_dir / RESULT_FILENAME).write_text(json.dumps(result, indent=2))
+    atomic_write_text(work_dir / RESULT_FILENAME, json.dumps(result, indent=2))

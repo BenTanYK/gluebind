@@ -527,7 +527,7 @@ def _run_production_stage(
     those atoms. Resumable: if the output structures already exist the stage is
     skipped.
     """
-    from gluebind.backend.base import JobSpec, JobState
+    from gluebind.backend.base import JobSpec
     from gluebind.backend.scheduler import Scheduler
     from gluebind.simulation.production import (
         PRODUCTION_OUTPUT_PREFIX,
@@ -578,8 +578,25 @@ def _run_production_stage(
                 else None
             ),
         )
-        if state is not JobState.FINISHED:
-            raise RuntimeError(f"production stage did not finish (state={state})")
+        # Success comes from the artifacts, never the scheduler's verdict: a job
+        # can exit cleanly without writing them. That matters most here, because
+        # this trajectory is what every anchor and window grid is derived from,
+        # and a missing one would otherwise surface as a puzzle much later.
+        missing = [
+            str(path)
+            for path in (
+                pathlib.Path(out_prm7),
+                pathlib.Path(out_rst7),
+                pathlib.Path(f"{prefix}.dcd"),
+            )
+            if not path.exists()
+        ]
+        if missing:
+            raise RuntimeError(
+                f"the production stage did not write {', '.join(missing)} "
+                f"(the scheduler reported {state}). Inspect the job output in "
+                f"{out_dir}, then re-run to resume."
+            )
 
     dcd = f"{prefix}.dcd"
     trajectory = dcd if pathlib.Path(dcd).exists() else None

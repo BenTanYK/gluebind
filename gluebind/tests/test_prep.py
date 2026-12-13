@@ -607,6 +607,9 @@ class _RunsProductionBackend(Backend):
         out = pathlib.Path(spec.work_dir) / "output"
         out.with_suffix(".prm7").touch()
         out.with_suffix(".rst7").touch()
+        # The real worker always writes a trajectory, and the caller now
+        # requires one rather than trusting the scheduler's verdict.
+        out.with_suffix(".dcd").touch()
         return "job-1"
 
     def poll(self, handles):
@@ -616,12 +619,12 @@ class _RunsProductionBackend(Backend):
         pass
 
 
-def _run_production(tmp_path, config, monkeypatch, runtime_ns=5.0):
+def _run_production(tmp_path, config, monkeypatch, runtime_ns=5.0, backend=None):
     import gluebind.system.prep as prep
 
     # resolving always-on restraints would read the real topologies (MDAnalysis)
     monkeypatch.setattr(prep, "_resolve_always_on_for_production", lambda *a: [])
-    backend = _RunsProductionBackend()
+    backend = backend if backend is not None else _RunsProductionBackend()
     out_dir = tmp_path / "production"
     prep._run_production_stage(
         config,
@@ -634,6 +637,24 @@ def _run_production(tmp_path, config, monkeypatch, runtime_ns=5.0):
         poll_interval=0.0,
     )
     return json.loads((out_dir / "production.json").read_text())
+
+
+def test_production_failure_is_decided_from_artifacts_not_the_scheduler(
+    tmp_path, monkeypatch
+):
+    # A job can exit cleanly without writing its outputs. This trajectory is
+    # what every anchor and window grid is derived from, so trusting the
+    # scheduler here would carry the gap into the whole calculation.
+    class _ExitsCleanlyWritingNothing(_RunsProductionBackend):
+        def submit(self, spec):
+            self.submitted.append(spec)
+            return "job-1"
+
+    config = _prep_config()
+    with pytest.raises(RuntimeError, match="did not write"):
+        _run_production(
+            tmp_path, config, monkeypatch, backend=_ExitsCleanlyWritingNothing()
+        )
 
 
 def test_production_trajectory_interval_is_configurable(tmp_path, monkeypatch):

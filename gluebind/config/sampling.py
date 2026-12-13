@@ -332,6 +332,38 @@ class SamplingConfig(pydantic.BaseModel):
         return v
 
     @pydantic.model_validator(mode="after")
+    def _windows_record_at_least_one_sample(self):
+        """Reject a window too short to record a single CV sample.
+
+        Such a window runs, costs its queue time and finishes without error,
+        having written nothing. The gap then surfaces far downstream as an
+        unsampled bin in the middle of a PMF, where its cause is no longer
+        visible. The interval is checked against the per-stage overrides too,
+        since that is where a one-off short window is usually set.
+        """
+        interval_ns = self.sample_interval_steps * self.timestep_fs * 1e-6
+        for cv_type in ("boresch", "rmsd", "separation"):
+            schedule: WindowSampling = getattr(self, cv_type)
+            candidates = {None: schedule.sampling_time_ns}
+            for stage_name in schedule.overrides:
+                candidates[stage_name] = schedule.resolved(stage_name).sampling_time_ns
+            for stage_name, time_ns in candidates.items():
+                if time_ns >= interval_ns:
+                    continue
+                where = (
+                    f"{cv_type}.overrides.{stage_name}"
+                    if stage_name is not None
+                    else cv_type
+                )
+                raise ValueError(
+                    f"{where}.sampling_time_ns={time_ns} is shorter than one "
+                    f"sample interval ({interval_ns:g} ns = "
+                    f"{self.sample_interval_steps} steps x {self.timestep_fs} fs), "
+                    "so the window would record no samples"
+                )
+        return self
+
+    @pydantic.model_validator(mode="after")
     def _ensemble_stage_needs_replicates(self):
         # Cannot have ensemble equilibration with only one repeat
         if self.ensemble_from != "windows" and self.ensemble_size < 2:

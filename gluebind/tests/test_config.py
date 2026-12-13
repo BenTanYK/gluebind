@@ -2,6 +2,7 @@
 
 import pathlib
 
+import pydantic
 import pytest
 import yaml
 
@@ -174,6 +175,35 @@ def test_sampling_override_resolves_per_stage():
     assert resolved.window_max == 4.0
     # a stage with no override gets the base schedule
     assert s.for_cv("rmsd", "other").sampling_time_ns == 20.0
+
+
+def _sampling_with(**changes) -> SamplingConfig:
+    """A default SamplingConfig with its RMSD schedule changed.
+
+    Built through the constructor rather than by assignment, because the check
+    under test spans the schedule and the interval settings above it.
+    """
+    schedule = SamplingConfig().rmsd.model_dump()
+    schedule.update(changes)
+    return SamplingConfig(rmsd=schedule)
+
+
+def test_a_window_too_short_to_record_a_sample_is_rejected():
+    # One sample interval is 125 steps x 4 fs = 0.0005 ns by default. A shorter
+    # window runs, costs its queue time and records nothing, which only shows
+    # up much later as an unsampled bin in the middle of a PMF.
+    with pytest.raises(pydantic.ValidationError, match="shorter than one sample"):
+        _sampling_with(sampling_time_ns=0.0001)
+
+    # the shortest window that still records one sample is allowed
+    assert _sampling_with(sampling_time_ns=0.0005)
+
+
+def test_a_short_window_is_caught_in_a_per_stage_override():
+    # Where a one-off short window is usually set, so the base schedule being
+    # fine is no reassurance.
+    with pytest.raises(pydantic.ValidationError, match="overrides.BD1_bulk"):
+        _sampling_with(overrides={"BD1_bulk": {"sampling_time_ns": 0.0001}})
 
 
 def test_bad_override_key_rejected():

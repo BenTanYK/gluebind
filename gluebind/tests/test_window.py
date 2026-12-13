@@ -1,5 +1,7 @@
 """Tests for the WindowSpec model and the run_window entry-point contract."""
 
+import json
+
 import numpy as np
 import pytest
 
@@ -131,6 +133,41 @@ def test_run_window_bad_topology_raises(tmp_path):
     with pytest.raises(Exception) as excinfo:
         run_window(tmp_path)
     assert not isinstance(excinfo.value, NotImplementedError)
+
+
+def test_a_result_is_written_whole_or_not_at_all(tmp_path, monkeypatch):
+    # A result file is the record that a window finished, so a half-written one
+    # would be read ever after as a complete window.
+    import os
+
+    from gluebind.fileio import atomic_write_text
+
+    target = tmp_path / "result.json"
+    atomic_write_text(target, '{"n_samples": 1}')
+    assert json.loads(target.read_text()) == {"n_samples": 1}
+
+    def die(_fd):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(os, "fsync", die)
+    with pytest.raises(OSError, match="disk full"):
+        atomic_write_text(target, '{"n_samples": 999}')
+
+    # the previous contents survive, and no partial file is left behind
+    assert json.loads(target.read_text()) == {"n_samples": 1}
+    assert list(tmp_path.iterdir()) == [target]
+
+
+def test_a_window_that_sampled_nothing_writes_no_result():
+    # Such a window used to write a result like any other and so be treated as
+    # complete, leaving a hole in the middle of the PMF with nothing pointing
+    # back to it.
+    from gluebind.simulation.window import require_samples
+
+    with pytest.raises(RuntimeError, match="recorded no CV samples"):
+        require_samples(_spec(), 0)
+
+    require_samples(_spec(), 1)  # one sample is enough to be a real window
 
 
 def test_windowspec_extra_field_forbidden():
