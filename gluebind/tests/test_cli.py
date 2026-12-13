@@ -86,8 +86,8 @@ def test_a_missing_backend_file_says_so(tmp_path):
 
 def test_the_type_survives_a_dump_and_load(tmp_path):
     """A config written by gluebind is loadable by the CLI without editing."""
-    SlurmConfig(partition="gpu").dump(tmp_path)
-    loaded = load_scheduler_config(tmp_path / "slurm_config.yaml")
+    path = SlurmConfig(partition="gpu").dump(tmp_path / "slurm_config.yaml")
+    loaded = load_scheduler_config(path)
     assert isinstance(loaded, SlurmConfig)
     assert loaded.partition == "gpu"
 

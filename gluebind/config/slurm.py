@@ -20,7 +20,6 @@ import re
 from typing import Literal
 
 import pydantic
-import yaml
 
 from gluebind.config.scheduler import SchedulerConfig
 
@@ -124,17 +123,3 @@ class SlurmConfig(SchedulerConfig):
         """Glob matching a job's SLURM ``.out`` file(s) in ``run_dir``."""
         base = self.output.split("%")[0]
         return str(pathlib.Path(run_dir) / f"{base}*")
-
-    def dump(self, save_dir: str | pathlib.Path) -> pathlib.Path:
-        save_dir = pathlib.Path(save_dir)
-        save_dir.mkdir(parents=True, exist_ok=True)
-        path = save_dir / SLURM_CONFIG_FILENAME
-        with open(path, "w") as f:
-            yaml.safe_dump(self.model_dump(), f, sort_keys=False)
-        return path
-
-    @classmethod
-    def load(cls, load_dir: str | pathlib.Path) -> "SlurmConfig":
-        path = pathlib.Path(load_dir) / SLURM_CONFIG_FILENAME
-        with open(path) as f:
-            return cls(**yaml.safe_load(f))

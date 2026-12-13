@@ -9,12 +9,12 @@ import pytest
 
 from gluebind.backend import GridEngineBackend, JobSpec, JobState
 from gluebind.config import GridEngineConfig
+from gluebind.config.grid_engine import GRID_ENGINE_CONFIG_FILENAME
 
 
-def test_grid_engine_config_roundtrip_file_and_directory(tmp_path):
+def test_grid_engine_config_roundtrip(tmp_path):
     config = GridEngineConfig(queue="accelerated", resources={"gpu": "2"})
-    path = config.dump(tmp_path)
-    assert GridEngineConfig.load(tmp_path) == config
+    path = config.dump(tmp_path / GRID_ENGINE_CONFIG_FILENAME)
     assert GridEngineConfig.load(path) == config
 
 

@@ -7,7 +7,6 @@ import re
 from typing import Literal
 
 import pydantic
-import yaml
 
 from gluebind.config.scheduler import SchedulerConfig
 
@@ -128,19 +127,3 @@ class GridEngineConfig(SchedulerConfig):
         """
         script_path = self.write_submission_script(cmd, run_dir, job_name)
         return ["qsub", str(script_path)]
-
-    def dump(self, save_dir: str | pathlib.Path) -> pathlib.Path:
-        save_dir = pathlib.Path(save_dir)
-        save_dir.mkdir(parents=True, exist_ok=True)
-        path = save_dir / GRID_ENGINE_CONFIG_FILENAME
-        path.write_text(yaml.safe_dump(self.model_dump(), sort_keys=False))
-        return path
-
-    @classmethod
-    def load(cls, load_path: str | pathlib.Path) -> "GridEngineConfig":
-        """Load configuration from a YAML file or a directory containing it."""
-        path = pathlib.Path(load_path)
-        if path.is_dir():
-            path /= GRID_ENGINE_CONFIG_FILENAME
-        with open(path) as f:
-            return cls(**(yaml.safe_load(f) or {}))

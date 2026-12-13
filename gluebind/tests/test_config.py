@@ -8,6 +8,7 @@ import yaml
 
 from gluebind import CalculationConfig, GridEngineConfig, SlurmConfig
 from gluebind.config import SamplingConfig
+from gluebind.config.slurm import SLURM_CONFIG_FILENAME
 
 MIN_INPUTS = {
     "target": {"prm7": "t.prm7", "rst7": "t.rst7"},
@@ -591,8 +592,49 @@ def test_slurm_rejects_invalid_job_name(tmp_path, job_name):
 
 def test_slurm_config_yaml_roundtrip(tmp_path):
     slurm = SlurmConfig(partition="gpu", queue_len_lim=500)
-    slurm.dump(tmp_path)
-    assert SlurmConfig.load(tmp_path) == slurm
+    slurm.dump(tmp_path / SLURM_CONFIG_FILENAME)
+    assert SlurmConfig.load(tmp_path / SLURM_CONFIG_FILENAME) == slurm
+
+
+@pytest.mark.parametrize("config_class", [SlurmConfig, GridEngineConfig])
+def test_a_scheduler_config_loads_from_a_file_under_any_name(config_class, tmp_path):
+    # A file is what the user has and what the CLI's --backend flag takes, and
+    # a user's YAML is rarely named the way gluebind would have named it.
+    config = config_class()
+    path = tmp_path / "my_cluster.yaml"
+    path.write_text(yaml.safe_dump(config.model_dump()))
+    assert config_class.load(path) == config
+
+
+@pytest.mark.parametrize("config_class", [SlurmConfig, GridEngineConfig])
+def test_a_scheduler_config_round_trips_through_a_named_file(config_class, tmp_path):
+    config = config_class()
+    path = config.dump(tmp_path / "nested" / "cluster.yaml")
+    assert config_class.load(path) == config
+
+
+@pytest.mark.parametrize("config_class", [SlurmConfig, GridEngineConfig])
+def test_dumping_a_scheduler_config_to_a_directory_is_refused(config_class, tmp_path):
+    # dump() writes one file. A directory used to mean "put the conventional
+    # name inside", which is what made load() take a directory too.
+    with pytest.raises(IsADirectoryError, match="name it"):
+        config_class().dump(tmp_path)
+
+
+@pytest.mark.parametrize("config_class", [SlurmConfig, GridEngineConfig])
+def test_an_empty_scheduler_config_is_refused(config_class, tmp_path):
+    # Reading it as "every default" would submit a truncated config's jobs to a
+    # default partition without saying so.
+    path = tmp_path / "empty.yaml"
+    path.write_text("")
+    with pytest.raises(ValueError, match="does not hold a scheduler configuration"):
+        config_class.load(path)
+
+
+def test_the_two_scheduler_configs_share_one_loader():
+    # They drifted apart once because the serialisation was duplicated.
+    assert SlurmConfig.load.__func__ is GridEngineConfig.load.__func__
+    assert SlurmConfig.dump is GridEngineConfig.dump
 
 
 @pytest.mark.parametrize(
