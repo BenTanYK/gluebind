@@ -92,10 +92,16 @@ def run_bulk_build(work_dir: str | pathlib.Path) -> None:
     dimensions = [hi - lo for lo, hi in zip(box_min, box_max, strict=False)]
     padding = spec.prep.bulk_box_padding_angstrom * BSS.Units.Length.angstrom
     edge = max(dimensions) + 2 * padding
+    # Both halves of generateBoxParameters: solvate() defaults to 90 degrees, so
+    # dropping the angles would make every bulk box a cube whatever box_type
+    # says, holding ~30% more water than the shape asked for - and leaving the
+    # bulk state solvated differently from the complex it is compared against.
+    box, angles = BSS.Box.generateBoxParameters(spec.prep.box_type, edge)
     solvated = BSS.Solvent.solvate(
         spec.prep.water_model,
         molecule=isolated.toSystem() if hasattr(isolated, "toSystem") else isolated,
-        box=BSS.Box.generateBoxParameters(spec.prep.box_type, edge)[0],
+        box=box,
+        angles=angles,
         is_neutral=spec.prep.neutralise,
         ion_conc=spec.prep.ion_concentration_M,
     )

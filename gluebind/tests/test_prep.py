@@ -287,7 +287,12 @@ def test_run_bulk_build_extracts_and_solvates_component(tmp_path, monkeypatch):
         ),
         Units=types.SimpleNamespace(Length=types.SimpleNamespace(angstrom=1)),
         Box=types.SimpleNamespace(
-            generateBoxParameters=lambda box_type, edge: ([edge],)
+            # Both halves, as the real one returns them: a stub that gave only
+            # the lengths is what let the dropped angles through unnoticed.
+            generateBoxParameters=lambda box_type, edge: (
+                [edge],
+                [109.47, 70.53, 70.53],
+            )
         ),
         Solvent=types.SimpleNamespace(
             solvate=lambda model, **kwargs: (
@@ -307,6 +312,9 @@ def test_run_bulk_build_extracts_and_solvates_component(tmp_path, monkeypatch):
     bulk_build.run_bulk_build(tmp_path)
     assert solvent[0][1]["molecule"].indices == [1, 2]
     assert solvent[0][1]["box"] == [7]
+    # The box_type's angles reach the solvation, so a truncatedOctahedron is
+    # not silently built as a cube.
+    assert solvent[0][1]["angles"] == [109.47, 70.53, 70.53]
     assert saved[0][0] == str(tmp_path / "bulk" / "solvated")
     result = BulkBuildResult.load(tmp_path / "result.json")
     assert result.solvated_prm7.endswith("bulk/solvated.prm7")
