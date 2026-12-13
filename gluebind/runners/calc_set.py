@@ -31,7 +31,7 @@ import yaml
 from gluebind.backend.base import Backend
 from gluebind.backend.scheduler import SlotPool
 from gluebind.config.scheduler import SchedulerConfig
-from gluebind.logutil import add_file_handler, get_logger
+from gluebind.logutil import add_console_handler, add_file_handler, get_logger
 from gluebind.runners.base import SimulationRunner
 from gluebind.runners.calculation import Calculation
 from gluebind.stop import StopController
@@ -58,9 +58,11 @@ class CalcSet(SimulationRunner):
         scheduler_config: SchedulerConfig | None = None,
         platform: str = "CUDA",
         poll_interval: float = 30.0,
+        log_to_console: bool = True,
     ) -> None:
         super().__init__(base_dir)
         self.backend = backend
+        self.log_to_console = log_to_console
         self._stop_marker = StopController.marker_path(self.base_dir)
         self._stop = StopController((self._stop_marker,))
         self.experimental = self._load_experimental(
@@ -79,6 +81,7 @@ class CalcSet(SimulationRunner):
                 platform=platform,
                 poll_interval=poll_interval,
                 stop_paths=(self._stop_marker,),
+                log_to_console=log_to_console,
             )
         self.sub_runners = list(self.calcs.values())
 
@@ -162,6 +165,8 @@ class CalcSet(SimulationRunner):
         re-raised in a summary once every system has been attempted.
         """
         add_file_handler(self.base_dir)
+        if self.log_to_console:
+            add_console_handler()
         if max_parallel_systems < 1:
             raise ValueError("max_parallel_systems must be >= 1")
         if self._stop.requested():

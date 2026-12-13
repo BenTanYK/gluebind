@@ -67,7 +67,7 @@ from gluebind.backend.scheduler import Scheduler, SlotPool
 from gluebind.boresch_geometry import DOFS as BORESCH_DOFS
 from gluebind.config.calculation import CalculationConfig
 from gluebind.config.scheduler import SchedulerConfig
-from gluebind.logutil import add_file_handler, get_logger
+from gluebind.logutil import add_console_handler, add_file_handler, get_logger
 from gluebind.replicate import (
     equilibration_replicates,
     replicate_dirname,
@@ -201,6 +201,7 @@ class Calculation(SimulationRunner):
         platform: str = "CUDA",
         poll_interval: float = 30.0,
         stop_paths: Sequence[str | pathlib.Path] = (),
+        log_to_console: bool = True,
     ) -> None:
         super().__init__(base_dir)
         self.config = config
@@ -221,6 +222,9 @@ class Calculation(SimulationRunner):
         self.steered_md_runner = steered_md_runner
         self.platform = platform
         self.poll_interval = poll_interval
+        # Set False when embedding gluebind in an application that attaches its
+        # own handlers to the "gluebind" logger.
+        self.log_to_console = log_to_console
         self._stop_marker = StopController.marker_path(self.base_dir)
         self._stop = StopController((self._stop_marker, *stop_paths))
         # Set while this instance is inside _driver_session. flock denies a
@@ -252,6 +256,7 @@ class Calculation(SimulationRunner):
         platform: str = "CUDA",
         poll_interval: float = 30.0,
         stop_paths: Sequence[str | pathlib.Path] = (),
+        log_to_console: bool = True,
     ) -> "Calculation":
         """Create a calculation from a validated configuration or YAML file.
 
@@ -286,6 +291,10 @@ class Calculation(SimulationRunner):
         poll_interval
             Fallback seconds between job-status checks when ``scheduler_config`` does
             not set ``queue_check_interval``.
+        log_to_console
+            Echo progress to stderr as well as to ``gluebind.log`` (the default).
+            Set ``False`` when embedding gluebind in an application that attaches
+            its own handlers.
 
         Examples
         --------
@@ -325,7 +334,20 @@ class Calculation(SimulationRunner):
             platform=platform,
             poll_interval=poll_interval,
             stop_paths=stop_paths,
+            log_to_console=log_to_console,
         )
+
+    def _attach_log_handlers(self) -> None:
+        """Make this calculation's progress visible, on disk and on screen.
+
+        Called at the head of every entry point that does real work, so a
+        caller that starts with run(), prepare() or an analysis step all get
+        the same logging. Both handlers are idempotent, so repeating the call
+        costs nothing.
+        """
+        add_file_handler(self.base_dir, logger_name=self._log.name)
+        if self.log_to_console:
+            add_console_handler()
 
     def prepare(self, *, resolve_restraints: bool = True):
         """Prepare and equilibrate the system, then resolve restraint metadata.
@@ -373,7 +395,7 @@ class Calculation(SimulationRunner):
         from gluebind.system.prep import prepare as prepare_system
 
         self._stop.raise_if_requested()
-        add_file_handler(self.base_dir, logger_name=self._log.name)
+        self._attach_log_handlers()
         prep_dir = self.base_dir / "prep"
         try:
             prepared = PreparedSystem.load(prep_dir)  # resume: prep already complete
@@ -1405,7 +1427,7 @@ class Calculation(SimulationRunner):
         ``job_slots`` is a shared :class:`SlotPool` used when several calculations
         run concurrently (a parallel ``CalcSet``) to cap total in-flight jobs.
         """
-        add_file_handler(self.base_dir, logger_name=self._log.name)
+        self._attach_log_handlers()
         self._log.info(
             "run %s: starting (backend=%s)",
             self.base_dir.name,
@@ -1624,14 +1646,22 @@ class Calculation(SimulationRunner):
             if not window.is_complete()
         ]
 
+        # Named once, then both logged and raised. The traceback goes to stderr,
+        # which a detached run need not keep; the log is what survives, so it is
+        # the one that has to name the dead windows rather than only count them.
+        failure_message = (
+            f"stage {stage.name!r}: {len(failures)} window replicate(s) "
+            f"produced no result: {', '.join(failures)}. Inspect the job logs "
+            "(run_NN/<window>/*.out, or the SLURM job output) under the stage "
+            "directory, then re-run to resume the remaining work."
+        )
+
         if all(window.is_complete() for window in windows):
             status = "done"
             self._log.info("stage %s: complete", stage.name)
         elif failures:
             status = "failed"
-            self._log.error(
-                "stage %s: %d replicate(s) failed", stage.name, len(failures)
-            )
+            self._log.error("%s", failure_message)
         else:
             status = None
         with self._state_update() as state:
@@ -1639,12 +1669,7 @@ class Calculation(SimulationRunner):
                 state.stage_status[stage.name] = status
 
         if failures:
-            raise RuntimeError(
-                f"stage {stage.name!r}: {len(failures)} window replicate(s) "
-                f"produced no result: {', '.join(failures)}. Inspect the job logs "
-                "(run_NN/<window>/*.out, or the SLURM job output) under the stage "
-                "directory, then re-run to resume the remaining work."
-            )
+            raise RuntimeError(failure_message)
         return state
 
     # ---- analyse -----------------------------------------------------------
@@ -2286,7 +2311,7 @@ class Calculation(SimulationRunner):
         from gluebind.system.topology import solute_topology_path
 
         self._stop.raise_if_requested()
-        add_file_handler(self.base_dir, logger_name=self._log.name)
+        self._attach_log_handlers()
         prepared = self._load_prepared()
         # The production files are found relative to this run directory, not via
         # the absolute paths saved in prep/prepared.json, so a run prepared on one

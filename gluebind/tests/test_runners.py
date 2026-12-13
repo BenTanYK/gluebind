@@ -7,6 +7,7 @@ job command (no OpenMM MD), so they run fast and don't need real structures.
 
 import itertools
 import json
+import logging
 import math
 import os
 import pathlib
@@ -586,6 +587,24 @@ def test_run_surfaces_failed_windows(tmp_path):
             pmf_provider=_fake_pmf,
         )
     assert "failed" in RunState.load(tmp_path).stage_status.values()
+
+
+def test_failed_windows_are_named_in_the_run_log(tmp_path):
+    # A detached run keeps gluebind.log, not the traceback, so the log - and not
+    # only the exception - has to name the windows that died.
+    calc = _calc(
+        tmp_path,
+        command_factory=lambda: [sys.executable, "-c", "raise SystemExit(1)"],
+    )
+    with pytest.raises(RuntimeError):
+        calc.run(
+            scheduler=Scheduler(calc.backend, poll_interval=0.01),
+            pmf_provider=_fake_pmf,
+        )
+    for handler in logging.getLogger(calc._log.name).handlers:
+        handler.flush()
+    log = (tmp_path / "gluebind.log").read_text()
+    assert "produced no result" in log
 
 
 def test_run_is_idempotent(tmp_path):

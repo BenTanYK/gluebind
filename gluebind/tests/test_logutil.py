@@ -1,8 +1,14 @@
 """Tests for driver-side logging setup."""
 
+import io
 import logging
 
-from gluebind.logutil import LOGGER_NAME, add_file_handler, get_logger
+from gluebind.logutil import (
+    LOGGER_NAME,
+    add_console_handler,
+    add_file_handler,
+    get_logger,
+)
 
 
 def _detach(handler):
@@ -62,3 +68,44 @@ def test_per_calc_logs_are_isolated_but_aggregate_at_root(tmp_path):
     finally:
         for h in (root, ha, hb):
             _detach(h)
+
+
+def test_a_console_handler_shows_what_the_driver_logs():
+    stream = io.StringIO()
+    handler = add_console_handler(stream=stream)
+    try:
+        get_logger("calc.A").info("stage foo: complete")
+        handler.flush()
+        assert "stage foo: complete" in stream.getvalue()
+    finally:
+        _detach(handler)
+
+
+def test_a_console_handler_is_idempotent_on_one_stream():
+    stream = io.StringIO()
+    h1 = add_console_handler(stream=stream)
+    h2 = add_console_handler(stream=stream)
+    try:
+        assert h1 is h2
+        get_logger("calc.A").info("once")
+        h1.flush()
+        assert stream.getvalue().count("once") == 1
+    finally:
+        _detach(h1)
+
+
+def test_a_console_handler_does_not_double_a_calcs_lines(tmp_path):
+    # CalcSet attaches a per-calc file handler to each child logger. The console
+    # handler belongs on the root only, so a child's record is printed once -
+    # not once per calculation in the set.
+    stream = io.StringIO()
+    console = add_console_handler(stream=stream)
+    child = add_file_handler(tmp_path / "A", logger_name="gluebind.calc.A")
+    try:
+        get_logger("calc.A").info("stage foo: complete")
+        console.flush()
+        assert stream.getvalue().count("stage foo: complete") == 1
+    finally:
+        logging.getLogger("gluebind.calc.A").removeHandler(child)
+        child.close()
+        _detach(console)

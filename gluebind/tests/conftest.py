@@ -25,6 +25,27 @@ import pytest
 DATA_DIR = pathlib.Path(__file__).parent / "data"
 
 
+@pytest.fixture(autouse=True)
+def _restore_gluebind_log_handlers():
+    """Undo handlers a test leaves on the gluebind logger.
+
+    Runners attach a file handler and a stderr handler when they start work.
+    pytest swaps sys.stderr per test, so without this each test would leave
+    behind a handler pointing at a capture stream that is already closed.
+    """
+    import logging
+
+    logger = logging.getLogger("gluebind")
+    before = list(logger.handlers)
+    try:
+        yield
+    finally:
+        for handler in logger.handlers:
+            if handler not in before:
+                logger.removeHandler(handler)
+                handler.close()
+
+
 # ---- fixture data ----------------------------------------------------------
 
 
