@@ -325,6 +325,41 @@ def test_contribution_converged_separation():
     )
 
 
+def test_an_unsampled_margin_does_not_pass_the_convergence_check():
+    # The WHAM histogram runs past the outermost window centres by design, so
+    # almost every real PMF has unsampled bins at its ends. Weighting those as
+    # zero made them look like a decayed integrand, and the check passed
+    # without ever testing the data - exactly where the windows fall short.
+    x = np.linspace(0.0, 1.0, 101)
+    pmf = -50.0 * x  # integrand rises to the high edge: not bracketed
+    assert not fe.contribution_converged(x, pmf, cv_type="rmsd", force_constant=0.0)
+
+    with_margin = np.concatenate([pmf, [np.inf, np.inf]])
+    x_with_margin = np.linspace(0.0, 1.02, 103)
+
+    assert not fe.contribution_converged(
+        x_with_margin, with_margin, cv_type="rmsd", force_constant=0.0
+    )
+
+
+def test_a_separation_margin_does_not_pass_the_convergence_check():
+    x = np.linspace(0.9, 3.0, 43)
+    pmf = -10.0 * x  # falls all the way to r*, so the integrand never decays
+    unsampled = pmf.copy()
+    unsampled[-2:] = np.inf
+
+    assert not fe.contribution_converged(
+        x, unsampled, cv_type="separation", force_constant=0.0
+    )
+
+
+def test_a_pmf_with_too_few_sampled_bins_is_not_converged():
+    x = np.linspace(0.0, 1.0, 5)
+    pmf = np.array([np.inf, np.inf, 1.0, np.inf, np.inf])
+
+    assert not fe.contribution_converged(x, pmf, cv_type="rmsd", force_constant=0.0)
+
+
 def test_binding_free_energy_is_sum():
     assert fe.binding_free_energy(-8.7, -0.5, -19.4, 7.9) == pytest.approx(
         -8.7 - 0.5 - 19.4 + 7.9

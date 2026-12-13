@@ -333,11 +333,22 @@ def contribution_converged(
     """
     beta = _beta(temperature)
     cv = np.asarray(cv, dtype=float)
-    pmf = _finite_pmf(np.asarray(pmf, dtype=float))
+    pmf = np.asarray(pmf, dtype=float)
+
+    # Judge the first and last *sampled* bins. Zero-weighting an unsampled bin
+    # is right for the integrals, but here it would decide the verdict: the
+    # weight is exp(-beta*inf) = 0.0, which is finite and so survives into
+    # _ends_decayed, where it cannot be told apart from an integrand that
+    # genuinely decayed. The histogram runs past the outermost window centres by
+    # design, so nearly every PMF has such a margin and would pass untested.
+    sampled = np.isfinite(pmf)
+    cv, pmf = cv[sampled], pmf[sampled]
+    if cv.size < 2:
+        return False
 
     if cv_type == "separation":
         if r_star is None:
-            r_star = float(cv[np.isfinite(pmf)].max())  # last sampled point
+            r_star = float(cv.max())  # last sampled point
         _, w_star = _r_star_point(cv, pmf, r_star)
         selection = cv <= r_star
         checks = [np.exp(-beta * (pmf[selection] - w_star))]
