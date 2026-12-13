@@ -131,6 +131,14 @@ class Window(SimulationRunner):
         spec.dump(self.base_dir / WINDOW_SPEC_FILENAME)
 
     def is_complete(self) -> bool:
+        """Whether this window has a result on disk.
+
+        The result file is written last, after the timeseries, and atomically -
+        so it exists only once the window has finished and everything it refers
+        to is already beside it. Its presence is therefore the whole test;
+        parsing it to re-check what it says would only guard against states the
+        write path no longer produces.
+        """
         return (self.base_dir / RESULT_FILENAME).exists()
 
     def job_spec(self) -> JobSpec:

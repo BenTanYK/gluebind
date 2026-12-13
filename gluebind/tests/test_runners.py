@@ -27,6 +27,7 @@ from gluebind.config import (
 )
 from gluebind.runners import Calculation, enumerate_centres, format_label
 from gluebind.simulation import WindowSpec
+from gluebind.tests.conftest import fake_window_command
 
 INPUTS = {
     "target": {"prm7": "t.prm7", "rst7": "t.rst7"},
@@ -62,8 +63,9 @@ def _spec_builder(*, cv_type, stage_name, dof, cv_centre, replicate, boresch_eq_
 
 
 def _trivial_command():
-    # Runs in the replicate's work dir; writing result.json marks it complete.
-    return [sys.executable, "-c", "open('result.json', 'w').write('{}')"]
+    # Runs in the replicate's work dir; writing a result that matches the
+    # window's own spec marks it complete, as the real worker's does.
+    return fake_window_command()
 
 
 def _fake_pmf(stage):
@@ -1714,6 +1716,30 @@ def test_anchors_cannot_change_once_anything_has_used_them(tmp_path, used):
     )
     with pytest.raises(ValueError, match="config_hash mismatch"):
         calc._load_or_init_state()
+
+
+def _window(tmp_path):
+    from gluebind.runners.window import Window
+
+    return Window(
+        tmp_path / "receptor_bound" / "run_01" / "0.4A",
+        cv_type="rmsd",
+        stage_name="receptor_bound",
+        dof=None,
+        centre=0.4,
+        replicate=1,
+        spec_builder=_spec_builder,
+    )
+
+
+def test_a_window_is_complete_once_its_result_is_there(tmp_path):
+    window = _window(tmp_path)
+    window.base_dir.mkdir(parents=True, exist_ok=True)
+    assert not window.is_complete()
+
+    (window.base_dir / "result.json").write_text("{}")
+
+    assert window.is_complete()
 
 
 def _locking_calc(tmp_path):

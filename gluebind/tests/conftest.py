@@ -113,6 +113,22 @@ def wham_binary() -> str:
     return exe
 
 
+# Stands in for the window worker in tests that need a window to *complete*
+# without running any MD. Leaves what a real worker leaves, in the same order:
+# the timeseries, then the result that marks the window done.
+_FAKE_WINDOW_WORKER = (
+    "open('cv_timeseries.dat','w').write('0.0 0.0\\n');"
+    "open('result.json','w').write('{}')"
+)
+
+
+def fake_window_command() -> list[str]:
+    """A ``command_factory`` whose job marks its window complete, as MD would."""
+    import sys
+
+    return [sys.executable, "-c", _FAKE_WINDOW_WORKER]
+
+
 def _has_cuda() -> bool:
     try:
         from openmm import Platform

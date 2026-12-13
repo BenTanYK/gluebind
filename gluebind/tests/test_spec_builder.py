@@ -2,7 +2,6 @@
 the runner. The MDAnalysis resolver (build_restraint_context) is integration-only."""
 
 import dataclasses
-import sys
 
 import numpy as np
 import pytest
@@ -12,6 +11,7 @@ from gluebind.backend import LocalBackend, Scheduler
 from gluebind.runners import Calculation
 from gluebind.simulation import WindowSpec
 from gluebind.spec_builder import BulkTarget, RestraintContext
+from gluebind.tests.conftest import fake_window_command
 
 INPUTS = {
     "target": {"prm7": "t.prm7", "rst7": "t.rst7"},
@@ -742,11 +742,7 @@ def test_spec_builder_drives_runner(tmp_path):
         cfg,
         LocalBackend(),
         builder,
-        command_factory=lambda: [
-            sys.executable,
-            "-c",
-            "open('result.json','w').write('{}')",
-        ],
+        command_factory=fake_window_command,
         stage_centres={1: {"thetaA": [1.0], "separation": [1.5]}},
     )
     calc.run(
