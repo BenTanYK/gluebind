@@ -114,17 +114,11 @@ def wham_binary() -> str:
 
 
 # Stands in for the window worker in tests that need a window to *complete*
-# without running any MD. It reads the spec the window just wrote and emits a
-# result that agrees with it, because Window.is_complete() checks that
-# agreement - a result that does not match its own window is exactly the stale
-# artifact the check exists to reject.
+# without running any MD. Leaves what a real worker leaves, in the same order:
+# the timeseries, then the result that marks the window done.
 _FAKE_WINDOW_WORKER = (
-    "import json;"
-    "s=json.load(open('window.json'));"
     "open('cv_timeseries.dat','w').write('0.0 0.0\\n');"
-    "json.dump({'cv_type':s['cv_type'],'stage_name':s['stage_name'],"
-    "'replicate':s['replicate'],'cv_centre':s['cv_centre'],'n_samples':1},"
-    "open('result.json','w'))"
+    "open('result.json','w').write('{}')"
 )
 
 

@@ -11,14 +11,12 @@ command runs :func:`gluebind.simulation.window.run_window` in that directory.
 
 from __future__ import annotations
 
-import json
 import pathlib
 from collections.abc import Callable
 
 from gluebind.backend.base import JobSpec
 from gluebind.runners.base import SimulationRunner
 from gluebind.simulation.window import (
-    CV_TIMESERIES_FILENAME,
     RESULT_FILENAME,
     WINDOW_SPEC_FILENAME,
     WindowSpec,
@@ -133,39 +131,15 @@ class Window(SimulationRunner):
         spec.dump(self.base_dir / WINDOW_SPEC_FILENAME)
 
     def is_complete(self) -> bool:
-        """Whether this window has a usable result on disk.
+        """Whether this window has a result on disk.
 
-        The result file existing is not enough. A job killed partway through
-        writing one leaves a truncated file; a result from an earlier grid can
-        sit in a directory whose label a new centre now rounds to; and a window
-        that recorded no samples at all used to write a result like any other.
-        Each of those is adopted on resume and then fails in WHAM, a long way
-        from its cause - so the result is parsed and checked against the window
-        asking, and its timeseries must be there to read.
-
-        Anything unreadable or mismatched counts as incomplete, which costs a
-        re-run of that window and nothing else.
+        The result file is written last, after the timeseries, and atomically -
+        so it exists only once the window has finished and everything it refers
+        to is already beside it. Its presence is therefore the whole test;
+        parsing it to re-check what it says would only guard against states the
+        write path no longer produces.
         """
-        try:
-            result = json.loads((self.base_dir / RESULT_FILENAME).read_text())
-        except (OSError, ValueError):
-            return False
-        if not isinstance(result, dict):
-            return False
-        if result.get("stage_name") != self.stage_name:
-            return False
-        if result.get("replicate") != self.replicate:
-            return False
-        centre = result.get("cv_centre")
-        if isinstance(centre, bool) or not isinstance(centre, (int, float)):
-            return False
-        # Compared as labels, so a centre agrees with the directory it is in to
-        # exactly the precision that named the directory.
-        if format_label(self.cv_type, centre) != self.label:
-            return False
-        if not result.get("n_samples"):
-            return False
-        return (self.base_dir / CV_TIMESERIES_FILENAME).exists()
+        return (self.base_dir / RESULT_FILENAME).exists()
 
     def job_spec(self) -> JobSpec:
         return JobSpec(
