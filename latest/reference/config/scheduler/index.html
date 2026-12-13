@@ -1693,6 +1693,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label=" SchedulerConfig">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#gluebind.config.scheduler.SchedulerConfig.dump" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;dump
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gluebind.config.scheduler.SchedulerConfig.load" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;load
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -3316,6 +3344,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label=" SchedulerConfig">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#gluebind.config.scheduler.SchedulerConfig.dump" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;dump
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gluebind.config.scheduler.SchedulerConfig.load" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;load
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -3418,6 +3474,30 @@
 
 
 
+<p><span class="doc-section-title">Methods:</span></p>
+    <ul>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;dump&lt;/span&gt; (&lt;code&gt;gluebind.config.scheduler.SchedulerConfig.dump&lt;/code&gt;)" href="#gluebind.config.scheduler.SchedulerConfig.dump">dump</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Write this configuration to a YAML file, making its parent if needed.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;load&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-classmethod&quot;&gt;&lt;code&gt;classmethod&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;gluebind.config.scheduler.SchedulerConfig.load&lt;/code&gt;)" href="#gluebind.config.scheduler.SchedulerConfig.load">load</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Load this configuration from a YAML file.</p>
+            </div>
+          </li>
+    </ul>
+
+
 
 
 
@@ -3432,6 +3512,137 @@
 
 
 
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="gluebind.config.scheduler.SchedulerConfig.dump" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">dump</span>
+
+
+<a href="#gluebind.config.scheduler.SchedulerConfig.dump" class="headerlink" title="Permanent link">#</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">dump</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="pathlib.Path">Path</span></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Write this configuration to a YAML file, making its parent if needed.</p>
+<p><code>path</code> names the file, as it does for every other <code>dump</code> in the
+package - the caller joins any conventional filename itself
+(<code>SLURM_CONFIG_FILENAME</code>, <code>GRID_ENGINE_CONFIG_FILENAME</code>).</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>gluebind/config/scheduler.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-49">49</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-50">50</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-51">51</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-52">52</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-53">53</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-54">54</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-55">55</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-56">56</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-57">57</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-58">58</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-59">59</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-60">60</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-61">61</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-62">62</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-63">63</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-64">64</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.config.scheduler.SchedulerConfig.dump--source--__span-0-49"><a id="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-49" name="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-49"></a><span class="k">def</span><span class="w"> </span><span class="nf">dump</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">:</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.dump--source--__span-0-50"><a id="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-50" name="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-50"></a><span class="w">    </span><span class="sd">"""Write this configuration to a YAML file, making its parent if needed.</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.dump--source--__span-0-51"><a id="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-51" name="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-51"></a>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.dump--source--__span-0-52"><a id="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-52" name="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-52"></a><span class="sd">    ``path`` names the file, as it does for every other ``dump`` in the</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.dump--source--__span-0-53"><a id="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-53" name="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-53"></a><span class="sd">    package - the caller joins any conventional filename itself</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.dump--source--__span-0-54"><a id="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-54" name="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-54"></a><span class="sd">    (``SLURM_CONFIG_FILENAME``, ``GRID_ENGINE_CONFIG_FILENAME``).</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.dump--source--__span-0-55"><a id="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-55" name="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-55"></a><span class="sd">    """</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.dump--source--__span-0-56"><a id="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-56" name="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-56"></a>    <span class="n">path</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.dump--source--__span-0-57"><a id="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-57" name="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-57"></a>    <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.dump--source--__span-0-58"><a id="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-58" name="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-58"></a>        <span class="k">raise</span> <span class="ne">IsADirectoryError</span><span class="p">(</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.dump--source--__span-0-59"><a id="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-59" name="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-59"></a>            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> is a directory; dump() writes one file, so name it - "</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.dump--source--__span-0-60"><a id="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-60" name="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-60"></a>            <span class="s2">"e.g. path / SLURM_CONFIG_FILENAME"</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.dump--source--__span-0-61"><a id="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-61" name="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-61"></a>        <span class="p">)</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.dump--source--__span-0-62"><a id="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-62" name="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-62"></a>    <span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.dump--source--__span-0-63"><a id="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-63" name="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-63"></a>    <span class="n">path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">yaml</span><span class="o">.</span><span class="n">safe_dump</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(),</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.dump--source--__span-0-64"><a id="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-64" name="gluebind.config.scheduler.SchedulerConfig.dump--source--__codelineno-0-64"></a>    <span class="k">return</span> <span class="n">path</span>
+</span></code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="gluebind.config.scheduler.SchedulerConfig.load" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">load</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-classmethod"><code>classmethod</code></small>
+  </span>
+
+<a href="#gluebind.config.scheduler.SchedulerConfig.load" class="headerlink" title="Permanent link">#</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">load</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="gluebind.config.scheduler.T">T</span></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Load this configuration from a YAML file.</p>
+<p>A file, not a directory: it is what the user wrote, what the CLI's
+<code>--backend</code> flag takes, and the only form that works for a YAML under
+any name of the user's choosing.</p>
+<p>An empty file is refused rather than read as "every default": a
+truncated or half-written scheduler config would otherwise resolve
+quietly to a default partition and submit there.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>gluebind/config/scheduler.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-66">66</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-67">67</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-68">68</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-69">69</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-70">70</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-71">71</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-72">72</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-73">73</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-74">74</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-75">75</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-76">76</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-77">77</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-78">78</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-79">79</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-80">80</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-81">81</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-82">82</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-83">83</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-84">84</a></span>
+<span class="normal"><a href="#gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-85">85</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.config.scheduler.SchedulerConfig.load--source--__span-0-66"><a id="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-66" name="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-66"></a><span class="nd">@classmethod</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.load--source--__span-0-67"><a id="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-67" name="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-67"></a><span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">(</span><span class="bp">cls</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">T</span><span class="p">],</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">T</span><span class="p">:</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.load--source--__span-0-68"><a id="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-68" name="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-68"></a><span class="w">    </span><span class="sd">"""Load this configuration from a YAML file.</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.load--source--__span-0-69"><a id="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-69" name="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-69"></a>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.load--source--__span-0-70"><a id="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-70" name="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-70"></a><span class="sd">    A file, not a directory: it is what the user wrote, what the CLI's</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.load--source--__span-0-71"><a id="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-71" name="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-71"></a><span class="sd">    ``--backend`` flag takes, and the only form that works for a YAML under</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.load--source--__span-0-72"><a id="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-72" name="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-72"></a><span class="sd">    any name of the user's choosing.</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.load--source--__span-0-73"><a id="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-73" name="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-73"></a>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.load--source--__span-0-74"><a id="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-74" name="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-74"></a><span class="sd">    An empty file is refused rather than read as "every default": a</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.load--source--__span-0-75"><a id="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-75" name="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-75"></a><span class="sd">    truncated or half-written scheduler config would otherwise resolve</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.load--source--__span-0-76"><a id="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-76" name="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-76"></a><span class="sd">    quietly to a default partition and submit there.</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.load--source--__span-0-77"><a id="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-77" name="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-77"></a><span class="sd">    """</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.load--source--__span-0-78"><a id="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-78" name="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-78"></a>    <span class="n">path</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.load--source--__span-0-79"><a id="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-79" name="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-79"></a>    <span class="n">data</span> <span class="o">=</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_load</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.load--source--__span-0-80"><a id="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-80" name="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-80"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.load--source--__span-0-81"><a id="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-81" name="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-81"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.load--source--__span-0-82"><a id="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-82" name="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-82"></a>            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> does not hold a scheduler configuration: expected a "</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.load--source--__span-0-83"><a id="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-83" name="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-83"></a>            <span class="sa">f</span><span class="s2">"YAML mapping, found </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.load--source--__span-0-84"><a id="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-84" name="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-84"></a>        <span class="p">)</span>
+</span><span id="gluebind.config.scheduler.SchedulerConfig.load--source--__span-0-85"><a id="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-85" name="gluebind.config.scheduler.SchedulerConfig.load--source--__codelineno-0-85"></a>    <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="o">**</span><span class="n">data</span><span class="p">)</span>
+</span></code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
 
 
 
