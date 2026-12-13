@@ -85,6 +85,7 @@ def context_from_data(data: dict) -> RestraintContext:
             to_complex=list(value["to_complex"]),
             held=[(str(n), list(a)) for n, a in value.get("held", [])],
             always_on=[AlwaysOn(**item) for item in value.get("always_on", [])],
+            solute_atoms=value["solute_atoms"],
         )
         for name, value in data["rmsd_bulk"].items()
     }

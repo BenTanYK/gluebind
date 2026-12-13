@@ -94,6 +94,7 @@ def _context(coordinates: str = "complex.rst7") -> RestraintContext:
                 to_complex=[20, 21, 22, 23],
                 held=[("held", [3])],
                 always_on=[always],
+                solute_atoms=1663,
             )
         },
         always_on=[always],
@@ -114,11 +115,14 @@ def test_the_round_trip_fixture_leaves_no_field_at_its_default():
     dataclass but not to the loader is written and silently dropped - and the
     round trip above passes anyway if the fixture left it at its default, since
     the default survives the drop. That is how ``complex_solute_atoms`` was
-    lost, which quietly disabled ``strip_solvent`` for every window.
+    lost, which quietly disabled ``strip_solvent`` for every window, and then
+    how ``BulkTarget.solute_atoms`` was lost after it, which sent bulk windows
+    the complex's count instead of their own.
 
     Requiring the fixture to set every field is what makes the round trip
     meaningful: a new field fails here until it is populated, and then fails
-    the round trip until the loader reads it.
+    the round trip until the loader reads it. Nested dataclasses are checked
+    too - the second bug lived in one.
     """
     context = _context()
     defaults = RestraintContext(
@@ -135,6 +139,13 @@ def test_the_round_trip_fixture_leaves_no_field_at_its_default():
         field.name
         for field in dataclasses.fields(context)
         if getattr(context, field.name) == getattr(defaults, field.name)
+    ]
+    bulk_defaults = BulkTarget("", "", [], to_complex=[])
+    at_default += [
+        f"rmsd_bulk[{name!r}].{field.name}"
+        for name, bulk in context.rmsd_bulk.items()
+        for field in dataclasses.fields(bulk)
+        if getattr(bulk, field.name) == getattr(bulk_defaults, field.name)
     ]
     assert not at_default, (
         f"fields left at their default in _context(): {at_default}. Populate "

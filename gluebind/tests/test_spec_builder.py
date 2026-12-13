@@ -94,6 +94,25 @@ def test_no_window_strips_when_stripping_is_off():
     assert spec.trajectory_solute_atoms is None
 
 
+def test_a_bulk_window_without_its_own_count_refuses_to_strip():
+    # Falling back to the complex's count here is what wrote bulk trajectories
+    # that no topology matches, and nothing noticed until someone opened one.
+    config = _config()
+    config.sampling.strip_solvent = "windows"
+    context = dataclasses.replace(_context(), complex_solute_atoms=3390)
+    builder = SpecBuilder(context, config)
+
+    with pytest.raises(ValueError, match="no recorded solute atom count"):
+        builder(
+            cv_type="rmsd",
+            stage_name="receptor_bulk",
+            dof=None,
+            cv_centre=1.0,
+            replicate=1,
+            boresch_eq_values={},
+        )
+
+
 def test_only_the_first_n_replicates_save_a_trajectory():
     # trajectory_replicates is a count: the first N replicates keep their
     # window trajectories and the rest discard them, which is the saving.

@@ -157,19 +157,26 @@ class SpecBuilder:
 
     # -- shared bits ---------------------------------------------------------
 
-    def _trajectory_solute_atoms(self, solute_atoms: int | None) -> int | None:
+    def _trajectory_solute_atoms(self, bulk: "BulkTarget | None") -> int | None:
         """Leading atoms this window's trajectory keeps, or None to keep all.
 
         A window runs in the full solvated topology either way - the solvent is
-        the simulation. Only what is *written* is subsetted, against the count
-        for the topology this window runs in: its own for a bulk window, the
-        complex's otherwise.
+        the simulation. Only what is *written* is subsetted, and it must be
+        subsetted against the topology this window runs in: a bulk window's own
+        count, the complex's otherwise. Taking the complex's count for a bulk
+        window writes a trajectory that no topology matches, and nothing
+        downstream would notice until someone tried to open it.
         """
         if self.config.sampling.strip_solvent == "none":
             return None
-        if solute_atoms is None:
-            return self.ctx.complex_solute_atoms
-        return solute_atoms
+        count = self.ctx.complex_solute_atoms if bulk is None else bulk.solute_atoms
+        if count is None:
+            where = "the complex" if bulk is None else f"bulk target {bulk.topology}"
+            raise ValueError(
+                f"cannot strip this window's trajectory: {where} has no recorded "
+                "solute atom count"
+            )
+        return count
 
     def _common(
         self,
@@ -177,8 +184,9 @@ class SpecBuilder:
         stage_name: str,
         replicate: int,
         *,
-        solute_atoms: int | None = None,
+        bulk: "BulkTarget | None" = None,
     ) -> dict:
+        """``bulk`` is the target a bulk window runs in; None means the complex."""
         s = self.config.sampling
         schedule = s.for_cv(cv_type, stage_name)
         return {
@@ -197,7 +205,7 @@ class SpecBuilder:
             # The first N replicates keep their trajectories; the rest discard
             # them, which is the whole saving.
             "save_trajectory": replicate <= s.trajectory_replicates,
-            "trajectory_solute_atoms": self._trajectory_solute_atoms(solute_atoms),
+            "trajectory_solute_atoms": self._trajectory_solute_atoms(bulk),
         }
 
     @staticmethod
@@ -283,7 +291,7 @@ class SpecBuilder:
         region, state = stage_name.rsplit("_", 1)
         k = self.config.sampling.rmsd.force_constant
 
-        solute_atoms = None  # a bound window runs in the complex topology
+        bulk = None  # a bound window runs in the complex topology
         if state == "bound":
             topology = self.ctx.complex_topology
             coordinates = self.ctx.complex_coordinates
@@ -305,7 +313,6 @@ class SpecBuilder:
             bulk = self.ctx.rmsd_bulk[region]
             topology = bulk.topology
             coordinates = bulk.coordinates
-            solute_atoms = bulk.solute_atoms
             rmsd = [
                 self._rmsd_entry(name, atoms, k, None, bulk.reference_atoms(atoms))
                 for name, atoms in bulk.held  # earlier same-protein regions held fixed
@@ -326,7 +333,7 @@ class SpecBuilder:
             coordinates=coordinates,
             reference_coordinates=self.ctx.complex_coordinates,
             restraints={"rmsd": rmsd},
-            **self._common("rmsd", stage_name, replicate, solute_atoms=solute_atoms),
+            **self._common("rmsd", stage_name, replicate, bulk=bulk),
         )
 
     def _separation(self, cv_centre, replicate, boresch_eq_values) -> WindowSpec:
@@ -747,6 +754,7 @@ def _resolve_rmsd_regions(config, prepared, cmap, glue_indices, assign, complex_
                 receptor_bulk,
                 assign == "receptor",
                 to_complex["receptor"],
+                prepared.receptor_bulk_solute_atoms,
                 atom_selection=whole,
             ),
             "target": _bulk_target(
@@ -755,6 +763,7 @@ def _resolve_rmsd_regions(config, prepared, cmap, glue_indices, assign, complex_
                 target_bulk,
                 assign == "target",
                 to_complex["target"],
+                prepared.target_bulk_solute_atoms,
                 atom_selection=whole,
             ),
         }
@@ -929,6 +938,7 @@ def _bulk_target(
     bulk_universe,
     include_glue,
     to_complex: list[int],
+    solute_atoms: int,
     atom_selection: str = "name CA",
 ) -> BulkTarget:
     selection = atom_selection
@@ -936,5 +946,9 @@ def _bulk_target(
         selection = f"({selection}) or (resname MOL and not name H*)"
     atoms = [int(i) for i in bulk_universe.select_atoms(selection).indices]
     return BulkTarget(
-        topology=prm7, coordinates=rst7, atoms=atoms, to_complex=to_complex
+        topology=prm7,
+        coordinates=rst7,
+        atoms=atoms,
+        to_complex=to_complex,
+        solute_atoms=solute_atoms,
     )
