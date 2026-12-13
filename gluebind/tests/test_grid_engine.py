@@ -237,3 +237,97 @@ def test_grid_engine_submission_bookkeeping_is_thread_safe(tmp_path, monkeypatch
     for thread in threads:
         thread.join()
     assert len(handles) == len(set(handles)) == len(backend._submitted_at) == 20
+
+
+_EQW_QSTAT = """job-ID prior name user state submit/start at queue slots ja-task-ID
+-------------------------------------------------------------------------------
+7 0.1 win_1 user Eqw 09/07/2026 10:00:00 1
+"""
+
+_QSTAT_J = """job_number:                 7
+error reason    1:          09/07/2026 10:00:01 [1001:4242]: can't open output
+                            file "/scratch/gone/win_1.out": No such file
+"""
+
+
+def _errored_backend(monkeypatch, calls, *, qstat_j=_QSTAT_J):
+    """A backend whose qstat shows one Eqw job, recording every command run."""
+
+    class Completed:
+        returncode = 0
+        stdout = qstat_j
+        stderr = ""
+
+    def fake_run(cmd, *args, **kwargs):
+        calls.append(list(cmd))
+        return Completed()
+
+    monkeypatch.setattr("gluebind.backend.grid_engine.subprocess.run", fake_run)
+    backend = GridEngineBackend(GridEngineConfig(), clock=lambda: 0)
+    monkeypatch.setattr(
+        backend,
+        "_visible_job_states",
+        lambda: GridEngineBackend._parse_qstat(_EQW_QSTAT),
+    )
+    return backend
+
+
+def test_an_errored_job_is_deleted_from_the_queue(monkeypatch):
+    # Grid Engine leaves a launch-failed job in Eqw indefinitely. Reporting it
+    # terminal without deleting it lets a later run resubmit the window while the
+    # old job can still be released by hand into the same directory.
+    calls = []
+    backend = _errored_backend(monkeypatch, calls)
+    assert backend.poll(["7"]) == {"7": JobState.FAILED}
+    assert ["qdel", "7"] in calls
+
+
+def test_an_errored_job_is_only_deleted_once(monkeypatch):
+    # qstat lags qdel, so the next poll may still show the job.
+    calls = []
+    backend = _errored_backend(monkeypatch, calls)
+    backend.poll(["7"])
+    backend.poll(["7"])
+    assert calls.count(["qdel", "7"]) == 1
+
+
+def test_the_launch_failure_reason_is_logged_before_the_job_goes(monkeypatch, caplog):
+    # qdel takes the reason with the job, and the job's own *.out cannot hold it
+    # because the job never started - so it has to be read first.
+    calls = []
+    backend = _errored_backend(monkeypatch, calls)
+    with caplog.at_level("ERROR", logger="gluebind.backend.grid_engine"):
+        backend.poll(["7"])
+    assert "can't open output" in caplog.text
+    reason_index = calls.index(["qstat", "-j", "7"])
+    assert reason_index < calls.index(["qdel", "7"])
+
+
+def test_a_job_that_errored_with_no_readable_reason_is_still_deleted(monkeypatch):
+    calls = []
+    backend = _errored_backend(monkeypatch, calls, qstat_j="job_number: 7\n")
+    assert backend.poll(["7"]) == {"7": JobState.FAILED}
+    assert ["qdel", "7"] in calls
+
+
+def test_a_poll_does_not_raise_when_qdel_cannot_be_run(monkeypatch):
+    # A backend poll must not raise over a job that has already failed.
+    def boom(cmd, *args, **kwargs):
+        raise OSError("qdel: command not found")
+
+    monkeypatch.setattr("gluebind.backend.grid_engine.subprocess.run", boom)
+    backend = GridEngineBackend(GridEngineConfig(), clock=lambda: 0)
+    monkeypatch.setattr(
+        backend,
+        "_visible_job_states",
+        lambda: GridEngineBackend._parse_qstat(_EQW_QSTAT),
+    )
+    assert backend.poll(["7"]) == {"7": JobState.FAILED}
+
+
+def test_a_healthy_job_is_never_deleted(monkeypatch):
+    calls = []
+    backend = _errored_backend(monkeypatch, calls)
+    monkeypatch.setattr(backend, "_visible_job_states", lambda: {"7": JobState.RUNNING})
+    backend.poll(["7"])
+    assert not any(call[0] == "qdel" for call in calls)

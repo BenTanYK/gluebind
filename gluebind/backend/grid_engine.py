@@ -18,6 +18,9 @@ from gluebind.backend.base import (
     run_status_query,
 )
 from gluebind.config.grid_engine import GridEngineConfig
+from gluebind.logutil import get_logger
+
+logger = get_logger("backend.grid_engine")
 
 
 class GridEngineBackend(Backend):
@@ -37,6 +40,9 @@ class GridEngineBackend(Backend):
         self._sleep = sleep  # waits between retries of a failed qstat
         self._submitted_at: dict[JobHandle, float] = {}
         self._seen: set[JobHandle] = set()
+        # Handles already deleted by _discard_errored, so a later poll that still
+        # sees them (qstat lags qdel) does not report the reason a second time.
+        self._errored: set[JobHandle] = set()
         self._lock = threading.Lock()
 
     def submit(self, spec: JobSpec) -> JobHandle:
@@ -76,15 +82,31 @@ class GridEngineBackend(Backend):
         return match.group(1)
 
     def poll(self, handles: list[JobHandle]) -> dict[JobHandle, JobState]:
-        """Report visible Grid Engine states, with a submission visibility grace."""
+        """Report visible Grid Engine states, with a submission visibility grace.
+
+        A job reported ``FAILED`` is also deleted from the queue. Grid Engine
+        leaves a launch-failed job sitting in ``Eqw`` indefinitely - it has not
+        finished and it will not start again without ``qmod -cj`` - so calling it
+        terminal while leaving it in the queue is a claim the queue does not
+        support: the driver writes the window off, a later run resubmits it, and
+        whoever clears the old job by hand then has two processes writing one
+        directory. Deleting it makes the verdict true.
+        """
         visible = self._visible_job_states()
         now = self._clock()
         result: dict[JobHandle, JobState] = {}
+        to_discard: list[JobHandle] = []
         with self._lock:
             for handle in handles:
                 if handle in visible:
                     self._seen.add(handle)
                     result[handle] = visible[handle]
+                    if (
+                        visible[handle] is JobState.FAILED
+                        and handle not in self._errored
+                    ):
+                        self._errored.add(handle)
+                        to_discard.append(handle)
                 elif handle in self._seen:
                     result[handle] = JobState.FINISHED
                 elif (
@@ -95,7 +117,49 @@ class GridEngineBackend(Backend):
                     result[handle] = JobState.RUNNING
                 else:
                     result[handle] = JobState.FINISHED
+        # Outside the lock: these shell out, and nothing above depends on them.
+        for handle in to_discard:
+            self._discard_errored(handle)
         return result
+
+    def _discard_errored(self, handle: JobHandle) -> None:
+        """Log why a job errored, then delete it from the queue.
+
+        The reason is read first because ``qdel`` takes it with the job - and it
+        is usually the whole diagnosis (an unwritable output path, a resource
+        request no queue can satisfy), which the job's own ``*.out`` cannot hold
+        because the job never started. Both commands are best-effort: a backend
+        poll must not raise over a job that has already failed.
+        """
+        reason = self._error_reason(handle)
+        logger.error(
+            "grid engine job %s failed to launch and has been deleted from the queue%s",
+            handle,
+            f": {reason}" if reason else "",
+        )
+        try:
+            subprocess.run(["qdel", handle], check=False, capture_output=True)
+        except OSError:  # qdel missing or not executable
+            logger.exception("could not run qdel for job %s", handle)
+
+    @staticmethod
+    def _error_reason(handle: JobHandle) -> str:
+        """The ``error reason`` lines of ``qstat -j`` for one job, or ``""``."""
+        try:
+            proc = subprocess.run(
+                ["qstat", "-j", handle],
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+        except OSError:
+            return ""
+        lines = [
+            line.strip()
+            for line in proc.stdout.splitlines()
+            if "error reason" in line.lower()
+        ]
+        return " ".join(lines)
 
     def _visible_job_states(self) -> dict[JobHandle, JobState]:
         stdout = run_status_query(
