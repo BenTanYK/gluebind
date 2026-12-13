@@ -57,14 +57,100 @@ def test_is_structured():
     assert not is_structured("-") and not is_structured("T")
 
 
+def _helix_universe(n_residues=8, caps=True):
+    """A small poly-alanine on a helical path, optionally ACE/NME-capped.
+
+    The coordinates only have to be non-degenerate - these tests check which
+    residues DSSP is asked about, not which codes come back.
+    """
+    import MDAnalysis as mda
+
+    spec = []
+    if caps:
+        spec.append(("ACE", ["CH3", "C", "O"]))
+    spec += [("ALA", ["N", "CA", "C", "O", "CB"]) for _ in range(n_residues)]
+    if caps:
+        spec.append(("NME", ["N", "CH3"]))
+
+    names, resnames, resids, counts, positions = [], [], [], [], []
+    for index, (resname, atoms) in enumerate(spec):
+        resnames.append(resname)
+        resids.append(index + 1)
+        counts.append(len(atoms))
+        for offset, atom in enumerate(atoms):
+            turn = np.deg2rad(100.0) * (index + offset / len(atoms))
+            names.append(atom)
+            positions.append(
+                [2.3 * np.cos(turn), 2.3 * np.sin(turn), 1.5 * (index + offset / 5)]
+            )
+
+    universe = mda.Universe.empty(
+        n_atoms=len(names),
+        n_residues=len(resnames),
+        atom_resindex=np.repeat(np.arange(len(resnames)), counts),
+        trajectory=True,
+    )
+    universe.add_TopologyAttr("name", names)
+    universe.add_TopologyAttr("resname", resnames)
+    universe.add_TopologyAttr("resid", resids)
+    universe.atoms.positions = np.array(positions, dtype=np.float32)
+    return universe
+
+
+def test_a_capped_chain_is_assigned_without_its_caps():
+    """ACE/NME count as protein but have no CA, which used to break DSSP."""
+    from gluebind.selection.dssp import secondary_structure
+
+    universe = _helix_universe(n_residues=8, caps=True)
+    codes = secondary_structure(universe)
+
+    # Caps are resids 1 and 10; the real residues are 2-9.
+    assert sorted(codes) == list(range(2, 10))
+
+
+def test_caps_do_not_change_the_assignment_of_the_residues_they_flank():
+    from gluebind.selection.dssp import secondary_structure
+
+    capped = secondary_structure(_helix_universe(n_residues=8, caps=True))
+    bare = secondary_structure(_helix_universe(n_residues=8, caps=False))
+
+    # The bare chain is numbered from 1, the capped one from 2.
+    assert [capped[resid] for resid in sorted(capped)] == [
+        bare[resid] for resid in sorted(bare)
+    ]
+
+
+def test_codes_that_do_not_match_the_residues_are_refused(monkeypatch):
+    """A silent mismatch would label every later residue wrongly."""
+    from gluebind.selection.dssp import secondary_structure
+
+    class TooFewCodes:
+        def __init__(self, atoms):
+            self.results = types.SimpleNamespace(dssp=[["H", "H"]])
+
+        def run(self):
+            return self
+
+    analysis = types.ModuleType("MDAnalysis.analysis")
+    dssp = types.ModuleType("MDAnalysis.analysis.dssp")
+    dssp.DSSP = TooFewCodes
+    monkeypatch.setitem(sys.modules, "MDAnalysis.analysis", analysis)
+    monkeypatch.setitem(sys.modules, "MDAnalysis.analysis.dssp", dssp)
+
+    with pytest.raises(ValueError, match="2 codes for 8 residues"):
+        secondary_structure(_helix_universe(n_residues=8, caps=True))
+
+
 def test_secondary_structure_and_structured_residues_use_first_dssp_frame(monkeypatch):
     """Keep the MDAnalysis adapter covered without opening a trajectory."""
     from gluebind.selection.dssp import secondary_structure, structured_residues
 
     class FakeDSSP:
-        def __init__(self, universe):
-            self.universe = universe
-            self.results = types.SimpleNamespace(dssp=[["H", "T", "E"]])
+        def __init__(self, atoms):
+            self.atoms = atoms
+            self.results = types.SimpleNamespace(
+                dssp=[list("HTEHTEHT"), list("EEEEEEEE")]
+            )
 
         def run(self):
             return self
@@ -74,11 +160,12 @@ def test_secondary_structure_and_structured_residues_use_first_dssp_frame(monkey
     dssp.DSSP = FakeDSSP
     monkeypatch.setitem(sys.modules, "MDAnalysis.analysis", analysis)
     monkeypatch.setitem(sys.modules, "MDAnalysis.analysis.dssp", dssp)
-    universe = types.SimpleNamespace(
-        select_atoms=lambda selection: types.SimpleNamespace(resids=[10, 11, 12])
+
+    universe = _helix_universe(n_residues=8, caps=False)
+    assert secondary_structure(universe) == dict(
+        zip(range(1, 9), "HTEHTEHT", strict=True)
     )
-    assert secondary_structure(universe) == {10: "H", 11: "T", 12: "E"}
-    assert structured_residues(universe) == [10, 12]
+    assert structured_residues(universe) == [1, 3, 4, 6, 7]
 
 
 def test_compute_rmsf_runs_alignment_and_returns_resids(monkeypatch):
