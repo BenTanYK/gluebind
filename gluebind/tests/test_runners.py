@@ -162,6 +162,52 @@ def test_enumerate_two_phase_separation():
     assert max(centres) <= 3.0
 
 
+def _two_phase(**overrides):
+    return WindowSampling(
+        **{
+            "force_constant": 10.0,
+            "sampling_time_ns": 30.0,
+            "window_min": 0.9,
+            "window_max": 3.0,
+            "window_spacing": 0.05,
+            "coarse_from": 2.1,
+            "coarse_spacing": 0.1,
+            **overrides,
+        }
+    )
+
+
+def test_every_window_lies_inside_the_requested_interval():
+    # Each of these used to put windows outside [window_min, window_max]: the
+    # grid was built from coarse_from, which is not a bound.
+    for schedule in (
+        _two_phase(window_min=2.5),  # starts above the transition point
+        _two_phase(window_max=1.8),  # ends below it
+        _two_phase(window_max=2.73),  # off both grids
+        _two_phase(window_min=2.1),  # exactly on it
+    ):
+        centres = enumerate_centres(schedule)
+        assert centres, f"no windows at all for window_max {schedule.window_max}"
+        assert min(centres) >= schedule.window_min - 1e-9
+        assert max(centres) <= schedule.window_max + 1e-9
+
+
+def test_a_grid_starting_past_the_transition_is_coarse_throughout():
+    # Below window_min there is nothing to resolve finely, so the fine phase is
+    # dropped rather than being started from the wrong end.
+    centres = enumerate_centres(_two_phase(window_min=2.5))
+
+    assert centres[0] == 2.5
+    assert centres == [round(2.5 + i * 0.1, 4) for i in range(len(centres))]
+
+
+def test_a_grid_ending_before_the_transition_is_fine_throughout():
+    centres = enumerate_centres(_two_phase(window_max=1.8))
+
+    assert centres[0] == 0.9 and centres[-1] == 1.8
+    assert centres[1] == pytest.approx(0.95)
+
+
 def test_separation_schedule_enumerates_with_an_explicit_window_min():
     from gluebind.config.sampling import SamplingConfig
 

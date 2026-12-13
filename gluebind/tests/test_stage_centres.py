@@ -59,6 +59,55 @@ def test_boresch_centres_respects_spacing():
     assert centres[-1] >= 0.5
 
 
+def test_an_angle_grid_stays_within_zero_to_pi():
+    # An angle cannot exceed pi, so a window centred past it can never be
+    # reached: the bias is a plain harmonic (no periodic wrap, unlike the
+    # dihedrals), so the window would spend its whole sampling time pressed
+    # against the boundary and stretch the WHAM histogram past pi.
+    series = np.linspace(2.688, math.pi, 50)
+    centres = boresch_centres_from_series(series, 0.1)
+
+    assert centres[-1] <= math.pi
+    assert centres[-1] == pytest.approx(3.1)
+    assert centres[0] == pytest.approx(2.6)
+
+
+@pytest.mark.parametrize(
+    "series",
+    [
+        pytest.param(np.linspace(4.0, 4.2, 50), id="above pi"),
+        pytest.param(np.linspace(-0.6, -0.4, 50), id="below zero"),
+    ],
+)
+def test_an_angle_series_outside_zero_to_pi_is_refused(series):
+    # An angle cannot be here, so the series is not the one this DoF should
+    # have. Clamping it to a single window at the boundary would let the stage
+    # run to completion on nonsense. (A *wide* out-of-range series is caught
+    # earlier by the branch-cut guard; these are narrow enough to pass it.)
+    with pytest.raises(ValueError, match=r"\[0, pi\]"):
+        boresch_centres_from_series(series, 0.1)
+
+
+def test_a_dihedral_grid_may_leave_zero_to_pi():
+    # Dihedrals are periodic and their restraint wraps, so unwrapping around
+    # the circular mean is free to put the grid outside [0, pi] - here below
+    # -pi. The angle clamp must not touch them.
+    series = np.linspace(3.0, 3.4, 50)
+    centres = boresch_centres_from_series(series, 0.1, periodic=True)
+
+    assert min(centres) < -math.pi
+    assert all(c < 0 for c in centres)
+
+
+def test_a_grid_does_not_step_past_a_range_that_lands_on_it():
+    # floor(0.6/0.1) is 5 in binary floating point, which used to put a whole
+    # extra window below the observed minimum.
+    centres = boresch_centres_from_series(np.array([0.6, 0.9]), 0.1)
+
+    assert centres[0] == pytest.approx(0.6)
+    assert centres[-1] == pytest.approx(0.9)
+
+
 def test_boresch_centres_periodically_unwrap_dihedral_branch_cut():
     # A dihedral clustered near both -pi and +pi is compact on the circle.
     series = np.array([-3.10, -3.08, -3.05, 3.05, 3.10, 3.12])
@@ -74,8 +123,10 @@ def test_boresch_centres_linear_mode_rejects_branch_cut_straddle():
 
 def test_boresch_centres_broad_contiguous_is_fine():
     # Broad but contiguous (no wrap): the largest gap is the wrap gap, so no raise.
-    centres = boresch_centres_from_series(np.linspace(-2.0, 2.0, 20), 0.5)
-    assert centres[0] <= -2.0 and centres[-1] >= 2.0
+    # The non-periodic path is only ever given thetaA/thetaB, and OpenMM's
+    # angle() returns those in [0, pi], so the spread is taken from there.
+    centres = boresch_centres_from_series(np.linspace(0.4, 2.8, 20), 0.5)
+    assert centres[0] <= 0.4 and centres[-1] >= 2.8
 
 
 def test_write_boresch_distributions_preserves_raw_and_analysis_values(tmp_path):

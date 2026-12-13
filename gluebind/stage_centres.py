@@ -73,7 +73,12 @@ def boresch_centres_from_series(
 
     When ``periodic=True`` (for dihedrals), values are unwrapped around their
     circular mean before generating the grid, so a compact distribution crossing
-    ±π remains contiguous. Ordinary angular DoFs retain linear handling.
+    ±π remains contiguous. Ordinary angular DoFs retain linear handling, and
+    their grid is kept inside [0, π]: an angle cannot leave that interval, so a
+    window centred outside it can never be reached. Such a window does not fail
+    - the bias is a plain harmonic, so it simply runs as a half-harmonic pressed
+    against the boundary - but it burns its sampling time for nothing and
+    stretches the WHAM histogram into a region where no sample can exist.
     """
     import numpy as np
 
@@ -97,9 +102,22 @@ def boresch_centres_from_series(
                     "this DoF."
                 )
 
-    start = math.floor(lo / spacing) * spacing
-    n = max(1, int(math.ceil((hi - start) / spacing)) + 1)
-    return [round(start + i * spacing, 4) for i in range(n)]
+    # The epsilons keep binary rounding from stepping a whole window past the
+    # observed range when lo or hi sits on a grid multiple (floor(0.6/0.1) is 5).
+    eps = 1e-9
+    start = math.floor(lo / spacing + eps) * spacing
+    n = max(1, int(math.ceil((hi - start) / spacing - eps)) + 1)
+    centres = [round(start + i * spacing, 4) for i in range(n)]
+    if periodic:
+        return centres
+    inside = [c for c in centres if -eps <= c <= math.pi + eps]
+    if not inside:
+        raise ValueError(
+            f"no window centre for this angle lies in [0, pi]: the sampled "
+            f"values span [{lo:.3f}, {hi:.3f}] rad. Check the production "
+            "MD trajectory as something may have gone wrong."
+        )
+    return inside
 
 
 def _load_boresch_series(prepared, context):

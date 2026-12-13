@@ -36,6 +36,20 @@ def format_label(cv_type: str, centre: float) -> str:
     return f"{centre:.4g}{_UNIT_SUFFIX[cv_type]}"
 
 
+def _grid(start: float, end: float, spacing: float) -> list[float]:
+    """Centres from ``start`` to ``end`` inclusive, stepping by ``spacing``.
+
+    Empty when ``end`` is below ``start``. Each centre is computed from
+    ``start`` rather than by accumulation, so a long grid cannot drift.
+    """
+    centres = []
+    i = 0
+    while (centre := start + i * spacing) <= end + 1e-9:
+        centres.append(round(centre, 4))
+        i += 1
+    return centres
+
+
 def enumerate_centres(schedule) -> list[float]:
     """Window centres from a :class:`WindowSampling` schedule.
 
@@ -66,20 +80,24 @@ def enumerate_centres(schedule) -> list[float]:
             "(window_min, window_max, window_spacing)"
         )
 
-    two_phase = schedule.coarse_from is not None and schedule.coarse_spacing
-    fine_end = schedule.coarse_from if two_phase else schedule.window_max
-    n_fine = int(round((fine_end - schedule.window_min) / schedule.window_spacing))
-    centres = [
-        round(schedule.window_min + i * schedule.window_spacing, 4)
-        for i in range(n_fine + 1)
-    ]
+    lo, hi = schedule.window_min, schedule.window_max
+    if hi < lo:
+        raise ValueError(
+            f"cannot enumerate windows: window_max {hi} is below window_min {lo}"
+        )
 
-    if two_phase:
-        c = fine_end + schedule.coarse_spacing
-        while c <= schedule.window_max + 1e-9:
-            centres.append(round(c, 4))
-            c += schedule.coarse_spacing
-    return centres
+    if schedule.coarse_from is None or not schedule.coarse_spacing:
+        return _grid(lo, hi, schedule.window_spacing)
+
+    # The handover from fine to coarse, held inside [window_min, window_max] so
+    # that a coarse_from outside the interval shortens a phase instead of
+    # dragging the grid out of range. Below window_min it leaves one fine
+    # centre at window_min and the rest coarse; above window_max the coarse
+    # phase is empty and the grid is fine throughout.
+    transition = min(max(schedule.coarse_from, lo), hi)
+    return _grid(lo, transition, schedule.window_spacing) + _grid(
+        transition + schedule.coarse_spacing, hi, schedule.coarse_spacing
+    )
 
 
 class Window(SimulationRunner):
