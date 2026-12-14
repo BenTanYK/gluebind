@@ -137,6 +137,8 @@ def run_prep_stage(work_dir: str | pathlib.Path) -> None:
     """
     import BioSimSpace as BSS
 
+    from gluebind.system.imaging import make_solute_whole
+
     work_dir = pathlib.Path(work_dir)
     spec = PrepStageSpec.load(work_dir / PREP_STAGE_SPEC_FILENAME)
 
@@ -164,6 +166,11 @@ def run_prep_stage(work_dir: str | pathlib.Path) -> None:
     prefix = work_dir / spec.output_prefix
     prefix.parent.mkdir(parents=True, exist_ok=True)
     BSS.IO.saveMolecules(str(prefix), final, ["prm7", "rst7"])
+    # BioSimSpace images each molecule into the box on its own, which splits a
+    # complex sitting across a box face. Solvation already re-images, so this is
+    # for a partner that crosses a boundary during the stage itself.
+    if make_solute_whole(f"{prefix}.prm7", f"{prefix}.rst7"):
+        print(f"gluebind: re-imaged the solute of {prefix}.rst7 into one unit")
     if spec.solute_atoms is not None:
         from gluebind.system.topology import write_solute_topology
 

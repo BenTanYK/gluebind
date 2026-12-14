@@ -164,9 +164,12 @@ def run_production(work_dir: str | pathlib.Path) -> None:
     simulation.step(n_steps)
 
     # Wrapped, unlike the trajectory: after a long run unwrapped waters drift far
-    # outside the box (>1000 A over 100 ns), overflowing rst7's F12.7 fields. This
-    # cannot split the complex, because build_system joins the solute into a
-    # single OpenMM molecule that is wrapped as one unit.
+    # outside the box (>1000 A over 100 ns), overflowing rst7's F12.7 fields.
+    # build_system joined the solute into a single OpenMM molecule, so wrapping
+    # translates it as one unit and cannot split a whole complex here. It cannot
+    # mend a split one either - that is preserved, not healed - so the solute is
+    # re-imaged on the way out of every structure writer instead
+    # (gluebind.system.imaging).
     final = simulation.context.getState(
         getPositions=True,
         enforcePeriodicBox=True,

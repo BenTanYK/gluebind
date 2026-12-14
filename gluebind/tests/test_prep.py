@@ -378,6 +378,13 @@ def test_run_prep_stage_writes_final_frame_and_trajectory(tmp_path, monkeypatch)
     )
     monkeypatch.setitem(sys.modules, "BioSimSpace", fake_bss)
     monkeypatch.setattr(prep_stage, "build_protocol", lambda **kwargs: "protocol")
+    # BioSimSpace is mocked, so no real structure is written to re-image; record
+    # that the stage asks for it on the files it just saved.
+    imaged = []
+    monkeypatch.setattr(
+        "gluebind.system.imaging.make_solute_whole",
+        lambda prm7, rst7: bool(imaged.append((prm7, rst7))),
+    )
     PrepStageSpec(
         stage="nvt",
         kind="equilibration",
@@ -388,6 +395,7 @@ def test_run_prep_stage_writes_final_frame_and_trajectory(tmp_path, monkeypatch)
     prep_stage.run_prep_stage(tmp_path)
 
     assert saved == [(str(tmp_path / "output"), "final-system", ["prm7", "rst7"])]
+    assert imaged == [(f"{tmp_path / 'output'}.prm7", f"{tmp_path / 'output'}.rst7")]
     result = json.loads((tmp_path / PREP_STAGE_RESULT_FILENAME).read_text())
     assert result["trajectory"] == str(tmp_path / "output.dcd")
 

@@ -604,10 +604,22 @@ def _run_production_stage(
 
 
 def _save(system, prefix: pathlib.Path) -> tuple[str, str]:
+    """Write a BioSimSpace system as a prm7/rst7 pair, solute in one image.
+
+    BioSimSpace images each molecule into the primary box independently, so a
+    complex placed across a box face by solvation is written as two pieces a
+    lattice vector apart. Re-imaging here, at the head of the chain, means every
+    later stage inherits a whole complex.
+    """
     import BioSimSpace as BSS
 
+    from gluebind.system.imaging import make_solute_whole
+
     BSS.IO.saveMolecules(str(prefix), system, ["prm7", "rst7"])
-    return f"{prefix}.prm7", f"{prefix}.rst7"
+    prm7, rst7 = f"{prefix}.prm7", f"{prefix}.rst7"
+    if make_solute_whole(prm7, rst7):
+        print(f"gluebind: re-imaged the solute of {rst7} into one unit", flush=True)
+    return prm7, rst7
 
 
 def build_solvated_system(
