@@ -493,6 +493,17 @@ def build_restraint_context(
     rec_i, lig_i = interface_residues(
         receptor_ca.positions, target_ca.positions, cutoff=interface_cutoff_angstrom
     )
+    # Checked on the interface lists, not the groups below: assigning the glue to
+    # a protein keeps that group non-empty and would hide an empty interface.
+    # Without this the empty side's centroid is NaN, every candidate anchor set
+    # then looks collinear, and the failure is reported as a collinearity error.
+    if not rec_i or not lig_i:
+        raise ValueError(
+            f"no interface residues within {interface_cutoff_angstrom:.1f} A "
+            f"(CA-CA) in {prepared.complex_rst7}: the receptor and target may be "
+            "in different periodic images, or the complex may have dissociated "
+            "during equilibration; inspect the structure in a viewer"
+        )
     rec_group = [int(i) for i in receptor_ca[rec_i].indices]
     lig_group = [int(i) for i in target_ca[lig_i].indices]
 
