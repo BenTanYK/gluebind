@@ -405,7 +405,12 @@ def test_slurm_poll_grace_period_and_resume(monkeypatch):
 
 def test_slurm_parse_job_id():
     assert SlurmBackend._parse_job_id("12345\n") == "12345"
-    assert SlurmBackend._parse_job_id("12345;cluster2\n") == "12345"  # multi-cluster
+
+
+def test_slurm_parse_job_id_refuses_a_submission_to_another_cluster():
+    # Keeping the bare id would track a same-numbered job on the local cluster.
+    with pytest.raises(RuntimeError, match="another cluster"):
+        SlurmBackend._parse_job_id("12345;cluster2\n")
 
 
 @pytest.mark.parametrize(

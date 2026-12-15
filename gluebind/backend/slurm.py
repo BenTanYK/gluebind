@@ -88,15 +88,27 @@ class SlurmBackend(Backend):
     def _parse_job_id(sbatch_stdout: str) -> JobHandle:
         """Extract the job id from ``sbatch --parsable`` output.
 
-        That is ``<jobid>``, or ``<jobid>;<cluster>`` on multi-cluster sites. Any
-        other output raises, rather than recording a wrong id that would never
-        appear in the queue (and so read as a finished job).
+        That is ``<jobid>``. Any other output raises, rather than recording a
+        wrong id that would never appear in the queue (and so read as a finished
+        job).
+
+        A multi-cluster submission prints ``<jobid>;<cluster>``, and is refused.
+        Dropping the suffix would leave a bare id that ``squeue`` and ``scancel``
+        resolve against the local cluster, where the job ids are a separate
+        sequence - so the run could poll, or cancel, an unrelated job of the
+        user's that happens to share the number.
         """
         lines = sbatch_stdout.strip().splitlines()
         match = re.fullmatch(r"(\d+)(;\S+)?", lines[0].strip()) if lines else None
         if match is None:
             raise RuntimeError(
                 f"could not parse job id from sbatch output: {sbatch_stdout!r}"
+            )
+        if match.group(2):
+            raise RuntimeError(
+                f"sbatch submitted to another cluster ({match.group(2)[1:]}): "
+                "gluebind tracks jobs on the submitting cluster only; remove the "
+                "-M/--clusters option from the scheduler config"
             )
         return match.group(1)
 
