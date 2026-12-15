@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import subprocess
 import threading
+import types
 
 import pytest
 
@@ -203,12 +204,26 @@ def test_grid_engine_seen_job_finishes_after_departure(monkeypatch):
 
 def test_grid_engine_cancel_forwards_opaque_handle(monkeypatch):
     calls = []
+
+    def fake_run(*args, **kwargs):
+        calls.append(args)
+        return types.SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr("gluebind.backend.grid_engine.subprocess.run", fake_run)
+    GridEngineBackend(GridEngineConfig()).cancel("12345.server")
+    assert calls == [(["qdel", "12345.server"],)]
+
+
+def test_a_qdel_that_fails_is_reported(monkeypatch):
+    """A stop that silently did nothing is the worst outcome, so cancel raises."""
     monkeypatch.setattr(
         "gluebind.backend.grid_engine.subprocess.run",
-        lambda *args, **kwargs: calls.append((args, kwargs)),
+        lambda *a, **k: types.SimpleNamespace(
+            returncode=1, stdout="", stderr="denied: job 12345.server\n"
+        ),
     )
-    GridEngineBackend(GridEngineConfig()).cancel("12345.server")
-    assert calls == [((["qdel", "12345.server"],), {"check": False})]
+    with pytest.raises(RuntimeError, match="denied: job 12345.server"):
+        GridEngineBackend(GridEngineConfig()).cancel("12345.server")
 
 
 def test_grid_engine_submission_bookkeeping_is_thread_safe(tmp_path, monkeypatch):

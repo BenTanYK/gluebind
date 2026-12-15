@@ -1187,18 +1187,48 @@ class Calculation(SimulationRunner):
             self._log.info("kill %s: no submitted jobs recorded", self.base_dir.name)
             return []
 
-        handles = self._recorded_handles(state)
+        handles = self._live_handles(self._recorded_handles(state))
+        failed = []
         for handle in handles:
             try:
                 self.backend.cancel(handle)
             except Exception as exc:  # noqa: BLE001 - cancellation is best-effort
+                failed.append(handle)
                 self._log.warning("could not cancel job %s: %s", handle, exc)
         self._log.info(
-            "kill %s: requested cancellation of %d job(s)",
+            "kill %s: requested cancellation of %d job(s)%s",
             self.base_dir.name,
             len(handles),
+            f"; {len(failed)} could not be cancelled: {', '.join(failed)}"
+            if failed
+            else "",
         )
         return handles
+
+    def _live_handles(self, handles: list[str]) -> list[str]:
+        """Those of ``handles`` that are still queued or running.
+
+        A run records every job it ever submits, so most handles are long
+        finished by the time anything is killed - a completed system holds a few
+        hundred. Cancelling them all would be several hundred serial ``scancel``
+        calls before kill() returns, and, since cancelling a finished job exits
+        non-zero, it would bury a cancellation that genuinely failed under a
+        warning for every job that merely already ended.
+
+        One poll decides it. If the poll itself fails the backend cannot be
+        asked, so every handle is cancelled rather than none: a kill that over-
+        reaches still stops the work, one that under-reaches does not.
+        """
+        if not handles:
+            return []
+        try:
+            states = self.backend.poll(list(handles))
+        except Exception as exc:  # noqa: BLE001 - fall back to cancelling everything
+            self._log.warning(
+                "could not poll job states (%s); cancelling every recorded job", exc
+            )
+            return handles
+        return [h for h in handles if not states.get(h, JobState.RUNNING).is_terminal]
 
     def clear_stop_request(self) -> None:
         """Clear this calculation's stop request without starting a driver.

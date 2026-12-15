@@ -324,6 +324,59 @@ def test_kill_leaves_another_calculations_jobs_alone(tmp_path):
     assert not calc._stop_marker.exists()
 
 
+def test_kill_cancels_only_the_jobs_that_are_still_live(tmp_path):
+    """A completed system records hundreds of handles, nearly all long finished.
+
+    Cancelling them all is a serial scancel per handle, and - since cancelling a
+    finished job exits non-zero - it would bury a genuine failure in warnings.
+    """
+    calc = Calculation(tmp_path, _config(), _CancellableBackend(), _spec_builder)
+    _save_state_with_handles(
+        calc,
+        handles={"thetaA": {1: {"1rad": "live", "2rad": "done"}}},
+        auxiliary_handles={"steered_md": ["also-done"]},
+    )
+    calc.backend.poll = lambda handles: {
+        h: JobState.RUNNING if h == "live" else JobState.FINISHED for h in handles
+    }
+
+    assert calc.kill() == ["live"]
+    assert calc.backend.cancelled == ["live"]
+
+
+def test_kill_cancels_everything_when_the_job_states_cannot_be_read(tmp_path):
+    """Over-reaching still stops the work; under-reaching does not."""
+    calc = Calculation(tmp_path, _config(), _CancellableBackend(), _spec_builder)
+    _save_state_with_handles(calc, handles={"thetaA": {1: {"1rad": "a", "2rad": "b"}}})
+
+    def unavailable(handles):
+        raise RuntimeError("squeue is unreachable")
+
+    calc.backend.poll = unavailable
+
+    assert calc.kill() == ["a", "b"]
+    assert calc.backend.cancelled == ["a", "b"]
+
+
+def test_a_cancellation_that_fails_is_named_in_the_log(tmp_path, caplog):
+    """kill() reported success regardless, so a stop could silently do nothing."""
+    calc = Calculation(tmp_path, _config(), _CancellableBackend(), _spec_builder)
+    _save_state_with_handles(calc, handles={"thetaA": {1: {"1rad": "a", "2rad": "b"}}})
+    calc.backend.poll = lambda handles: dict.fromkeys(handles, JobState.RUNNING)
+
+    def refuse(handle):
+        if handle == "b":
+            raise RuntimeError("scancel b exited 1: invalid job id")
+        calc.backend.cancelled.append(handle)
+
+    calc.backend.cancel = refuse
+    with caplog.at_level(logging.INFO, logger=calc._log.name):
+        calc.kill()
+
+    assert "could not cancel job b" in caplog.text
+    assert "1 could not be cancelled: b" in caplog.text
+
+
 def test_a_forced_kill_cancels_a_run_whose_config_was_edited(tmp_path):
     _save_state_with_handles(
         Calculation(tmp_path, _config(), LocalBackend(), _spec_builder),
@@ -373,7 +426,13 @@ def test_calculation_kill_stops_an_active_driver_before_later_submissions(tmp_pa
             return "job-1"
 
         def poll(self, handles):
-            return dict.fromkeys(handles, JobState.FINISHED)
+            # Live until cancelled, as a real queue reports it: kill() only
+            # cancels jobs that poll as live, and the scheduler loop needs the
+            # cancelled job to leave the queue so it can return.
+            return {
+                h: JobState.FINISHED if h in self.cancelled else JobState.RUNNING
+                for h in handles
+            }
 
         def cancel(self, handle):
             self.cancelled.append(handle)
@@ -570,6 +629,9 @@ def test_resubmission_keeps_the_superseded_handle_for_kill(tmp_path):
     state = RunState.load(tmp_path)
     assert state.handles[stage][window.replicate][window.label] != old
     assert state.superseded_handles == [old]
+    # kill() cancels only live jobs, so the superseded handle is reached when
+    # its job is still running - which is the case this record exists for.
+    second.backend.poll = lambda handles: dict.fromkeys(handles, JobState.RUNNING)
     assert old in second.kill()
 
 

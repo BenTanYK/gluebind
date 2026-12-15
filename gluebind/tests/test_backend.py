@@ -534,3 +534,35 @@ def test_slurm_poll_uses_the_configured_retries(monkeypatch):
     backend = SlurmBackend(cfg, sleep=waits.append)
     assert backend.poll(["5"])["5"] is JobState.RUNNING
     assert waits == [10.0, 20.0]
+
+
+def test_slurm_cancel_reports_a_scancel_that_fails(monkeypatch):
+    """A stop that silently did nothing is the worst outcome, so cancel raises."""
+    import types
+
+    from gluebind.config.slurm import SlurmConfig
+
+    monkeypatch.setattr(
+        "gluebind.backend.slurm.subprocess.run",
+        lambda *a, **k: types.SimpleNamespace(
+            returncode=1, stdout="", stderr="scancel: error: Invalid job id 5\n"
+        ),
+    )
+    with pytest.raises(RuntimeError, match="Invalid job id 5"):
+        SlurmBackend(SlurmConfig()).cancel("5")
+
+
+def test_slurm_cancel_is_quiet_when_scancel_succeeds(monkeypatch):
+    import types
+
+    from gluebind.config.slurm import SlurmConfig
+
+    calls = []
+
+    def fake_run(*args, **kwargs):
+        calls.append(args[0])
+        return types.SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr("gluebind.backend.slurm.subprocess.run", fake_run)
+    SlurmBackend(SlurmConfig()).cancel("5")
+    assert calls == [["scancel", "5"]]

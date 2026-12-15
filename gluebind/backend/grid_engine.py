@@ -192,4 +192,15 @@ class GridEngineBackend(Backend):
         return states
 
     def cancel(self, handle: JobHandle) -> None:
-        subprocess.run(["qdel", handle], check=False)
+        """Cancel one job, raising if ``qdel`` refuses.
+
+        Reported rather than swallowed, for the same reason as the Slurm
+        backend: a stop that silently did nothing is the worst outcome.
+        """
+        proc = subprocess.run(
+            ["qdel", handle], check=False, capture_output=True, text=True
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(
+                f"qdel {handle} exited {proc.returncode}: {(proc.stderr or '').strip()}"
+            )

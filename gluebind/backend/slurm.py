@@ -152,4 +152,17 @@ class SlurmBackend(Backend):
         return states
 
     def cancel(self, handle: JobHandle) -> None:
-        subprocess.run(["scancel", handle], check=False)
+        """Cancel one job, raising if ``scancel`` refuses.
+
+        The caller decides what a failure means - :meth:`Calculation.kill` logs
+        it and carries on - but it has to be told, because a stop that silently
+        did nothing is worse than one that reports trouble.
+        """
+        proc = subprocess.run(
+            ["scancel", handle], check=False, capture_output=True, text=True
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(
+                f"scancel {handle} exited {proc.returncode}: "
+                f"{(proc.stderr or '').strip()}"
+            )
