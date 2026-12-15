@@ -279,6 +279,36 @@ def test_prep_passes_the_flag_through(monkeypatch, tmp_path):
 
 
 @pytest.mark.parametrize(
+    "control, expected",
+    [
+        ("stopped", "stopped"),
+        (None, "finished"),
+    ],
+)
+def test_run_reports_a_stop_as_a_stop(monkeypatch, capsys, tmp_path, control, expected):
+    """A stop returns from run() normally, so only the state says it is unfinished."""
+    import types
+
+    import gluebind.cli as cli
+
+    status = {"_control": control} if control else {}
+
+    class FakeCalc:
+        base_dir = tmp_path
+
+        def run(self):
+            return types.SimpleNamespace(stage_status=status)
+
+    monkeypatch.setattr(cli, "_calculation", lambda args, **kw: FakeCalc())
+    code = cli.cmd_run(
+        build_parser().parse_args(["run", "--config", "c.yaml", "--backend", "b.yaml"])
+    )
+
+    assert code == 0
+    assert capsys.readouterr().out.startswith(expected)
+
+
+@pytest.mark.parametrize(
     "flags, handles, expected",
     [
         ([], ["101", "102", "103"], "cancellation requested for 3 job(s) in"),

@@ -1384,9 +1384,11 @@ class Calculation(SimulationRunner):
         Raises
         ------
         RuntimeError
-            If a submitted stage produces missing or incomplete window outputs, if
-            another process is driving this calculation, or if jobs recorded by an
-            earlier driver are still queued or running.
+            If a submitted stage produces missing or incomplete window outputs with
+            no stop pending, if another process is driving this calculation, or if
+            jobs recorded by an earlier driver are still queued or running. A stop
+            is never reported this way: it returns the state with
+            ``stage_status["_control"] == "stopped"``.
         ValueError
             If the persisted state is incompatible with the current configuration.
         """
@@ -1633,6 +1635,15 @@ class Calculation(SimulationRunner):
             on_submit=on_submit,
             submission_guard=self._stop.submission_permit,
         )
+
+        # A stop is checked before the failure scan below, because cancelling a
+        # job leaves exactly the trace of one that died: no result file. Scanning
+        # first would report every cancelled window as a failure, mark the stage
+        # failed and raise RuntimeError, which run() cannot tell from a crash - so
+        # a deliberate stop would exit non-zero. A real failure that coincides with
+        # a stop is therefore not reported here; the run is resumable and it
+        # resurfaces on the next run, when no stop is pending.
+        self._stop.raise_if_requested()
 
         # Surface failures here, with a pointer to the dead window/replicate, rather
         # than letting them resurface downstream as a cryptic missing-file crash in

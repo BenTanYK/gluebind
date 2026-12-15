@@ -132,7 +132,12 @@ def cmd_kill(args) -> int:
 
 def cmd_run(args) -> int:
     calc = _calculation(args, needs_backend=True)
-    calc.run()
+    state = calc.run()
+    # A stop caught inside run() returns normally rather than raising, so the
+    # state is the only thing that says the work is unfinished.
+    if state.stage_status.get("_control") == "stopped":
+        print(f"stopped {calc.base_dir}; rerun to resume")
+        return 0
     print(f"finished {calc.base_dir}")
     return 0
 

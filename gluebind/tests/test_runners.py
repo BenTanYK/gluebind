@@ -28,6 +28,7 @@ from gluebind.config import (
 )
 from gluebind.runners import Calculation, enumerate_centres, format_label
 from gluebind.simulation import WindowSpec
+from gluebind.stop import StopController
 from gluebind.tests.conftest import fake_window_command
 
 INPUTS = {
@@ -587,6 +588,65 @@ def test_run_surfaces_failed_windows(tmp_path):
             pmf_provider=_fake_pmf,
         )
     assert "failed" in RunState.load(tmp_path).stage_status.values()
+
+
+def _stopping_command(tmp_path):
+    """A window command that requests a stop, then dies without a result.
+
+    Reproduces a kill that lands once a stage's jobs are already submitted: the
+    cancelled windows leave exactly the trace of windows that crashed - no
+    result file - so only the stop request distinguishes the two.
+    """
+    marker = StopController.marker_path(tmp_path)
+
+    script = (
+        f"import pathlib; pathlib.Path({str(marker)!r}).touch(); raise SystemExit(1)"
+    )
+
+    def factory():
+        return [sys.executable, "-c", script]
+
+    return factory
+
+
+def test_a_stop_during_a_running_stage_is_not_reported_as_a_failure(tmp_path):
+    calc = _calc(tmp_path, command_factory=_stopping_command(tmp_path))
+
+    state = calc.run(
+        scheduler=Scheduler(calc.backend, poll_interval=0.01),
+        pmf_provider=_fake_pmf,
+    )
+
+    assert state.stage_status["_control"] == "stopped"
+
+
+def test_a_stopped_stage_is_not_persisted_as_failed(tmp_path):
+    # "failed" would be a lie on disk, and the run is resumable.
+    from gluebind import RunState
+
+    calc = _calc(tmp_path, command_factory=_stopping_command(tmp_path))
+
+    calc.run(
+        scheduler=Scheduler(calc.backend, poll_interval=0.01),
+        pmf_provider=_fake_pmf,
+    )
+
+    assert "failed" not in RunState.load(tmp_path).stage_status.values()
+
+
+def test_a_failure_without_a_stop_request_still_raises(tmp_path):
+    # The regression that matters: checking for a stop first must not swallow a
+    # genuine crash when nobody asked to stop.
+    calc = _calc(
+        tmp_path,
+        command_factory=lambda: [sys.executable, "-c", "raise SystemExit(1)"],
+    )
+
+    with pytest.raises(RuntimeError, match="produced no result"):
+        calc.run(
+            scheduler=Scheduler(calc.backend, poll_interval=0.01),
+            pmf_provider=_fake_pmf,
+        )
 
 
 def test_failed_windows_are_named_in_the_run_log(tmp_path):
