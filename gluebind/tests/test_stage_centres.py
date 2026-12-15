@@ -307,7 +307,9 @@ def test_compute_stage_centres_resolves_auto_window_min(monkeypatch):
     }
     trajectory_separation = np.array([1.15, 1.17, 1.19])  # nm; mean 1.17
     monkeypatch.setattr(
-        sc, "_load_boresch_series", lambda p, c: {"separation": trajectory_separation}
+        sc,
+        "_load_boresch_series",
+        lambda p, c, hmr: {"separation": trajectory_separation},
     )
     prepared = type("Prepared", (), {"complex_trajectory": "eq.dcd"})()
     report: dict = {}
@@ -328,7 +330,7 @@ def test_auto_window_min_unset_offset_falls_back_to_the_default(monkeypatch):
     )
     config.sampling.separation.window_min_auto_offset = None
     monkeypatch.setattr(
-        sc, "_load_boresch_series", lambda p, c: {"separation": np.array([1.17])}
+        sc, "_load_boresch_series", lambda p, c, hmr: {"separation": np.array([1.17])}
     )
     prepared = type("Prepared", (), {"complex_trajectory": "eq.dcd"})()
     centres = compute_stage_centres(prepared, None, config)

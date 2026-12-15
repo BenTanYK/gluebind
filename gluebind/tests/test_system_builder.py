@@ -268,3 +268,49 @@ def test_build_system_joins_the_solute(monkeypatch):
     joins = [f for f in built.getForces() if f.getName() == "gluebind_solute_join"]
     assert len(joins) == 1 and joins[0].getNumBonds() == 1
     assert joins[0].getBondParameters(0)[:2] == [0, 3]
+
+
+# -- particle masses ------------------------------------------------------------
+
+
+def _mass_prmtop(monkeypatch, masses):
+    """Patch AmberPrmtopFile so createSystem yields a System with ``masses``."""
+    import openmm as mm
+    import openmm.unit as unit
+
+    system = mm.System()
+    for mass in masses:
+        system.addParticle(mass * unit.dalton)
+    captured = {}
+
+    class _FakePrmtop:
+        def __init__(self, path):
+            captured["path"] = path
+
+        def createSystem(self, **kwargs):
+            captured.update(kwargs)
+            return system
+
+    monkeypatch.setattr(sb.app, "AmberPrmtopFile", _FakePrmtop)
+    return captured
+
+
+def test_particle_masses_reads_the_built_system(monkeypatch):
+    captured = _mass_prmtop(monkeypatch, [12.01, 1.008, 15.999])
+
+    masses = sb.particle_masses("complex.prm7", hmr_factor=1.5)
+
+    assert np.allclose(masses, [12.01, 1.008, 15.999])
+    assert captured["path"] == "complex.prm7"
+    # HMR must reach createSystem - it is not stored in the prmtop, so a mass
+    # array built without it would not be the one the MD integrates.
+    assert captured["hydrogenMass"].value_in_unit(sb.unit.dalton) == pytest.approx(1.5)
+
+
+def test_particle_masses_builds_without_a_cutoff(monkeypatch):
+    # Masses do not depend on the nonbonded method, so the cheap build is used.
+    captured = _mass_prmtop(monkeypatch, [12.01])
+
+    sb.particle_masses("complex.prm7")
+
+    assert captured["nonbondedMethod"] is sb.app.NoCutoff

@@ -476,6 +476,7 @@ def build_restraint_context(
     """
     import numpy as np
 
+    from gluebind.restraints.system_builder import particle_masses
     from gluebind.selection.interface import interface_residues
     from gluebind.system.mdanalysis import load_amber_universe
 
@@ -517,6 +518,13 @@ def build_restraint_context(
     elif assign == "target":
         lig_group += glue_indices
 
+    # The interface groups are solute, and a stripped trajectory keeps exactly the
+    # leading solute atoms, so one mass array off the full topology indexes both
+    # the complex universe and the trajectory frames.
+    masses = particle_masses(
+        prepared.complex_prm7, hmr_factor=config.sampling.hmr_factor
+    )
+
     anchors = _resolve_anchors(
         config,
         prepared,
@@ -526,6 +534,7 @@ def build_restraint_context(
         rec_group,
         lig_group,
         np,
+        masses,
         cmap=cmap,
         anchors_override=anchors_override,
     )
@@ -582,6 +591,7 @@ def _resolve_anchors(
     rec_group,
     lig_group,
     np,
+    masses,
     *,
     cmap: _ComplexMap,
     anchors_override: Mapping[str, int] | None = None,
@@ -603,8 +613,13 @@ def _resolve_anchors(
     if isinstance(spec, dict):
         anchors = _resolve_manual_anchors(spec, cmap)
         mean = {
-            "a": universe.atoms[rec_group].positions.mean(axis=0),
-            "A": universe.atoms[lig_group].positions.mean(axis=0),
+            # Mass-weighted, matching the forces - see _collect_series.
+            "a": np.average(
+                universe.atoms[rec_group].positions, axis=0, weights=masses[rec_group]
+            ),
+            "A": np.average(
+                universe.atoms[lig_group].positions, axis=0, weights=masses[lig_group]
+            ),
             **{key: universe.atoms[anchors[key]].position for key in anchors},
         }
         validate_manual_anchors(mean)
@@ -638,7 +653,7 @@ def _resolve_anchors(
     _require_anchor_candidates(rec_candidates, lig_candidates, len(traj.trajectory))
 
     series = _collect_series(
-        traj, rec_group, lig_group, rec_candidates + lig_candidates, np
+        traj, rec_group, lig_group, rec_candidates + lig_candidates, np, masses
     )
     return select_anchors(
         receptor_candidates=rec_candidates,
@@ -702,13 +717,27 @@ def _validate_persisted_anchors(
     return result
 
 
-def _collect_series(traj, rec_group, lig_group, atom_indices, np):
-    """Per-frame coordinate series for the interface centroids and candidate atoms."""
+def _collect_series(traj, rec_group, lig_group, atom_indices, np, masses):
+    """Per-frame coordinate series for the interface centroids and candidate atoms.
+
+    ``masses`` are the MD particle masses for the whole topology
+    (:func:`~gluebind.restraints.system_builder.particle_masses`). The ``a``/``A``
+    centroids are mass-weighted because the restraint forces measure them that
+    way: an unweighted mean is a different point, by up to ~1 A once glue heavy
+    atoms are in a group against CA's 12 Da, which would place every window grid
+    against a CV that is not the one being biased.
+    """
+    rec_w = np.asarray(masses)[rec_group]
+    lig_w = np.asarray(masses)[lig_group]
     a_series, A_series = [], []
     atom_series = {i: [] for i in atom_indices}
     for _ in traj.trajectory:
-        a_series.append(traj.atoms[rec_group].positions.mean(axis=0).copy())
-        A_series.append(traj.atoms[lig_group].positions.mean(axis=0).copy())
+        a_series.append(
+            np.average(traj.atoms[rec_group].positions, axis=0, weights=rec_w)
+        )
+        A_series.append(
+            np.average(traj.atoms[lig_group].positions, axis=0, weights=lig_w)
+        )
         for i in atom_indices:
             atom_series[i].append(traj.atoms[i].position.copy())
     result = {i: np.asarray(v) for i, v in atom_series.items()}

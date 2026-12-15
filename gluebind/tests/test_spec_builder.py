@@ -10,7 +10,7 @@ from gluebind import CalculationConfig, SpecBuilder
 from gluebind.backend import LocalBackend, Scheduler
 from gluebind.runners import Calculation
 from gluebind.simulation import WindowSpec
-from gluebind.spec_builder import BulkTarget, RestraintContext
+from gluebind.spec_builder import BulkTarget, RestraintContext, _collect_series
 from gluebind.tests.conftest import fake_window_command
 
 INPUTS = {
@@ -843,3 +843,101 @@ def test_manual_anchor_residue_ids_must_be_positive_and_unique_ca():
         _resolve_manual_anchors({"b": 0, "c": 2, "B": 3, "C": 4}, Map())
     with pytest.raises(ValueError, match="exactly one"):
         _resolve_manual_anchors({"b": 9, "c": 2, "B": 3, "C": 4}, Map())
+
+
+# -- interface centroids ---------------------------------------------------------
+
+
+class _FakeAtoms:
+    """Minimal stand-in for ``Universe.atoms``: index by list or by int."""
+
+    def __init__(self, frames, index):
+        self._frames, self._index = frames, index
+
+    def __getitem__(self, key):
+        if isinstance(key, int):
+            return _FakeAtoms(self._frames, [key])
+        return _FakeAtoms(self._frames, list(key))
+
+    @property
+    def positions(self):
+        return self._frames[0][self._index]
+
+    @property
+    def position(self):
+        return self._frames[0][self._index][0]
+
+
+class _FakeTraj:
+    """A universe whose single frame holds ``positions``."""
+
+    def __init__(self, positions):
+        self._frames = [np.asarray(positions, dtype=float)]
+        self.atoms = _FakeAtoms(self._frames, list(range(len(self._frames[0]))))
+
+    @property
+    def trajectory(self):
+        return [None]  # one frame; _collect_series reads self.atoms each step
+
+
+def test_collect_series_weights_the_centroids_by_mass():
+    # Two atoms per group, one heavy and one light: the mass-weighted centroid
+    # sits near the heavy atom, the arithmetic mean halfway between.
+    positions = [[0.0, 0.0, 0.0], [10.0, 0.0, 0.0], [0.0, 20.0, 0.0], [0.0, 0.0, 0.0]]
+    masses = np.array([1.0, 99.0, 1.0, 1.0])
+
+    series = _collect_series(_FakeTraj(positions), [0, 1], [2, 3], [], np, masses)
+
+    assert series["a"][0] == pytest.approx([9.9, 0.0, 0.0])
+    assert series["A"][0] == pytest.approx([0.0, 10.0, 0.0])  # equal masses -> mean
+
+
+def test_collect_series_with_equal_masses_is_the_arithmetic_mean():
+    # The binary-complex case: an all-CA group is uniform in mass, so the two
+    # definitions agree and this fix changes nothing there.
+    positions = [[0.0, 0.0, 0.0], [10.0, 4.0, 2.0], [1.0, 1.0, 1.0], [3.0, 3.0, 3.0]]
+    masses = np.full(4, 12.01)
+
+    series = _collect_series(_FakeTraj(positions), [0, 1], [2, 3], [], np, masses)
+
+    assert series["a"][0] == pytest.approx(np.mean(np.array(positions)[[0, 1]], axis=0))
+    assert series["A"][0] == pytest.approx(np.mean(np.array(positions)[[2, 3]], axis=0))
+
+
+def test_collect_series_matches_the_openmm_centroid_force():
+    """The centroid must equal what ``CustomCentroidBondForce`` measures.
+
+    This is the property the fix exists for: the planning centroid and the
+    restrained one are the same point. Checked against OpenMM itself rather than
+    against a reimplementation of its weighting.
+    """
+    mm = pytest.importorskip("openmm")
+    import openmm.unit as unit
+
+    positions = np.array(
+        [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 3.0, 0.0], [0.0, 0.0, 5.0]]
+    )
+    masses = np.array([12.011, 35.45, 12.011, 12.011])
+
+    system = mm.System()
+    for mass in masses:
+        system.addParticle(mass * unit.dalton)
+    force = mm.CustomCentroidBondForce(2, "distance(g1,g2)")
+    force.addGroup([0, 1])  # no weights -> OpenMM uses the particle masses
+    force.addGroup([2, 3])
+    force.addBond([0, 1])
+    cv = mm.CustomCVForce("cv")
+    cv.addCollectiveVariable("cv", force)
+    system.addForce(cv)
+    context = mm.Context(
+        system, mm.VerletIntegrator(1.0), mm.Platform.getPlatformByName("Reference")
+    )
+    context.setPositions(positions * unit.nanometer)
+    openmm_distance = cv.getCollectiveVariableValues(context)[0]
+
+    series = _collect_series(
+        _FakeTraj(positions * 10.0), [0, 1], [2, 3], [], np, masses
+    )
+    ours = np.linalg.norm(series["A"][0] - series["a"][0]) / 10.0
+
+    assert ours == pytest.approx(openmm_distance, abs=1e-6)

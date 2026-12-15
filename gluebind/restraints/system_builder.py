@@ -46,6 +46,34 @@ def build_system(prmtop_path, *, hmr_factor: float = 1.5, pme_cutoff_nm: float =
     return prmtop, system
 
 
+def particle_masses(prmtop_path, *, hmr_factor: float = 1.5) -> np.ndarray:
+    """Per-particle masses (daltons) as the MD sees them, HMR included.
+
+    A ``CustomCentroidBondForce`` group with no explicit weights is a centre of
+    *mass*, so anything that reproduces one of those centroids outside OpenMM -
+    anchor screening, the Boresch grids, ``window_min: auto`` - has to weight by
+    these, not by atom count.
+
+    HMR is applied by ``createSystem``, not stored in the prmtop, so the masses
+    are read back from a built ``System`` rather than recomputed here: the
+    redistribution rule stays OpenMM's, and cannot drift from the one the
+    production systems actually use. ``NoCutoff`` keeps the build cheap -
+    particle masses do not depend on the nonbonded method.
+    """
+    prmtop = app.AmberPrmtopFile(str(prmtop_path))
+    system = prmtop.createSystem(
+        nonbondedMethod=app.NoCutoff,
+        hydrogenMass=hmr_factor * unit.amu,  # ty: ignore[unsupported-operator]
+        constraints=app.HBonds,
+    )
+    return np.array(
+        [
+            system.getParticleMass(i).value_in_unit(unit.dalton)
+            for i in range(system.getNumParticles())
+        ]
+    )
+
+
 def topology_molecules(topology) -> list[list[int]]:
     """Atom indices of each covalently connected molecule, in topology order.
 

@@ -120,12 +120,13 @@ def boresch_centres_from_series(
     return inside
 
 
-def _load_boresch_series(prepared, context):
+def _load_boresch_series(prepared, context, hmr_factor: float):
     """Load the equilibration trajectory and calculate all five DoF series, plus
     ``"separation"``: the interface-centroid distance (nm) in every frame."""
     import numpy as np
 
     from gluebind.boresch_geometry import DOFS
+    from gluebind.restraints.system_builder import particle_masses
     from gluebind.selection.anchors import dof_timeseries
     from gluebind.spec_builder import _collect_series
     from gluebind.system.mdanalysis import load_amber_universe
@@ -139,8 +140,9 @@ def _load_boresch_series(prepared, context):
         prepared.trajectory_topology, prepared.complex_trajectory
     )
     anchor_atoms = [context.anchors[k] for k in ("b", "c", "B", "C")]
+    masses = particle_masses(context.complex_topology, hmr_factor=hmr_factor)
     series = _collect_series(
-        traj, context.rec_group, context.lig_group, anchor_atoms, np
+        traj, context.rec_group, context.lig_group, anchor_atoms, np, masses
     )
     points = {
         "a": series["a"],
@@ -151,7 +153,7 @@ def _load_boresch_series(prepared, context):
         "C": series[context.anchors["C"]],
     }
     result = {dof: dof_timeseries(points, dof) for dof in DOFS}
-    # Same centroids as the separation CV (Å -> nm).
+    # The same mass-weighted centroids the separation CV measures (A -> nm).
     result["separation"] = np.linalg.norm(points["A"] - points["a"], axis=1) / 10.0
     return result
 
@@ -402,7 +404,7 @@ def compute_stage_centres(
                 "Boresch window centres need an equilibration trajectory for "
                 f"{', '.join(missing)}; provide explicit centres via the config"
             )
-        series = _load_boresch_series(prepared, context)
+        series = _load_boresch_series(prepared, context, config.sampling.hmr_factor)
         if distributions_dir is not None:
             write_boresch_distributions(
                 series, distributions_dir, metadata=distribution_metadata
@@ -415,7 +417,7 @@ def compute_stage_centres(
                 periodic=dof in ("phiA", "phiB", "phiC"),
             )
     elif distributions_dir is not None:
-        series = _load_boresch_series(prepared, context)
+        series = _load_boresch_series(prepared, context, config.sampling.hmr_factor)
         write_boresch_distributions(
             series, distributions_dir, metadata=distribution_metadata
         )
@@ -431,7 +433,7 @@ def compute_stage_centres(
                     "window_min 'auto' needs the equilibration trajectory; set "
                     "separation.window_min explicitly"
                 )
-            series = _load_boresch_series(prepared, context)
+            series = _load_boresch_series(prepared, context, config.sampling.hmr_factor)
         equilibrium = float(np.mean(series["separation"]))
         offset = schedule.window_min_auto_offset
         if offset is None:
