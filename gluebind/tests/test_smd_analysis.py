@@ -127,7 +127,7 @@ def _context():
     return {
         "rec_group": RECEPTOR,
         "lig_group": TARGET,
-        "rmsd_atoms_bound": {"receptor": RECEPTOR + GLUE, "target": TARGET},
+        "smd_hold": {"receptor": RECEPTOR + GLUE, "target": TARGET},
         "glue_assign_to": "receptor",
     }
 
@@ -174,9 +174,7 @@ def test_glue_displaced_from_its_pocket_shows_up():
 
 def test_a_system_without_glue_reports_no_glue_rmsd():
     u = _two_group_universe(30.0, resnames=("PRO", "PRO", "PRO"))
-    context = dict(
-        _context(), rmsd_atoms_bound={"receptor": RECEPTOR, "target": TARGET}
-    )
+    context = dict(_context(), smd_hold={"receptor": RECEPTOR, "target": TARGET})
     groups = resolve_groups(context, u)
 
     metrics = frame_metrics(u, u, groups)

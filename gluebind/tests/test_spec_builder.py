@@ -941,3 +941,78 @@ def test_collect_series_matches_the_openmm_centroid_force():
     ours = np.linalg.norm(series["A"][0] - series["a"][0]) / 10.0
 
     assert ours == pytest.approx(openmm_distance, abs=1e-6)
+
+
+# -- what the SMD pull holds -----------------------------------------------------
+
+
+class _FakeCmap:
+    """Resolves a whole-protein atom filter to a fixed index list per protein."""
+
+    def __init__(self, whole):
+        self._whole = whole
+        self.calls = []
+
+    def resolve(self, protein, selection):
+        self.calls.append((protein, selection))
+        return list(self._whole[protein])
+
+
+@pytest.mark.parametrize(
+    ("mode", "expected_filter"), [("CA", "name CA"), ("backbone", "name C N CA")]
+)
+def test_smd_hold_covers_both_whole_proteins(mode, expected_filter):
+    from gluebind.spec_builder import _whole_protein_hold
+
+    cmap = _FakeCmap({"receptor": [1, 2, 3], "target": [4, 5, 6]})
+
+    hold = _whole_protein_hold(cmap, mode, glue_indices=[9], assign=None)
+
+    assert hold == {"receptor": [1, 2, 3], "target": [4, 5, 6]}
+    assert cmap.calls == [("receptor", expected_filter), ("target", expected_filter)]
+
+
+@pytest.mark.parametrize(
+    ("assign", "expected"),
+    [
+        ("receptor", {"receptor": [1, 2, 3, 9], "target": [4, 5, 6]}),
+        ("target", {"receptor": [1, 2, 3], "target": [4, 5, 6, 9]}),
+        (None, {"receptor": [1, 2, 3], "target": [4, 5, 6]}),
+    ],
+)
+def test_smd_hold_carries_the_glue_on_its_assigned_side(assign, expected):
+    from gluebind.spec_builder import _whole_protein_hold
+
+    cmap = _FakeCmap({"receptor": [1, 2, 3], "target": [4, 5, 6]})
+
+    assert _whole_protein_hold(cmap, "CA", [9], assign) == expected
+
+
+def test_smd_hold_does_not_track_the_cv_decomposition():
+    """The regression, stated directly.
+
+    Under a custom-CV scheme the declared regions are a strict subset of the
+    protein, and whatever they leave out used to be free for the whole pull.
+    ``smd_hold`` must not shrink with them.
+    """
+    from gluebind.spec_builder import _whole_protein_hold
+
+    cmap = _FakeCmap({"receptor": [1, 2, 3], "target": [4, 5, 6]})
+    cv_regions = {"BD1": [1], "BD2": [4]}  # one residue each, as a custom CV
+
+    hold = _whole_protein_hold(cmap, "CA", [], assign=None)
+
+    held = set(hold["receptor"]) | set(hold["target"])
+    assert held.issuperset(a for atoms in cv_regions.values() for a in atoms)
+    assert held == {1, 2, 3, 4, 5, 6}
+
+
+def test_smd_hold_does_not_shrink_to_the_always_on_regions():
+    # always_on is a subset too; the hold is resolved independently of it.
+    from gluebind.spec_builder import _whole_protein_hold
+
+    cmap = _FakeCmap({"receptor": [1, 2, 3], "target": [4, 5, 6]})
+
+    hold = _whole_protein_hold(cmap, "CA", [], assign=None)
+
+    assert set(hold["receptor"]) == {1, 2, 3}  # not just the always_on subset

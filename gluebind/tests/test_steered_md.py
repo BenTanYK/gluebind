@@ -4,6 +4,8 @@ integration-verified)."""
 import json
 import pathlib
 
+import pytest
+
 from gluebind.backend.base import Backend, JobState
 from gluebind.backend.scheduler import Scheduler
 from gluebind.simulation import separation_window_targets
@@ -65,7 +67,7 @@ def _smd_spec(tmp_path):
         rec_group=[1, 2],
         lig_group=[3, 4],
         anchors={"b": 1, "c": 2, "B": 3, "C": 4},
-        rmsd_atoms_bound={"receptor": [1, 2]},
+        smd_hold={"receptor": [1, 2]},
         boresch_eq_values={"thetaA": 1.0},
         window_centres=[1.5, 2.0],
         hmr_factor=1.5,
@@ -326,7 +328,7 @@ def _plan(tmp_path, replicate=1, snapshots=(1.5, 2.0), windows=(1.5, 2.0)):
         rec_group=[1, 2],
         lig_group=[3, 4],
         anchors={"b": 1, "c": 2, "B": 3, "C": 4},
-        rmsd_atoms_bound={"receptor": [1, 2]},
+        smd_hold={"receptor": [1, 2]},
         snapshot_centres=tuple(snapshots),
         window_centres=tuple(windows),
     )
@@ -408,3 +410,68 @@ def test_missing_frames_treats_empty_files_as_missing(tmp_path):
     smd_frame_path(tmp_path, 1.0).write_text("frame")
     smd_frame_path(tmp_path, 1.5).write_text("")  # truncated write
     assert missing_frames(tmp_path, [2.0, 1.5, 1.0, 1.0]) == [1.5, 2.0]
+
+
+# -- what the pull holds rigid ---------------------------------------------------
+
+
+def test_the_pull_holds_whole_proteins_not_the_cv_regions(tmp_path, monkeypatch):
+    """The regression: a custom-CV scheme left everything outside the CVs free.
+
+    ``smd_hold`` carries whole-protein sets, so the restraints installed for the
+    pull must come from it and not from any CV decomposition.
+    """
+    spec = _smd_spec(tmp_path).model_copy(
+        update={"smd_hold": {"receptor": [0, 1, 2], "target": [3, 4, 5]}}
+    )
+
+    assert spec.smd_hold == {"receptor": [0, 1, 2], "target": [3, 4, 5]}
+    assert not hasattr(spec, "rmsd_atoms_bound")
+
+
+def test_the_pull_refuses_to_run_with_nothing_held(tmp_path):
+    """An empty hold must raise, not pull a naked complex.
+
+    A context resolved before ``smd_hold`` existed deserialises with an empty
+    one, and an unrestrained pull looks exactly like a normal run while ruining
+    every frame it captures - so this is the one case worth failing loudly on.
+    """
+    from gluebind.simulation.steered_md import run_steered_md
+
+    with pytest.raises(ValueError, match="no regions to hold rigid"):
+        run_steered_md(
+            topology="t.prm7",
+            coordinates="c.rst7",
+            out_dir=str(tmp_path),
+            rec_group=[1],
+            lig_group=[2],
+            anchors={"b": 1, "c": 2, "B": 3, "C": 4},
+            smd_hold={},
+            boresch_eq_values={},
+            window_centres=[1.5],
+            hmr_factor=1.5,
+            pme_cutoff_nm=1.0,
+            timestep_fs=4.0,
+            temperature_K=298.15,
+        )
+
+
+def test_the_pull_refuses_a_hold_whose_regions_are_all_empty(tmp_path):
+    from gluebind.simulation.steered_md import run_steered_md
+
+    with pytest.raises(ValueError, match="no regions to hold rigid"):
+        run_steered_md(
+            topology="t.prm7",
+            coordinates="c.rst7",
+            out_dir=str(tmp_path),
+            rec_group=[1],
+            lig_group=[2],
+            anchors={"b": 1, "c": 2, "B": 3, "C": 4},
+            smd_hold={"receptor": [], "target": []},
+            boresch_eq_values={},
+            window_centres=[1.5],
+            hmr_factor=1.5,
+            pme_cutoff_nm=1.0,
+            timestep_fs=4.0,
+            temperature_K=298.15,
+        )

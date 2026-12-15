@@ -160,7 +160,10 @@ def frame_metrics(universe, reference, groups) -> dict:
 def resolve_groups(restraint_context, universe) -> dict:
     """Atom groups for the trace, from one replicate's restraint context."""
     ctx = restraint_context
-    bound = ctx.get("rmsd_atoms_bound", {})
+    # The regions the pull actually held, so the trace reports the drift of what
+    # was restrained rather than of the configured CV regions, which under the
+    # custom-CV scheme are a different (smaller) set.
+    bound = ctx["smd_hold"]
     glue = universe.select_atoms(GLUE_SELECTION).ix.tolist()
     glue_set = set(glue)
     # The glue rides in its assigned protein's RMSD group; split it back out so

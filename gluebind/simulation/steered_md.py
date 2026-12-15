@@ -202,7 +202,8 @@ class SmdSpec(pydantic.BaseModel):
     rec_group: list[int]
     lig_group: list[int]
     anchors: dict[str, int]
-    rmsd_atoms_bound: dict[str, list[int]]
+    smd_hold: dict[str, list[int]]
+    """``receptor``/``target`` → the whole-protein atoms held rigid for the pull."""
     boresch_eq_values: dict[str, float]
     window_centres: list[float]
 
@@ -263,7 +264,7 @@ class SmdPlan:
     rec_group: list[int]
     lig_group: list[int]
     anchors: dict[str, int]
-    rmsd_atoms_bound: dict[str, list[int]]
+    smd_hold: dict[str, list[int]]
     snapshot_centres: tuple[float, ...]
     """The dense snapshot grid to capture, finer than the window schedule."""
     window_centres: tuple[float, ...] = ()
@@ -313,7 +314,7 @@ def make_steered_md_runner(
             rec_group=plan.rec_group,
             lig_group=plan.lig_group,
             anchors=plan.anchors,
-            rmsd_atoms_bound=plan.rmsd_atoms_bound,
+            smd_hold=plan.smd_hold,
             boresch_eq_values=dict(boresch_eq_values),
             window_centres=separation_window_targets(plan.snapshot_centres),
             hmr_factor=sampling.hmr_factor,
@@ -419,7 +420,7 @@ def run_smd(work_dir: str | pathlib.Path) -> None:
         rec_group=spec.rec_group,
         lig_group=spec.lig_group,
         anchors=spec.anchors,
-        rmsd_atoms_bound=spec.rmsd_atoms_bound,
+        smd_hold=spec.smd_hold,
         boresch_eq_values=spec.boresch_eq_values,
         window_centres=spec.window_centres,
         hmr_factor=spec.hmr_factor,
@@ -451,7 +452,7 @@ def run_steered_md(
     rec_group: list[int],
     lig_group: list[int],
     anchors: dict[str, int],
-    rmsd_atoms_bound: dict[str, list[int]],
+    smd_hold: dict[str, list[int]],
     boresch_eq_values: dict,
     window_centres,
     hmr_factor: float,
@@ -492,6 +493,15 @@ def run_steered_md(
     from gluebind.restraints import separation as separation_mod
     from gluebind.restraints import system_builder as sb
 
+    # Checked first, before a system is built or a GPU claimed: an unrestrained
+    # pull looks exactly like a normal run while ruining every frame it captures,
+    # so there is no safe way to continue without something to hold.
+    if not any(smd_hold.values()):
+        raise ValueError(
+            "the SMD pull has no regions to hold rigid (smd_hold is empty): "
+            "pulling without RMSD restraints would tear the bound state apart "
+            "and every captured frame with it; re-resolve the restraint context"
+        )
     out_dir = pathlib.Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     targets = separation_window_targets(window_centres)
@@ -511,8 +521,15 @@ def run_steered_md(
     # are applied BEFORE minimisation/heating, so the regions are held rigid throughout
     # - rather than referencing a post-heat snapshot the structure has already drifted
     # into (matches run_window and the production run).
+    #
+    # Both whole proteins are held, not the configured RMSD regions: the pull only
+    # has to hand each separation window a frame that still looks like the bound
+    # state, and which parts of the protein are CVs is a decision about making the
+    # thermodynamic cycle cancel - SMD is not a leg of it. Reading that decision
+    # here once left everything outside the CV regions (i.e. whatever always_on
+    # covers) free to drift for the whole pull.
     reference = positions
-    for region, atoms in rmsd_atoms_bound.items():
+    for region, atoms in smd_hold.items():
         rmsd_mod.add_rmsd_restraint(
             system, atoms, reference, k_rmsd, name=region, centre=None
         )

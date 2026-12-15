@@ -86,6 +86,7 @@ def _context(coordinates: str = "complex.rst7") -> RestraintContext:
         anchors={"b": 10, "c": 11, "B": 12, "C": 13},
         rmsd_order=["receptor"],
         rmsd_atoms_bound={"receptor": [1, 2]},
+        smd_hold={"receptor": [1, 2, 3]},
         rmsd_bulk={
             "receptor": BulkTarget(
                 "receptor.prm7",

@@ -774,7 +774,7 @@ class Calculation(SimulationRunner):
                     rec_group=context.rec_group,
                     lig_group=context.lig_group,
                     anchors=context.anchors,
-                    rmsd_atoms_bound=context.rmsd_atoms_bound,
+                    smd_hold=context.smd_hold,
                     snapshot_centres=tuple(
                         smd_snapshot_targets(
                             sep_schedule,

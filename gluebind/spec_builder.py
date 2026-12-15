@@ -116,6 +116,16 @@ class RestraintContext:
     always_on: list[AlwaysOn] = dataclasses.field(default_factory=list)
     """Always-on restraints resolved against the *complex* topology (present in
     every complex stage - RMSD-bound, Boresch, separation)."""
+    smd_hold: dict[str, list[int]] = dataclasses.field(default_factory=dict)
+    """``receptor``/``target`` → whole-protein restraint atoms for the SMD pull
+    (``rmsd_atoms`` mode, plus the glue heavy atoms on its assigned side).
+
+    Deliberately independent of ``rmsd_atoms_bound`` and ``always_on``: the pull
+    holds both proteins rigid whatever CV decomposition the config uses, because
+    that decomposition exists to make the thermodynamic cycle cancel and SMD is
+    not a leg of the cycle - it only has to emit frames that still look like the
+    bound state. Under the all-CA default these are the same two regions
+    ``rmsd_atoms_bound`` already holds, so that path is unchanged."""
     complex_solute_atoms: int | None = None
     """Leading atoms of the complex topology that solvation did not add, for
     windows that strip their trajectory (see :mod:`gluebind.system.topology`)."""
@@ -544,6 +554,9 @@ def build_restraint_context(
     )
 
     always_on = resolve_always_on(config, cmap)
+    smd_hold = _whole_protein_hold(
+        cmap, config.restraints.rmsd_atoms, glue_indices, assign
+    )
 
     return RestraintContext(
         complex_topology=prepared.complex_prm7,
@@ -555,6 +568,7 @@ def build_restraint_context(
         rmsd_atoms_bound=rmsd_atoms_bound,
         rmsd_bulk=rmsd_bulk,
         always_on=always_on,
+        smd_hold=smd_hold,
         complex_solute_atoms=prepared.complex_solute_atoms,
     )
 
@@ -746,6 +760,24 @@ def _collect_series(traj, rec_group, lig_group, atom_indices, np, masses):
     return result
 
 
+def _whole_protein_hold(cmap, atoms_mode, glue_indices, assign) -> dict[str, list[int]]:
+    """Whole-receptor and whole-target restraint atoms, glue on its assigned side.
+
+    The all-CA default's two RMSD regions, and the regions the SMD pull holds -
+    one function so the two cannot drift apart.
+    """
+    whole = _ATOM_FILTER[atoms_mode]
+    atoms = {
+        "receptor": list(cmap.resolve("receptor", whole)),
+        "target": list(cmap.resolve("target", whole)),
+    }
+    if assign == "receptor":
+        atoms["receptor"] += glue_indices
+    elif assign == "target":
+        atoms["target"] += glue_indices
+    return atoms
+
+
 def _resolve_rmsd_regions(config, prepared, cmap, glue_indices, assign, complex_u):
     """RMSD region atom indices for bound (complex) and bulk (isolated) topologies.
 
@@ -779,14 +811,8 @@ def _resolve_rmsd_regions(config, prepared, cmap, glue_indices, assign, complex_
     if restraints.uses_default_all_ca:
         # Whole-protein default: every residue's CA (or backbone) via the mode.
         whole = _ATOM_FILTER[atoms_mode]
-        rec_bound = cmap.resolve("receptor", whole)
-        lig_bound = cmap.resolve("target", whole)
-        if assign == "receptor":
-            rec_bound += glue_indices
-        elif assign == "target":
-            lig_bound += glue_indices
         order = ["receptor", "target"]
-        bound = {"receptor": rec_bound, "target": lig_bound}
+        bound = _whole_protein_hold(cmap, atoms_mode, glue_indices, assign)
         bulk = {
             "receptor": _bulk_target(
                 prepared.receptor_bulk_prm7,

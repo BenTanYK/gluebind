@@ -101,5 +101,10 @@ def context_from_data(data: dict) -> RestraintContext:
         },
         rmsd_bulk=bulk,
         always_on=[AlwaysOn(**item) for item in data.get("always_on", [])],
+        # Required, not defaulted: an empty hold would let run_smd pull with no
+        # RMSD restraints at all, which looks like a normal run and ruins every
+        # frame. A context resolved before this field existed must be re-resolved
+        # or patched, and should say so rather than silently pull naked.
+        smd_hold={key: list(value) for key, value in data["smd_hold"].items()},
         complex_solute_atoms=data["complex_solute_atoms"],
     )
