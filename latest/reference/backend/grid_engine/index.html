@@ -1310,6 +1310,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#gluebind.backend.grid_engine.GridEngineBackend.cancel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;cancel
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3377,6 +3388,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#gluebind.backend.grid_engine.GridEngineBackend.cancel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;cancel
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3495,6 +3517,13 @@
             –
             <div class="doc-md-description">
               <p>Report visible Grid Engine states, with a submission visibility grace.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;cancel&lt;/span&gt; (&lt;code&gt;gluebind.backend.grid_engine.GridEngineBackend.cancel&lt;/code&gt;)" href="#gluebind.backend.grid_engine.GridEngineBackend.cancel">cancel</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Cancel one job, raising if <code>qdel</code> refuses.</p>
             </div>
           </li>
     </ul>
@@ -3664,6 +3693,62 @@ directory. Deleting it makes the verdict true.</p>
 </span><span id="gluebind.backend.grid_engine.GridEngineBackend.poll--source--__span-0-121"><a id="gluebind.backend.grid_engine.GridEngineBackend.poll--source--__codelineno-0-121" name="gluebind.backend.grid_engine.GridEngineBackend.poll--source--__codelineno-0-121"></a>    <span class="k">for</span> <span class="n">handle</span> <span class="ow">in</span> <span class="n">to_discard</span><span class="p">:</span>
 </span><span id="gluebind.backend.grid_engine.GridEngineBackend.poll--source--__span-0-122"><a id="gluebind.backend.grid_engine.GridEngineBackend.poll--source--__codelineno-0-122" name="gluebind.backend.grid_engine.GridEngineBackend.poll--source--__codelineno-0-122"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">_discard_errored</span><span class="p">(</span><span class="n">handle</span><span class="p">)</span>
 </span><span id="gluebind.backend.grid_engine.GridEngineBackend.poll--source--__span-0-123"><a id="gluebind.backend.grid_engine.GridEngineBackend.poll--source--__codelineno-0-123" name="gluebind.backend.grid_engine.GridEngineBackend.poll--source--__codelineno-0-123"></a>    <span class="k">return</span> <span class="n">result</span>
+</span></code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="gluebind.backend.grid_engine.GridEngineBackend.cancel" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">cancel</span>
+
+
+<a href="#gluebind.backend.grid_engine.GridEngineBackend.cancel" class="headerlink" title="Permanent link">#</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">cancel</span><span class="p">(</span><span class="n">handle</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-attribute&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;JobHandle&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-module-attribute&quot;&gt;&lt;code&gt;module-attribute&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;gluebind.backend.base.JobHandle&lt;/code&gt;)" href="../base/#gluebind.backend.base.JobHandle">JobHandle</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Cancel one job, raising if <code>qdel</code> refuses.</p>
+<p>Reported rather than swallowed, for the same reason as the Slurm
+backend: a stop that silently did nothing is the worst outcome.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>gluebind/backend/grid_engine.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-194">194</a></span>
+<span class="normal"><a href="#gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-195">195</a></span>
+<span class="normal"><a href="#gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-196">196</a></span>
+<span class="normal"><a href="#gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-197">197</a></span>
+<span class="normal"><a href="#gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-198">198</a></span>
+<span class="normal"><a href="#gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-199">199</a></span>
+<span class="normal"><a href="#gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-200">200</a></span>
+<span class="normal"><a href="#gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-201">201</a></span>
+<span class="normal"><a href="#gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-202">202</a></span>
+<span class="normal"><a href="#gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-203">203</a></span>
+<span class="normal"><a href="#gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-204">204</a></span>
+<span class="normal"><a href="#gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-205">205</a></span>
+<span class="normal"><a href="#gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-206">206</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__span-0-194"><a id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-194" name="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-194"></a><span class="k">def</span><span class="w"> </span><span class="nf">cancel</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">handle</span><span class="p">:</span> <span class="n">JobHandle</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__span-0-195"><a id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-195" name="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-195"></a><span class="w">    </span><span class="sd">"""Cancel one job, raising if ``qdel`` refuses.</span>
+</span><span id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__span-0-196"><a id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-196" name="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-196"></a>
+</span><span id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__span-0-197"><a id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-197" name="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-197"></a><span class="sd">    Reported rather than swallowed, for the same reason as the Slurm</span>
+</span><span id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__span-0-198"><a id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-198" name="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-198"></a><span class="sd">    backend: a stop that silently did nothing is the worst outcome.</span>
+</span><span id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__span-0-199"><a id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-199" name="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-199"></a><span class="sd">    """</span>
+</span><span id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__span-0-200"><a id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-200" name="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-200"></a>    <span class="n">proc</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+</span><span id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__span-0-201"><a id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-201" name="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-201"></a>        <span class="p">[</span><span class="s2">"qdel"</span><span class="p">,</span> <span class="n">handle</span><span class="p">],</span> <span class="n">check</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span>
+</span><span id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__span-0-202"><a id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-202" name="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-202"></a>    <span class="p">)</span>
+</span><span id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__span-0-203"><a id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-203" name="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-203"></a>    <span class="k">if</span> <span class="n">proc</span><span class="o">.</span><span class="n">returncode</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+</span><span id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__span-0-204"><a id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-204" name="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-204"></a>        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+</span><span id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__span-0-205"><a id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-205" name="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-205"></a>            <span class="sa">f</span><span class="s2">"qdel </span><span class="si">{</span><span class="n">handle</span><span class="si">}</span><span class="s2"> exited </span><span class="si">{</span><span class="n">proc</span><span class="o">.</span><span class="n">returncode</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="p">(</span><span class="n">proc</span><span class="o">.</span><span class="n">stderr</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">''</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__span-0-206"><a id="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-206" name="gluebind.backend.grid_engine.GridEngineBackend.cancel--source--__codelineno-0-206"></a>        <span class="p">)</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
